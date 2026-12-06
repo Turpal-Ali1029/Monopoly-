@@ -3,44 +3,271 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Монополия — Классика Онлайн</title>
+  <title>Монополия Deluxe — Онлайн</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #111317; color: #f1f5f9; padding: 8px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-    h1, h2, h3 { text-align: center; margin-bottom: 10px; }
-    .card { background: #1c1f26; border-radius: 14px; padding: 14px; width: 100%; max-width: 460px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.45); border: 1px solid #2b303b; }
-    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #374151; background: #262b35; color: #fff; font-size: 15px; margin-bottom: 8px; }
-    button { width: 100%; padding: 11px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 6px; transition: 0.15s; }
-    button:last-child { margin-bottom: 0; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-warn { background: #d97706; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-purple { background: #7c3aed; color: #fff; }
-    .btn-secondary { background: #374151; color: #fff; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .row-btns { display: flex; gap: 6px; margin-bottom: 6px; }
-    .row-btns button { margin-bottom: 0; flex: 1; padding: 10px 6px; font-size: 13px; }
+    :root {
+      --bg: #0b0e14;
+      --bg-grad: radial-gradient(circle at 20% 10%, #1a2335 0%, #0b0e14 60%, #07090d 100%);
+      --panel: rgba(23, 28, 38, 0.92);
+      --panel-solid: #171c26;
+      --panel-soft: #212836;
+      --border: #2e384b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --board-bg: #111822;
+      --board-center: radial-gradient(circle at center, #1b2d27 0%, #111b19 72%, #0c1312 100%);
+      --cell-bg: #1c2432;
+      --cell-border: #313d52;
+      --cell-text: #e2e8f0;
+      --cell-price: #94a3b8;
+      --accent: #3b82f6;
+      --gold: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --deed-bg: #1c222e;
+      --deed-text: #f1f5f9;
+      --shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+
+    body.theme-classic {
+      --bg: #1b2b24;
+      --bg-grad: radial-gradient(circle at 50% 0%, #274437 0%, #16261f 70%, #0f1a15 100%);
+      --panel: rgba(248, 250, 247, 0.96);
+      --panel-solid: #f8faf7;
+      --panel-soft: #e6efe8;
+      --border: #b8ccb9;
+      --text: #13221a;
+      --muted: #4b6355;
+      --board-bg: #1c2e25;
+      --board-center: radial-gradient(circle at center, #d9eedc 0%, #c6e3cb 100%);
+      --cell-bg: #e7f4e9;
+      --cell-border: #294133;
+      --cell-text: #102016;
+      --cell-price: #3c5445;
+      --deed-bg: #fdfdf9;
+      --deed-text: #141c17;
+      --shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
     .hidden { display: none !important; }
 
-    /* Классическое поле 11x11 (40 клеток) */
-    .board {
-      display: grid;
-      grid-template-columns: 1.35fr repeat(9, 1fr) 1.35fr;
-      grid-template-rows: 1.35fr repeat(9, 1fr) 1.35fr;
-      gap: 2px;
+    /* ===== КНОПКИ И ИНПУТЫ ===== */
+    input, select {
       width: 100%;
-      max-width: 460px;
-      aspect-ratio: 1 / 1;
-      margin-bottom: 10px;
-      background: #0b0d10;
-      padding: 2px;
-      border-radius: 10px;
-      border: 1px solid #2b303b;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.22); }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 4px 14px rgba(22,163,74,0.35); }
+    .btn-warn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 14px rgba(217,119,6,0.35); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,0.35); }
+    .btn-secondary { background: var(--panel-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-icon { width: 38px; height: 38px; padding: 0; border-radius: 10px; font-size: 16px; background: var(--panel-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */
+    .topbar {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; letter-spacing: 0.5px; font-size: 16px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 2px 10px rgba(239,68,68,0.4);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* ===== КАРТОЧКИ МЕНЮ И ЛОББИ ===== */
+    .center-wrap {
+      min-height: calc(100vh - 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px 26px;
+    }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .hero-title { text-align: center; font-size: 26px; font-weight: 900; margin-bottom: 4px; letter-spacing: 0.5px; }
+    .hero-sub { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 6px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+    .resume-box {
+      background: linear-gradient(135deg, rgba(37,99,235,0.18), rgba(124,58,237,0.18));
+      border: 1px solid rgba(96,165,250,0.5);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Выбор фишек */
+    .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px; }
+    .avatar-btn {
+      background: var(--panel-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 4px;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text);
+    }
+    .avatar-btn .av-icon { font-size: 23px; line-height: 1.1; }
+    .avatar-btn .av-name { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .avatar-btn.selected {
+      border-color: #3b82f6;
+      background: rgba(59,130,246,0.2);
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+    }
+    .avatar-btn.selected .av-name { color: #60a5fa; }
+    .avatar-btn.taken { opacity: 0.32; border-style: dashed; }
+
+    /* Лобби и настройки правил */
+    .room-code-card {
+      background: var(--panel-soft);
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .room-badge { font-size: 28px; font-weight: 900; letter-spacing: 6px; color: #60a5fa; }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 14px;
+      background: var(--panel-soft);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .rule-toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rule-toggle input { width: 16px; height: 16px; accent-color: #3b82f6; }
+
+    /* ===== ИГРОВОЙ ЛЕЙАУТ (RESPONSIVE DESKTOP + MOBILE) ===== */
+    .game-layout {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 8px 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    @media (min-width: 920px) {
+      .game-layout {
+        grid-template-columns: minmax(480px, 680px) minmax(320px, 1fr);
+        gap: 16px;
+        padding: 4px 14px 20px;
+      }
+      .side-panel { position: sticky; top: 10px; }
+    }
+
+    /* ===== 40-КЛЕТОЧНАЯ ДОСКА ===== */
+    .board-shell {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .board-viewport {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--board-bg);
+      box-shadow: var(--shadow), inset 0 0 0 2px var(--border);
+      position: relative;
+    }
+    .board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.48fr repeat(9, 1fr) 1.48fr;
+      grid-template-rows: 1.48fr repeat(9, 1fr) 1.48fr;
+      gap: 1.5px;
+      padding: 3px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+      position: relative;
+    }
+
     .cell {
-      background: #22262f;
-      border-radius: 4px;
+      background: var(--cell-bg);
+      border: 1px solid var(--cell-border);
+      border-radius: 3px;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -48,173 +275,784 @@
       justify-content: space-between;
       overflow: hidden;
       cursor: pointer;
-      border: 1px solid #303642;
-      padding: 1px;
       user-select: none;
+      transition: box-shadow 0.2s, filter 0.2s;
     }
-    .cell.mortgaged { opacity: 0.5; background: #1a1515; }
-    .cell-bar { width: 100%; height: 5px; flex-shrink: 0; border-radius: 2px; }
-    .cell-icon { font-size: 10px; line-height: 1; text-align: center; font-weight: 700; color: #e2e8f0; margin-top: 1px; }
-    .cell-houses { font-size: 7px; line-height: 1; letter-spacing: -1px; min-height: 8px; }
-    .cell-tokens { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; font-size: 9px; line-height: 1; }
-    .owner-dot { position: absolute; bottom: 1px; right: 1px; width: 6px; height: 6px; border-radius: 50%; border: 1px solid #000; }
+    .cell:hover { filter: brightness(1.12); z-index: 4; }
+    .cell.active-cell {
+      box-shadow: inset 0 0 0 2px #facc15, 0 0 12px rgba(250, 204, 21, 0.55);
+      z-index: 5;
+    }
+    .cell.mortgaged { opacity: 0.48; filter: grayscale(0.65); }
 
-    .center-area {
-      grid-column: 2 / 11;
-      grid-row: 2 / 11;
-      background: radial-gradient(circle at center, #1f2937 0%, #141820 100%);
-      border-radius: 8px;
+    /* Ориентация цветной полосы к центру поля */
+    .cell.side-bottom { flex-direction: column; }
+    .cell.side-top { flex-direction: column-reverse; }
+    .cell.side-left { flex-direction: row-reverse; }
+    .cell.side-right { flex-direction: row; }
+
+    .cell-bar { flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+    .cell.side-bottom .cell-bar, .cell.side-top .cell-bar { width: 100%; height: 22%; min-height: 6px; }
+    .cell.side-left .cell-bar, .cell.side-right .cell-bar { height: 100%; width: 22%; min-width: 6px; flex-direction: column; }
+
+    .cell-houses-bar {
+      font-size: clamp(6px, 1.3vw, 9px);
+      line-height: 1;
+      letter-spacing: -1px;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.9));
+    }
+    .cell-body {
+      flex: 1;
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px;
+      padding: 1px;
       text-align: center;
-      border: 1px solid #2d3442;
+      overflow: hidden;
+      gap: 1px;
     }
-    .dice-display { font-size: 26px; font-weight: 800; margin: 4px 0; color: #fff; }
-    .bank-pool { font-size: 11px; color: #94a3b8; margin-top: 4px; background: #0f1218; padding: 3px 8px; border-radius: 12px; }
-    .hint-tap { font-size: 10px; color: #64748b; margin-top: 6px; }
+    .cell-name {
+      font-size: clamp(6.2px, 1.25vw, 9.5px);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--cell-text);
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .cell-price {
+      font-size: clamp(5.8px, 1.1vw, 8.5px);
+      font-weight: 700;
+      color: var(--cell-price);
+      line-height: 1;
+    }
+    .cell-svg { width: clamp(12px, 2.7vw, 22px); height: clamp(12px, 2.7vw, 22px); flex-shrink: 0; }
+    .cell-corner .cell-body { padding: 3px; justify-content: center; gap: 2px; }
+    .cell-corner .cell-name { font-size: clamp(7px, 1.45vw, 11px); font-weight: 900; }
 
-    /* Панели и списки */
-    .player-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #262b35; border-radius: 8px; margin-bottom: 5px; font-size: 13px; border: 1px solid transparent; }
-    .player-row.active { border-color: #22c55e; background: #1e2e24; }
-    .player-row.bankrupt { opacity: 0.45; text-decoration: line-through; }
-    .log { max-height: 130px; overflow-y: auto; font-size: 12px; color: #cbd5e1; background: #13161b; padding: 8px; border-radius: 8px; }
-    .log div { margin-bottom: 4px; border-bottom: 1px solid #22262f; padding-bottom: 3px; }
-    .room-badge { font-size: 24px; font-weight: 800; letter-spacing: 4px; color: #60a5fa; text-align: center; margin: 8px 0; }
-    .debt-box { background: #450a0a; border: 1px solid #dc2626; border-radius: 10px; padding: 10px; margin-bottom: 8px; text-align: center; font-size: 13px; color: #fecaca; }
-    .auction-box { background: #1e1b4b; border: 2px solid #818cf8; border-radius: 12px; padding: 12px; margin-bottom: 10px; width: 100%; max-width: 460px; }
-    .trade-banner { background: #172554; border: 2px solid #38bdf8; border-radius: 12px; padding: 12px; margin-bottom: 10px; width: 100%; max-width: 460px; font-size: 13px; }
+    /* Фишки на клетке */
+    .cell-tokens {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 1px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .token-chip {
+      font-size: clamp(10px, 2.2vw, 17px);
+      line-height: 1;
+      padding: 1px;
+      border-radius: 50%;
+      background: rgba(10, 14, 22, 0.72);
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.7);
+      transition: transform 0.2s;
+    }
+    .token-chip.active-tok { transform: scale(1.18); box-shadow: 0 0 8px #facc15; }
 
-    /* Модальные окна */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 1000; }
-    .modal-box { width: 100%; max-width: 380px; max-height: 88vh; overflow-y: auto; border-radius: 16px; background: #1c1f26; border: 1px solid #3b4252; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.75); }
-    .event-card { padding: 0; overflow: hidden; }
-    .event-card.chance { border: 2px solid #f97316; }
-    .event-card.chest { border: 2px solid #0ea5e9; }
-    .event-header { padding: 14px; text-align: center; font-weight: 800; font-size: 16px; text-transform: uppercase; color: #fff; }
+    /* Метка владельца */
+    .owner-stripe {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .side-bottom .owner-stripe { bottom: 0; left: 0; right: 0; height: 3px; }
+    .side-top .owner-stripe { top: 0; left: 0; right: 0; height: 3px; }
+    .side-left .owner-stripe { left: 0; top: 0; bottom: 0; width: 3px; }
+    .side-right .owner-stripe { right: 0; top: 0; bottom: 0; width: 3px; }
+
+    .mort-badge {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      background: rgba(185, 28, 28, 0.9);
+      color: #fff;
+      font-size: clamp(5.5px, 1.1vw, 8px);
+      font-weight: 900;
+      padding: 1px 3px;
+      border-radius: 3px;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    /* Анимированная летящая фишка */
+    #anim-token {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      font-size: clamp(16px, 3.6vw, 26px);
+      width: clamp(24px, 4.8vw, 36px);
+      height: clamp(24px, 4.8vw, 36px);
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #facc15;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      transition: left 0.14s ease-out, top 0.14s ease-out;
+    }
+    #anim-token.hop { animation: tokenHop 0.14s ease-out; }
+    @keyframes tokenHop {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -82%) scale(1.25); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* ===== ЦЕНТР ДОСКИ И 3D-КУБИКИ ===== */
+    .center-area {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      background: var(--board-center);
+      border-radius: 6px;
+      border: 1px solid var(--cell-border);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(6px, 2vw, 18px);
+      overflow: hidden;
+    }
+    .center-watermark {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-32deg);
+      font-size: clamp(18px, 5vw, 42px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: rgba(255,255,255,0.06);
+      border: 3px solid rgba(255,255,255,0.06);
+      padding: 4px 16px;
+      border-radius: 8px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    body.theme-classic .center-watermark {
+      color: rgba(185, 28, 28, 0.14);
+      border-color: rgba(185, 28, 28, 0.16);
+    }
+
+    .deck-slot {
+      position: absolute;
+      width: clamp(38px, 9.5vw, 76px);
+      height: clamp(26px, 6.2vw, 48px);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(7px, 1.4vw, 10px);
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      pointer-events: none;
+    }
+    .deck-chest {
+      top: 10%; left: 7%;
+      transform: rotate(-32deg);
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border: 1.5px solid #7dd3fc;
+    }
+    .deck-chance {
+      bottom: 10%; right: 7%;
+      transform: rotate(-32deg);
+      background: linear-gradient(135deg, #f97316, #c2410c);
+      border: 1.5px solid #fdba74;
+    }
+
+    .center-top {
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .center-room-pill {
+      font-size: clamp(9px, 1.6vw, 12px);
+      font-weight: 800;
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+    .jackpot-pill {
+      font-size: clamp(9px, 1.6vw, 12px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(245,158,11,0.45);
+    }
+
+    /* 3D Кубики */
+    .dice-stage {
+      z-index: 3;
+      display: flex;
+      gap: clamp(12px, 3.2vw, 24px);
+      perspective: 420px;
+      margin: 4px 0;
+    }
+    .die-wrap { width: clamp(32px, 7.5vw, 52px); height: clamp(32px, 7.5vw, 52px); position: relative; }
+    .die-cube {
+      width: 100%; height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.2, 0.85, 0.25, 1.05);
+    }
+    .die-face {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      border: 1.5px solid #94a3b8;
+      border-radius: 20%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 16%;
+      gap: 6%;
+      box-shadow: inset 0 0 6px rgba(0,0,0,0.18);
+      backface-visibility: hidden;
+    }
+    .pip { background: #111827; border-radius: 50%; width: 100%; height: 100%; }
+    .pip.red { background: #dc2626; }
+    .die-f1 { transform: rotateY(0deg) translateZ(clamp(16px, 3.75vw, 26px)); }
+    .die-f2 { transform: rotateY(90deg) translateZ(clamp(16px, 3.75vw, 26px)); }
+    .die-f3 { transform: rotateX(90deg) translateZ(clamp(16px, 3.75vw, 26px)); }
+    .die-f4 { transform: rotateX(-90deg) translateZ(clamp(16px, 3.75vw, 26px)); }
+    .die-f5 { transform: rotateY(-90deg) translateZ(clamp(16px, 3.75vw, 26px)); }
+    .die-f6 { transform: rotateY(180deg) translateZ(clamp(16px, 3.75vw, 26px)); }
+
+    .center-bottom {
+      z-index: 2;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .center-turn-box {
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: clamp(10px, 1.9vw, 13px);
+      font-weight: 700;
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .center-bank {
+      font-size: clamp(8.5px, 1.5vw, 11px);
+      font-weight: 700;
+      color: var(--cell-text);
+      opacity: 0.82;
+    }
+
+    /* Всплывающие числа денег и эмодзи-реакции */
+    #float-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1500; overflow: hidden; }
+    .float-pill {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      font-weight: 900;
+      font-size: 22px;
+      padding: 5px 14px;
+      border-radius: 24px;
+      transform: translate(-50%, 0);
+      animation: floatUp 1.5s ease-out forwards;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      white-space: nowrap;
+    }
+    .float-pill.plus { background: #16a34a; color: #fff; }
+    .float-pill.minus { background: #dc2626; color: #fff; }
+    .float-react {
+      position: absolute;
+      bottom: 18%;
+      font-size: 36px;
+      animation: reactFly 2.2s ease-out forwards;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 20px) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -85px) scale(0.95); }
+    }
+    @keyframes reactFly {
+      0% { opacity: 0; transform: translateY(20px) scale(0.6); }
+      15% { opacity: 1; transform: translateY(-10px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-220px) scale(0.95); }
+    }
+
+    /* ===== БОКОВАЯ / НИЖНЯЯ ПАНЕЛЬ ===== */
+    .side-panel { display: flex; flex-direction: column; gap: 10px; }
+    .panel-box {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .row-btns { display: flex; gap: 6px; margin-bottom: 6px; }
+    .row-btns:last-child { margin-bottom: 0; }
+    .row-btns button { flex: 1; }
+
+    .turn-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .turn-status { font-weight: 800; font-size: 15px; }
+    .my-cash-pill {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      box-shadow: 0 2px 10px rgba(22,163,74,0.35);
+    }
+    .my-cash-pill.negative { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    .debt-box {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid #ef4444;
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .auction-box {
+      background: linear-gradient(135deg, rgba(67,56,202,0.28), rgba(109,40,217,0.28));
+      border: 2px solid #818cf8;
+      border-radius: 15px;
+      padding: 12px;
+    }
+    .trade-banner {
+      background: linear-gradient(135deg, rgba(2,132,199,0.22), rgba(37,99,235,0.22));
+      border: 2px solid #38bdf8;
+      border-radius: 15px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .winner-banner {
+      background: linear-gradient(135deg, #15803d, #0f766e);
+      color: #fff;
+      border: 2px solid #4ade80;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 28px rgba(22,163,74,0.45);
+    }
+
+    /* Вкладки сайдбара */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--panel-soft);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 8px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.35);
+    }
+
+    /* Карточка игрока в списке */
+    .player-card {
+      background: var(--panel-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .player-card.active { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,0.2); }
+    .player-card.bankrupt { opacity: 0.45; }
+    .player-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .player-name { font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1.5px solid rgba(255,255,255,0.6); flex-shrink: 0; }
+    .player-money { font-weight: 900; font-size: 14px; color: #22c55e; }
+    .player-money.neg { color: #ef4444; }
+    .player-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 11px; color: var(--muted); gap: 6px; }
+    .mini-props { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+    .mini-deed {
+      width: 14px; height: 18px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      cursor: pointer;
+    }
+    .mini-deed.mort { opacity: 0.35; border-style: dashed; }
+
+    /* Лог и Чат */
+    .scroll-feed { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
+    .log-item {
+      font-size: 12px;
+      line-height: 1.38;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--panel-soft);
+      border-left: 3px solid var(--border);
+    }
+    .log-item.good { border-left-color: #22c55e; }
+    .log-item.bad { border-left-color: #ef4444; }
+    .log-item.card { border-left-color: #f59e0b; }
+
+    .chat-msg { background: var(--panel-soft); padding: 7px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.35; }
+    .chat-msg b { color: #60a5fa; }
+    .react-bar { display: flex; gap: 5px; margin: 8px 0; justify-content: space-between; }
+    .react-btn { flex: 1; padding: 6px 0; font-size: 17px; background: var(--panel-soft); border: 1px solid var(--border); border-radius: 9px; }
+    .chat-input-row { display: flex; gap: 6px; }
+    .chat-input-row input { margin: 0; padding: 9px 11px; font-size: 13.5px; }
+    .chat-input-row button { padding: 9px 14px; flex-shrink: 0; }
+
+    /* ===== МОДАЛЬНЫЕ ОКНА И КАРТОЧКИ ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1200;
+      animation: fadeIn 0.16s ease-out;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      background: var(--panel-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+
+    /* 3D Карточка Шанс / Казна */
+    .card-flip-scene { width: 100%; max-width: 350px; perspective: 900px; }
+    .event-card {
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--deed-bg);
+      color: var(--deed-text);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      animation: cardFlipIn 0.48s cubic-bezier(0.2, 0.85, 0.25, 1.05);
+    }
+    @keyframes cardFlipIn {
+      0% { transform: rotateY(-95deg) scale(0.85); opacity: 0.2; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .event-card.chance { border: 3px solid #f97316; }
+    .event-card.chest { border: 3px solid #0ea5e9; }
+    .event-header { padding: 16px; text-align: center; font-weight: 900; font-size: 17px; letter-spacing: 1.5px; color: #fff; text-transform: uppercase; }
     .event-card.chance .event-header { background: linear-gradient(135deg, #ea580c, #f97316); }
     .event-card.chest .event-header { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
-    .event-body { padding: 18px 16px; text-align: center; }
+    .event-body { padding: 20px 18px; text-align: center; }
 
-    .rent-table { width: 100%; font-size: 13px; border-collapse: collapse; margin: 10px 0; }
-    .rent-table td { padding: 4px 6px; border-bottom: 1px solid #2b303b; }
-    .rent-table td:last-child { text-align: right; font-weight: 600; color: #4ade80; }
-    .asset-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #262b35; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; border-left: 5px solid #666; }
-    .check-list { max-height: 130px; overflow-y: auto; background: #13161b; border-radius: 8px; padding: 6px; margin-bottom: 8px; }
-    .check-row { display: flex; align-items: center; gap: 8px; padding: 4px; font-size: 13px; }
-    .check-row input { width: auto; margin: 0; }
+    /* Классическое Свидетельство о собственности */
+    .deed-card {
+      background: var(--deed-bg);
+      color: var(--deed-text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .deed-header {
+      padding: 14px 12px;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.55);
+    }
+    .deed-kicker { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.9; font-weight: 700; }
+    .deed-title { font-size: 18px; font-weight: 900; margin-top: 2px; }
+    .deed-body { padding: 12px 14px; }
+    .rent-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+    .rent-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); }
+    .rent-table td:last-child { text-align: right; font-weight: 800; }
+    .rent-table tr.cur-rent { background: rgba(34, 197, 94, 0.2); }
+    .rent-table tr.cur-rent td:last-child { color: #22c55e; }
+
+    .asset-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 11px; background: var(--panel-soft);
+      border-radius: 10px; margin-bottom: 6px; font-size: 13px;
+      cursor: pointer; border-left: 6px solid #666;
+    }
+    .check-list { max-height: 120px; overflow-y: auto; background: var(--panel-soft); border-radius: 10px; padding: 6px; margin-bottom: 8px; border: 1px solid var(--border); }
+    .check-row { display: flex; align-items: center; gap: 8px; padding: 4px; font-size: 12.5px; cursor: pointer; }
+    .check-row input { width: 16px; height: 16px; margin: 0; }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 2000; }
   </style>
 </head>
 <body>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+  <div id="float-layer"></div>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">МОНОПОЛИЯ</span>
+      <span style="font-size:12px; color:var(--muted); font-weight:700;">DELUXE</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-zoom" class="btn-icon hidden" title="Приблизить активную клетку" onclick="toggleZoom()">🔍</button>
+      <button id="btn-sound" class="btn-icon" title="Звук" onclick="toggleSound()">🔊</button>
+      <button id="btn-theme" class="btn-icon" title="Сменить тему" onclick="toggleTheme()">🎨</button>
+      <button class="btn-icon" title="Правила" onclick="openModal('rules-modal')">📖</button>
+    </div>
+  </header>
 
   <!-- ЭКРАН 1: ВХОД -->
-  <div id="screen-menu" class="card">
-    <h1>🎩 Монополия</h1>
-    <p style="text-align:center; font-size:12px; color:#94a3b8; margin-bottom:12px;">Полные классические правила • 40 клеток • 32 карты</p>
-    <input type="text" id="player-name" placeholder="Ваше имя (например, Турпал)" maxlength="15">
-    <button class="btn-primary" onclick="createRoom()">Создать новую игру</button>
-    <hr style="border: 0; border-top: 1px solid #2b303b; margin: 12px 0;">
-    <input type="text" id="join-code" placeholder="Код комнаты (4 символа)" maxlength="4" style="text-transform: uppercase;">
-    <button class="btn-secondary" onclick="joinRoom()">Присоединиться по коду</button>
-  </div>
+  <main id="screen-menu" class="center-wrap">
+    <div class="card">
+      <div class="hero-title">🎩 Монополия Deluxe</div>
+      <div class="hero-sub">40 клеток • 32 оригинальные карты • 3D-кубики • Боты • Аукционы</div>
+
+      <div id="resume-box" class="resume-box hidden">
+        <div style="font-size:12.5px;">
+          <div style="font-weight:800;">Незавершённая игра</div>
+          <div id="resume-info" style="color:var(--muted);">Комната ----</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-primary btn-sm" onclick="resumeSavedRoom()">Войти</button>
+          <button class="btn-secondary btn-sm" onclick="clearSavedSession()">✕</button>
+        </div>
+      </div>
+
+      <label class="field-label">Ваше имя</label>
+      <input type="text" id="player-name" placeholder="Например, Турпал" maxlength="15">
+
+      <label class="field-label">Классическая фишка</label>
+      <div id="menu-avatars" class="avatar-grid"></div>
+
+      <button class="btn-primary btn-block" onclick="createRoom()">✨ Создать новую комнату</button>
+
+      <div style="display:flex; align-items:center; gap:10px; margin:14px 0;">
+        <div style="flex:1; height:1px; background:var(--border);"></div>
+        <span style="font-size:11px; color:var(--muted); font-weight:700;">ИЛИ ВОЙТИ К ДРУЗЬЯМ</span>
+        <div style="flex:1; height:1px; background:var(--border);"></div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="join-code" placeholder="Код (4 симв.)" maxlength="4" style="text-transform:uppercase; text-align:center; font-weight:800; letter-spacing:3px; flex:1;">
+        <button class="btn-success" style="flex:1;" onclick="joinRoom()">🚪 Войти</button>
+      </div>
+    </div>
+  </main>
 
   <!-- ЭКРАН 2: ЛОББИ -->
-  <div id="screen-lobby" class="card hidden">
-    <h2>Ожидание игроков</h2>
-    <div class="room-badge" id="lobby-code">----</div>
-    <button class="btn-secondary" onclick="copyInviteLink()">📋 Скопировать ссылку для друзей</button>
-    <div id="lobby-players" style="margin: 12px 0;"></div>
-    <button id="btn-start" class="btn-success hidden" onclick="startGame()">Начать игру</button>
-    <p id="wait-msg" style="text-align:center; color:#94a3b8; font-size:13px;">Ждём, пока хост начнёт игру...</p>
-  </div>
+  <section id="screen-lobby" class="center-wrap hidden">
+    <div class="card">
+      <div class="hero-title" style="font-size:21px;">Лобби игры</div>
+      <div class="room-code-card">
+        <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase;">Код комнаты</div>
+        <div class="room-badge" id="lobby-code">----</div>
+        <div class="row-btns" style="margin-top:8px;">
+          <button class="btn-secondary btn-sm" onclick="copyInviteLink()">📋 Копировать ссылку</button>
+          <button class="btn-secondary btn-sm" onclick="leaveToMenu()">🚪 Выйти</button>
+        </div>
+      </div>
+
+      <label class="field-label">Игроки (<span id="lobby-count">1</span>/6)</label>
+      <div id="lobby-players"></div>
+
+      <div id="host-bot-controls" class="row-btns hidden" style="margin-top:8px;">
+        <button class="btn-purple btn-sm" onclick="addBotPlayer()">🤖 + Добавить бота</button>
+      </div>
+
+      <label class="field-label">Ваша фишка (занятые недоступны)</label>
+      <div id="lobby-avatars" class="avatar-grid"></div>
+
+      <div id="lobby-settings-wrap">
+        <label class="field-label">Правила партии</label>
+        <div class="rules-grid">
+          <div>
+            <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Стартовый капитал</div>
+            <select id="opt-cash" onchange="updateLobbySettings()" style="padding:7px 9px; font-size:13px;">
+              <option value="1500">$1500 (классика)</option>
+              <option value="2000">$2000 (быстрый старт)</option>
+              <option value="2500">$2500 (богачи)</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:center; gap:6px;">
+            <label class="rule-toggle"><input type="checkbox" id="opt-jackpot" onchange="updateLobbySettings()"> Джекпот стоянки</label>
+            <label class="rule-toggle"><input type="checkbox" id="opt-doublego" onchange="updateLobbySettings()"> $400 за точный СТАРТ</label>
+            <label class="rule-toggle"><input type="checkbox" id="opt-auctions" checked onchange="updateLobbySettings()"> Аукционы (классика)</label>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn-success btn-block hidden" onclick="startGame()">🚀 Начать игру</button>
+      <p id="wait-msg" style="text-align:center; color:var(--muted); font-size:13px; margin-top:6px;">Ожидание, пока хост запустит игру…</p>
+    </div>
+  </section>
 
   <!-- ЭКРАН 3: ИГРА -->
-  <div id="screen-game" class="hidden" style="width:100%; max-width:460px;">
-    <div id="winner-banner" class="card hidden" style="background:#14532d; border-color:#22c55e; text-align:center;"></div>
-    <div id="auction-box" class="auction-box hidden"></div>
-    <div id="trade-banner" class="trade-banner hidden"></div>
+  <section id="screen-game" class="game-layout hidden">
+    <!-- ЛЕВАЯ ЧАСТЬ: ДОСКА -->
+    <div class="board-shell">
+      <div class="board-viewport">
+        <div class="board" id="board"></div>
+        <div id="anim-token" class="hidden"></div>
+      </div>
+    </div>
 
-    <div class="board" id="board"></div>
+    <!-- ПРАВАЯ / НИЖНЯЯ ЧАСТЬ: УПРАВЛЕНИЕ + ВКЛАДКИ -->
+    <div class="side-panel">
+      <div id="winner-banner" class="winner-banner hidden"></div>
+      <div id="auction-box" class="auction-box hidden"></div>
+      <div id="trade-banner" class="trade-banner hidden"></div>
 
-    <div class="card">
-      <div id="turn-info" style="text-align:center; font-weight:bold; margin-bottom:8px; font-size:15px;"></div>
-      <div id="debt-box" class="debt-box hidden"></div>
-      <div id="controls">
-        <button id="btn-use-jail-card" class="btn-purple hidden" onclick="useJailCard()">🎟️ Карта освобождения</button>
-        <button id="btn-pay-jail" class="btn-warn hidden" onclick="payJailFine()">💸 Заплатить $50 и выйти</button>
-        <button id="btn-roll" class="btn-primary hidden" onclick="rollDice()">🎲 Бросить кубики</button>
-        <div id="buy-row" class="row-btns hidden">
-          <button id="btn-buy" class="btn-success" onclick="buyProperty()">🏠 Купить</button>
-          <button id="btn-auction" class="btn-purple" onclick="startAuction()">🔨 Аукцион</button>
+      <!-- Блок управления ходом -->
+      <div class="panel-box">
+        <div class="turn-banner">
+          <div id="turn-info" class="turn-status">Загрузка…</div>
+          <div id="my-cash-pill" class="my-cash-pill">$1500</div>
         </div>
-        <button id="btn-end" class="btn-warn hidden" onclick="endTurn()">➡️ Завершить ход</button>
-        <button id="btn-bankrupt" class="btn-danger hidden" onclick="declareBankruptcy()">💀 Объявить банкротство</button>
-      </div>
-      <div class="row-btns" style="margin-top:8px; margin-bottom:0;">
-        <button class="btn-secondary" onclick="openAssetsModal()">🏘️ Активы</button>
-        <button class="btn-secondary" onclick="openTradeModal()">🤝 Обмен</button>
-        <button class="btn-secondary" onclick="openRulesModal()">📖 Правила</button>
-      </div>
-    </div>
+        <div id="debt-box" class="debt-box hidden"></div>
 
-    <div class="card">
-      <div style="font-weight:bold; margin-bottom:8px; font-size:14px;">Игроки</div>
-      <div id="game-players"></div>
-    </div>
+        <div id="controls">
+          <button id="btn-use-jail-card" class="btn-purple btn-block hidden" style="margin-bottom:6px;" onclick="useJailCard()">🎟️ Карта освобождения</button>
+          <button id="btn-pay-jail" class="btn-warn btn-block hidden" style="margin-bottom:6px;" onclick="payJailFine()">💸 Заплатить $50 и выйти</button>
+          <button id="btn-roll" class="btn-primary btn-block hidden" style="margin-bottom:6px;" onclick="rollDice()">🎲 Бросить кубики</button>
+          <div id="buy-row" class="row-btns hidden">
+            <button id="btn-buy" class="btn-success" onclick="buyProperty()">🏠 Купить</button>
+            <button id="btn-auction" class="btn-purple" onclick="startAuction()">🔨 Аукцион</button>
+          </div>
+          <button id="btn-end" class="btn-warn btn-block hidden" style="margin-bottom:6px;" onclick="endTurn()">➡️ Завершить ход</button>
+          <button id="btn-bankrupt" class="btn-danger btn-block hidden" style="margin-bottom:6px;" onclick="declareBankruptcy()">💀 Объявить банкротство</button>
+        </div>
 
-    <div class="card">
-      <div style="font-weight:bold; margin-bottom:6px; font-size:14px;">Журнал событий</div>
-      <div class="log" id="game-log"></div>
+        <div class="row-btns" style="margin-top:4px;">
+          <button class="btn-secondary btn-sm" onclick="openAssetsModal()">🏘️ Активы</button>
+          <button class="btn-secondary btn-sm" onclick="openTradeModal()">🤝 Обмен</button>
+          <button class="btn-secondary btn-sm" onclick="copyInviteLink()">🔗 Ссылка</button>
+        </div>
+      </div>
+
+      <!-- Вкладки: Игроки / Журнал / Чат -->
+      <div class="panel-box">
+        <div class="tabs">
+          <button id="tab-btn-players" class="tab-btn active" onclick="switchTab('players')">👥 Игроки</button>
+          <button id="tab-btn-log" class="tab-btn" onclick="switchTab('log')">📜 Журнал</button>
+          <button id="tab-btn-chat" class="tab-btn" onclick="switchTab('chat')">💬 Чат <span id="chat-dot" class="hidden">🔴</span></button>
+        </div>
+
+        <div id="tab-players"></div>
+
+        <div id="tab-log" class="hidden">
+          <div id="game-log" class="scroll-feed"></div>
+        </div>
+
+        <div id="tab-chat" class="hidden">
+          <div id="game-chat" class="scroll-feed"></div>
+          <div class="react-bar">
+            <button class="react-btn" onclick="sendReaction('🔥')">🔥</button>
+            <button class="react-btn" onclick="sendReaction('😂')">😂</button>
+            <button class="react-btn" onclick="sendReaction('💸')">💸</button>
+            <button class="react-btn" onclick="sendReaction('😱')">😱</button>
+            <button class="react-btn" onclick="sendReaction('👏')">👏</button>
+            <button class="react-btn" onclick="sendReaction('🤝')">🤝</button>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Написать в чат…" maxlength="120" onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="btn-primary btn-sm" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
   <!-- МОДАЛКА КАРТОЧКИ ШАНС / КАЗНА -->
   <div id="card-modal" class="modal-overlay hidden" onclick="closeModal('card-modal')">
-    <div id="event-card-box" class="modal-box event-card chance" onclick="event.stopPropagation()">
-      <div id="event-header" class="event-header">❓ ШАНС</div>
-      <div class="event-body">
-        <div id="event-who" style="font-size:12px; color:#94a3b8; margin-bottom:6px;"></div>
-        <div id="event-title" style="font-size:17px; font-weight:700; margin-bottom:10px;"></div>
-        <div id="event-text" style="font-size:14px; line-height:1.45; color:#e2e8f0; margin-bottom:16px;"></div>
-        <button class="btn-primary" onclick="closeModal('card-modal')">Понятно</button>
+    <div class="card-flip-scene" onclick="event.stopPropagation()">
+      <div id="event-card-box" class="event-card chance">
+        <div id="event-header" class="event-header">❓ ШАНС</div>
+        <div class="event-body">
+          <div id="event-who" style="font-size:12px; opacity:0.7; margin-bottom:6px; font-weight:700;"></div>
+          <div id="event-title" style="font-size:19px; font-weight:900; margin-bottom:10px;"></div>
+          <div id="event-text" style="font-size:14.5px; line-height:1.5; margin-bottom:18px;"></div>
+          <button class="btn-primary btn-block" onclick="closeModal('card-modal')">Понятно</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛКА ИНСПЕКТОРА КЛЕТКИ -->
+  <!-- МОДАЛКА СВИДЕТЕЛЬСТВА О СОБСТВЕННОСТИ -->
   <div id="cell-modal" class="modal-overlay hidden" onclick="closeModal('cell-modal')">
     <div class="modal-box" id="cell-modal-content" onclick="event.stopPropagation()"></div>
   </div>
 
-  <!-- МОДАЛКА МОИХ АКТИВОВ -->
+  <!-- МОДАЛКА АКТИВОВ -->
   <div id="assets-modal" class="modal-overlay hidden" onclick="closeModal('assets-modal')">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h3>🏘️ Мои активы</h3>
+      <h3 style="text-align:center; margin-bottom:10px;">🏘️ Мои активы</h3>
+      <div id="assets-summary" style="text-align:center; font-size:12.5px; color:var(--muted); margin-bottom:10px;"></div>
       <div id="assets-list"></div>
-      <button class="btn-secondary" style="margin-top:8px;" onclick="closeModal('assets-modal')">Закрыть</button>
+      <button class="btn-secondary btn-block" style="margin-top:10px;" onclick="closeModal('assets-modal')">Закрыть</button>
     </div>
   </div>
 
   <!-- МОДАЛКА ОБМЕНА -->
   <div id="trade-modal" class="modal-overlay hidden" onclick="closeModal('trade-modal')">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h3>🤝 Предложить обмен</h3>
-      <label style="font-size:12px; color:#94a3b8;">С кем обменяться:</label>
+      <h3 style="text-align:center; margin-bottom:10px;">🤝 Предложить обмен</h3>
+      <label class="field-label" style="margin-top:0;">Партнёр по сделке</label>
       <select id="trade-partner" onchange="renderTradeProps()"></select>
 
-      <div style="font-size:13px; font-weight:600; margin:6px 0 4px;">Вы отдаёте:</div>
-      <input type="number" id="trade-offer-money" placeholder="Деньги ($)" min="0" value="0">
+      <label class="field-label">Вы отдаёте</label>
+      <input type="number" id="trade-offer-money" placeholder="Деньги ($)" min="0" value="0" style="margin-bottom:6px;">
       <div id="trade-my-props" class="check-list"></div>
       <label class="check-row" id="trade-my-jc-wrap"><input type="checkbox" id="trade-offer-jc"> Карта «Освобождение из тюрьмы»</label>
 
-      <div style="font-size:13px; font-weight:600; margin:8px 0 4px;">Вы просите взамен:</div>
-      <input type="number" id="trade-req-money" placeholder="Деньги ($)" min="0" value="0">
+      <label class="field-label">Вы просите взамен</label>
+      <input type="number" id="trade-req-money" placeholder="Деньги ($)" min="0" value="0" style="margin-bottom:6px;">
       <div id="trade-partner-props" class="check-list"></div>
       <label class="check-row" id="trade-partner-jc-wrap"><input type="checkbox" id="trade-req-jc"> Карта «Освобождение из тюрьмы»</label>
 
-      <div class="row-btns" style="margin-top:10px;">
+      <div class="row-btns" style="margin-top:12px;">
         <button class="btn-success" onclick="sendTradeOffer()">Отправить</button>
         <button class="btn-secondary" onclick="closeModal('trade-modal')">Отмена</button>
       </div>
@@ -224,17 +1062,16 @@
   <!-- МОДАЛКА ПРАВИЛ -->
   <div id="rules-modal" class="modal-overlay hidden" onclick="closeModal('rules-modal')">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <h3>📖 Оригинальные правила</h3>
-      <div style="font-size:13px; line-height:1.5; color:#cbd5e1;">
-        <p style="margin-bottom:8px;"><b>• СТАРТ:</b> проход или остановка дают +$200.</p>
-        <p style="margin-bottom:8px;"><b>• Дубли:</b> дубль даёт ещё один бросок. <b>3 дубля подряд</b> — сразу в тюрьму.</p>
-        <p style="margin-bottom:8px;"><b>• Покупка и аукцион:</b> свободную собственность нужно либо купить, либо выставить на аукцион.</p>
-        <p style="margin-bottom:8px;"><b>• Монополия и дома:</b> собрав все улицы одного цвета, вы получаете ×2 аренду на пустых улицах и право строить дома равномерно (до 4 домов, затем отель). В банке всего 32 дома и 12 отелей.</p>
-        <p style="margin-bottom:8px;"><b>• Ж/Д и коммуналка:</b> аренда Ж/Д — $25 / $50 / $100 / $200 (за 1–4 вокзала). Коммуналка — сумма кубиков ×4 (за 1) или ×10 (за 2).</p>
-        <p style="margin-bottom:8px;"><b>• Тюрьма:</b> выйти можно за $50, картой освобождения или дублем. На 3-й неудачный бросок штраф $50 списывается автоматически.</p>
-        <p style="margin-bottom:10px;"><b>• Залог и обмен:</b> залог даёт 50% цены, выкуп стоит +10%. Нажимайте на любую клетку доски, чтобы строить, продавать дома или закладывать улицы.</p>
+      <h3 style="text-align:center; margin-bottom:12px;">📖 Правила Монополии Deluxe</h3>
+      <div style="font-size:13px; line-height:1.55; color:var(--text);">
+        <p style="margin-bottom:8px;"><b>• СТАРТ (ВПЕРЁД):</b> проход даёт +$200 (если включена опция — точная остановка даёт +$400).</p>
+        <p style="margin-bottom:8px;"><b>• Дубли и тюрьма:</b> дубль даёт повторный бросок. <b>3 дубля подряд</b> отправляют в тюрьму. Выход: $50, карта освобождения или дубль (на 3-й неудачной попытке штраф $50 списывается автоматически).</p>
+        <p style="margin-bottom:8px;"><b>• Покупка и аукцион:</b> свободную клетку можно купить по номиналу или выставить на живой аукцион между всеми участниками (включая ботов).</p>
+        <p style="margin-bottom:8px;"><b>• Монополия и стройка:</b> собрав все улицы одного цвета, вы получаете ×2 аренду на пустых улицах и право строить дома равномерно (до 4 домов, затем отель 🏨). В банке ограниченный запас: <b>32 дома и 12 отелей</b>.</p>
+        <p style="margin-bottom:8px;"><b>• Вокзалы и коммуналка:</b> ж/д приносят $25 / $50 / $100 / $200. Коммуналка — сумма кубиков ×4 (за 1) или ×10 (за 2).</p>
+        <p style="margin-bottom:12px;"><b>• Управление и обмен:</b> нажимайте прямо на любую клетку поля, чтобы открыть её свидетельство, строить/продавать дома или заложить за 50% цены (выкуп +10%).</p>
       </div>
-      <button class="btn-primary" onclick="closeModal('rules-modal')">Понятно</button>
+      <button class="btn-primary btn-block" onclick="closeModal('rules-modal')">Понятно</button>
     </div>
   </div>
 
@@ -243,6 +1080,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
   <script>
+    // ==================== FIREBASE ====================
     const firebaseConfig = {
       apiKey: "AIzaSyCgQfAh8_1UaT8sdpuAhIm-t40PmW3dkuY",
       authDomain: "monopoly-8fa54.firebaseapp.com",
@@ -255,83 +1093,181 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    const TOKENS = ["🔴", "🔵", "🟢", "🟡", "🟣", "🟠"];
+    // ==================== ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO) ====================
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem("monopoly_sound") !== "off";
+
+      function init() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume();
+      }
+
+      function tone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+        if (!enabled) return;
+        init();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      return {
+        isOn: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          localStorage.setItem("monopoly_sound", enabled ? "on" : "off");
+          if (enabled) tone(660, 0.08, "triangle", 0.12);
+          return enabled;
+        },
+        dice: () => {
+          for (let i = 0; i < 6; i++) {
+            tone(190 + Math.random() * 240, 0.045, "triangle", 0.11, i * 0.075);
+          }
+        },
+        step: (n = 0) => tone(360 + (n % 8) * 28, 0.055, "sine", 0.1),
+        cashIn: () => {
+          tone(880, 0.11, "triangle", 0.14, 0);
+          tone(1318, 0.22, "triangle", 0.15, 0.09);
+        },
+        cashOut: () => {
+          tone(320, 0.1, "sawtooth", 0.08, 0);
+          tone(220, 0.18, "sawtooth", 0.08, 0.09);
+        },
+        buy: () => {
+          [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, "triangle", 0.12, i * 0.06));
+        },
+        build: () => {
+          tone(150, 0.06, "square", 0.11, 0);
+          tone(620, 0.14, "triangle", 0.13, 0.07);
+        },
+        card: () => {
+          tone(440, 0.09, "sine", 0.12, 0);
+          tone(660, 0.12, "sine", 0.12, 0.08);
+          tone(880, 0.18, "sine", 0.12, 0.16);
+        },
+        jail: () => {
+          tone(220, 0.18, "sawtooth", 0.12, 0);
+          tone(155, 0.35, "sawtooth", 0.13, 0.16);
+        },
+        bid: () => tone(540, 0.06, "triangle", 0.11),
+        win: () => {
+          [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, 0.2, "triangle", 0.15, i * 0.11));
+        }
+      };
+    })();
+
+    // ==================== SVG ИКОНКИ КЛЕТОК ====================
+    const ICONS = {
+      go: `<svg class="cell-svg" viewBox="0 0 36 36"><path d="M29 18H9m0 0l7-7m-7 7l7 7" stroke="#ef4444" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+      jail: `<svg class="cell-svg" viewBox="0 0 36 36"><rect x="6" y="6" width="24" height="24" rx="3" fill="#f97316" fill-opacity="0.22" stroke="#f97316" stroke-width="2.2"/><path d="M12 6v24M18 6v24M24 6v24" stroke="#f97316" stroke-width="2.2"/></svg>`,
+      free: `<svg class="cell-svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="2.2"/><text x="18" y="23" text-anchor="middle" font-size="16" font-weight="900" fill="#ef4444">P</text></svg>`,
+      gotojail: `<svg class="cell-svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#2563eb" fill-opacity="0.22" stroke="#3b82f6" stroke-width="2.2"/><path d="M12 16h12l-2 8H14l-2-8zm3-4h6v3h-6z" fill="#60a5fa"/></svg>`,
+      rr: `<svg class="cell-svg" viewBox="0 0 36 36"><rect x="8" y="9" width="20" height="15" rx="3" fill="#64748b"/><rect x="11" y="12" width="14" height="6" rx="1.5" fill="#e2e8f0"/><circle cx="13" cy="27" r="2.5" fill="#94a3b8"/><circle cx="23" cy="27" r="2.5" fill="#94a3b8"/></svg>`,
+      elec: `<svg class="cell-svg" viewBox="0 0 36 36"><path d="M18 5a9 9 0 0 0-5 16.5V25h10v-3.5A9 9 0 0 0 18 5z" fill="#facc15"/><rect x="14" y="27" width="8" height="3" rx="1.5" fill="#94a3b8"/></svg>`,
+      water: `<svg class="cell-svg" viewBox="0 0 36 36"><path d="M18 5C18 5 9 16 9 22a9 9 0 0 0 18 0c0-6-9-17-9-17z" fill="#38bdf8"/></svg>`,
+      chance: `<svg class="cell-svg" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="#f97316" fill-opacity="0.22"/><text x="18" y="25" text-anchor="middle" font-size="22" font-weight="900" fill="#f97316">?</text></svg>`,
+      chest: `<svg class="cell-svg" viewBox="0 0 36 36"><rect x="6" y="11" width="24" height="16" rx="3" fill="#0ea5e9"/><path d="M6 17h24" stroke="#e0f2fe" stroke-width="2.4"/><rect x="15" y="14" width="6" height="6" rx="1" fill="#fde047"/></svg>`,
+      tax: `<svg class="cell-svg" viewBox="0 0 36 36"><polygon points="18,6 30,18 18,30 6,18" fill="#ef4444" fill-opacity="0.25" stroke="#ef4444" stroke-width="2.2"/><text x="18" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="#ef4444">$</text></svg>`
+    };
+
+    // ==================== ДАННЫЕ ИГРЫ ====================
+    const AVATARS = [
+      { icon: "🎩", name: "Цилиндр" },
+      { icon: "🚗", name: "Авто" },
+      { icon: "🐕", name: "Терьер" },
+      { icon: "🚢", name: "Корабль" },
+      { icon: "🥾", name: "Ботинок" },
+      { icon: "🐈", name: "Кот" },
+      { icon: "🦆", name: "Утка" },
+      { icon: "🦖", name: "Ти-Рекс" }
+    ];
+    const BOT_NAMES = ["Магнат-Бот", "Рокфеллер", "Олигарх ИИ", "Брокер", "Леди Бот"];
     const TOKEN_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#f97316"];
 
-    // 40 оригинальных клеток классической русской Монополии
     const BOARD = [
-      { name: "ВПЕРЁД", short: "GO", type: "start", color: "#475569" },
-      { name: "Житная ул.", short: "Жит", type: "prop", group: "brown", color: "#92400e", price: 60, houseCost: 50, rents: [2,10,30,90,160,250] },
-      { name: "Общественная казна", short: "📦", type: "chest", color: "#0284c7" },
-      { name: "Нагатинская ул.", short: "Наг", type: "prop", group: "brown", color: "#92400e", price: 60, houseCost: 50, rents: [4,20,60,180,320,450] },
-      { name: "Подоходный налог", short: "💸200", type: "tax", amount: 200, color: "#dc2626" },
-      { name: "Рижская ж/д", short: "🚂", type: "rr", group: "rr", color: "#64748b", price: 200 },
-      { name: "Варшавское ш.", short: "Вар", type: "prop", group: "lblue", color: "#38bdf8", price: 100, houseCost: 50, rents: [6,30,90,270,400,550] },
-      { name: "Шанс", short: "❓", type: "chance", color: "#f97316" },
-      { name: "ул. Огарёва", short: "Ога", type: "prop", group: "lblue", color: "#38bdf8", price: 100, houseCost: 50, rents: [6,30,90,270,400,550] },
-      { name: "Первая Парковая ул.", short: "Пар", type: "prop", group: "lblue", color: "#38bdf8", price: 120, houseCost: 50, rents: [8,40,100,300,450,600] },
-      { name: "Тюрьма", short: "🔒", type: "jail", color: "#475569" },
-      { name: "ул. Полянка", short: "Пол", type: "prop", group: "pink", color: "#ec4899", price: 140, houseCost: 100, rents: [10,50,150,450,625,750] },
-      { name: "Электростанция", short: "💡", type: "util", group: "util", color: "#eab308", price: 150 },
-      { name: "ул. Сретенка", short: "Сре", type: "prop", group: "pink", color: "#ec4899", price: 140, houseCost: 100, rents: [10,50,150,450,625,750] },
-      { name: "Ростовская наб.", short: "Рос", type: "prop", group: "pink", color: "#ec4899", price: 160, houseCost: 100, rents: [12,60,180,500,700,900] },
-      { name: "Курская ж/д", short: "🚂", type: "rr", group: "rr", color: "#64748b", price: 200 },
-      { name: "Рязанский пр.", short: "Ряз", type: "prop", group: "orange", color: "#f97316", price: 180, houseCost: 100, rents: [14,70,200,550,750,950] },
-      { name: "Общественная казна", short: "📦", type: "chest", color: "#0284c7" },
-      { name: "ул. Вавилова", short: "Вав", type: "prop", group: "orange", color: "#f97316", price: 180, houseCost: 100, rents: [14,70,200,550,750,950] },
-      { name: "Рублёвское ш.", short: "Руб", type: "prop", group: "orange", color: "#f97316", price: 200, houseCost: 100, rents: [16,80,220,600,800,1000] },
-      { name: "Бесплатная стоянка", short: "🅿️", type: "free", color: "#475569" },
-      { name: "ул. Тверская", short: "Тве", type: "prop", group: "red", color: "#ef4444", price: 220, houseCost: 150, rents: [18,90,250,700,875,1050] },
-      { name: "Шанс", short: "❓", type: "chance", color: "#f97316" },
-      { name: "Пушкинская ул.", short: "Пуш", type: "prop", group: "red", color: "#ef4444", price: 220, houseCost: 150, rents: [18,90,250,700,875,1050] },
-      { name: "Площадь Маяковского", short: "Мая", type: "prop", group: "red", color: "#ef4444", price: 240, houseCost: 150, rents: [20,100,300,750,925,1100] },
-      { name: "Казанская ж/д", short: "🚂", type: "rr", group: "rr", color: "#64748b", price: 200 },
-      { name: "ул. Грузинский Вал", short: "Гру", type: "prop", group: "yellow", color: "#eab308", price: 260, houseCost: 150, rents: [22,110,330,800,975,1150] },
-      { name: "ул. Чайковского", short: "Чай", type: "prop", group: "yellow", color: "#eab308", price: 260, houseCost: 150, rents: [22,110,330,800,975,1150] },
-      { name: "Водопровод", short: "🚰", type: "util", group: "util", color: "#06b6d4", price: 150 },
-      { name: "Смоленская пл.", short: "Смо", type: "prop", group: "yellow", color: "#eab308", price: 280, houseCost: 150, rents: [24,120,360,850,1025,1200] },
-      { name: "В тюрьму!", short: "👮", type: "gotojail", color: "#b91c1c" },
-      { name: "ул. Щусева", short: "Щус", type: "prop", group: "green", color: "#16a34a", price: 300, houseCost: 200, rents: [26,130,390,900,1100,1275] },
-      { name: "Гоголевский б-р", short: "Гог", type: "prop", group: "green", color: "#16a34a", price: 300, houseCost: 200, rents: [26,130,390,900,1100,1275] },
-      { name: "Общественная казна", short: "📦", type: "chest", color: "#0284c7" },
-      { name: "Кутузовский пр.", short: "Кут", type: "prop", group: "green", color: "#16a34a", price: 320, houseCost: 200, rents: [28,150,450,1000,1200,1400] },
-      { name: "Ленинградская ж/д", short: "🚂", type: "rr", group: "rr", color: "#64748b", price: 200 },
-      { name: "Шанс", short: "❓", type: "chance", color: "#f97316" },
-      { name: "ул. Малая Бронная", short: "Бро", type: "prop", group: "dblue", color: "#1d4ed8", price: 350, houseCost: 200, rents: [35,175,500,1100,1300,1500] },
-      { name: "Сверхналог", short: "💍100", type: "tax", amount: 100, color: "#dc2626" },
-      { name: "ул. Арбат", short: "Арб", type: "prop", group: "dblue", color: "#1d4ed8", price: 400, houseCost: 200, rents: [50,200,600,1400,1700,2000] }
+      { name: "ВПЕРЁД", short: "СТАРТ", type: "start", color: "#475569", svg: "go" },
+      { name: "Житная ул.", short: "Житная", type: "prop", group: "brown", color: "#92400e", price: 60, houseCost: 50, rents: [2,10,30,90,160,250] },
+      { name: "Общественная казна", short: "Казна", type: "chest", color: "#0284c7", svg: "chest" },
+      { name: "Нагатинская ул.", short: "Нагат.", type: "prop", group: "brown", color: "#92400e", price: 60, houseCost: 50, rents: [4,20,60,180,320,450] },
+      { name: "Подоходный налог", short: "Налог", type: "tax", amount: 200, color: "#dc2626", svg: "tax" },
+      { name: "Рижская ж/д", short: "Рижская", type: "rr", group: "rr", color: "#64748b", price: 200, svg: "rr" },
+      { name: "Варшавское ш.", short: "Варш.", type: "prop", group: "lblue", color: "#38bdf8", price: 100, houseCost: 50, rents: [6,30,90,270,400,550] },
+      { name: "Шанс", short: "Шанс", type: "chance", color: "#f97316", svg: "chance" },
+      { name: "ул. Огарёва", short: "Огарёва", type: "prop", group: "lblue", color: "#38bdf8", price: 100, houseCost: 50, rents: [6,30,90,270,400,550] },
+      { name: "Первая Парковая", short: "Парков.", type: "prop", group: "lblue", color: "#38bdf8", price: 120, houseCost: 50, rents: [8,40,100,300,450,600] },
+      { name: "Тюрьма", short: "ТЮРЬМА", type: "jail", color: "#475569", svg: "jail" },
+      { name: "ул. Полянка", short: "Полянка", type: "prop", group: "pink", color: "#ec4899", price: 140, houseCost: 100, rents: [10,50,150,450,625,750] },
+      { name: "Электростанция", short: "Электро", type: "util", group: "util", color: "#eab308", price: 150, svg: "elec" },
+      { name: "ул. Сретенка", short: "Сретен.", type: "prop", group: "pink", color: "#ec4899", price: 140, houseCost: 100, rents: [10,50,150,450,625,750] },
+      { name: "Ростовская наб.", short: "Ростов.", type: "prop", group: "pink", color: "#ec4899", price: 160, houseCost: 100, rents: [12,60,180,500,700,900] },
+      { name: "Курская ж/д", short: "Курская", type: "rr", group: "rr", color: "#64748b", price: 200, svg: "rr" },
+      { name: "Рязанский пр.", short: "Рязан.", type: "prop", group: "orange", color: "#f97316", price: 180, houseCost: 100, rents: [14,70,200,550,750,950] },
+      { name: "Общественная казна", short: "Казна", type: "chest", color: "#0284c7", svg: "chest" },
+      { name: "ул. Вавилова", short: "Вавил.", type: "prop", group: "orange", color: "#f97316", price: 180, houseCost: 100, rents: [14,70,200,550,750,950] },
+      { name: "Рублёвское ш.", short: "Рублёв.", type: "prop", group: "orange", color: "#f97316", price: 200, houseCost: 100, rents: [16,80,220,600,800,1000] },
+      { name: "Бесплатная стоянка", short: "СТОЯНКА", type: "free", color: "#475569", svg: "free" },
+      { name: "ул. Тверская", short: "Тверск.", type: "prop", group: "red", color: "#ef4444", price: 220, houseCost: 150, rents: [18,90,250,700,875,1050] },
+      { name: "Шанс", short: "Шанс", type: "chance", color: "#f97316", svg: "chance" },
+      { name: "Пушкинская ул.", short: "Пушкин.", type: "prop", group: "red", color: "#ef4444", price: 220, houseCost: 150, rents: [18,90,250,700,875,1050] },
+      { name: "пл. Маяковского", short: "Маяков.", type: "prop", group: "red", color: "#ef4444", price: 240, houseCost: 150, rents: [20,100,300,750,925,1100] },
+      { name: "Казанская ж/д", short: "Казан.", type: "rr", group: "rr", color: "#64748b", price: 200, svg: "rr" },
+      { name: "Грузинский Вал", short: "Грузин.", type: "prop", group: "yellow", color: "#eab308", price: 260, houseCost: 150, rents: [22,110,330,800,975,1150] },
+      { name: "ул. Чайковского", short: "Чайков.", type: "prop", group: "yellow", color: "#eab308", price: 260, houseCost: 150, rents: [22,110,330,800,975,1150] },
+      { name: "Водопровод", short: "Вода", type: "util", group: "util", color: "#06b6d4", price: 150, svg: "water" },
+      { name: "Смоленская пл.", short: "Смолен.", type: "prop", group: "yellow", color: "#eab308", price: 280, houseCost: 150, rents: [24,120,360,850,1025,1200] },
+      { name: "В тюрьму!", short: "АРЕСТ", type: "gotojail", color: "#b91c1c", svg: "gotojail" },
+      { name: "ул. Щусева", short: "Щусева", type: "prop", group: "green", color: "#16a34a", price: 300, houseCost: 200, rents: [26,130,390,900,1100,1275] },
+      { name: "Гоголевский б-р", short: "Гогол.", type: "prop", group: "green", color: "#16a34a", price: 300, houseCost: 200, rents: [26,130,390,900,1100,1275] },
+      { name: "Общественная казна", short: "Казна", type: "chest", color: "#0284c7", svg: "chest" },
+      { name: "Кутузовский пр.", short: "Кутуз.", type: "prop", group: "green", color: "#16a34a", price: 320, houseCost: 200, rents: [28,150,450,1000,1200,1400] },
+      { name: "Ленинградская ж/д", short: "Ленингр.", type: "rr", group: "rr", color: "#64748b", price: 200, svg: "rr" },
+      { name: "Шанс", short: "Шанс", type: "chance", color: "#f97316", svg: "chance" },
+      { name: "Малая Бронная", short: "Бронная", type: "prop", group: "dblue", color: "#1d4ed8", price: 350, houseCost: 200, rents: [35,175,500,1100,1300,1500] },
+      { name: "Сверхналог", short: "Люкс", type: "tax", amount: 100, color: "#dc2626", svg: "tax" },
+      { name: "ул. Арбат", short: "Арбат", type: "prop", group: "dblue", color: "#1d4ed8", price: 400, houseCost: 200, rents: [50,200,600,1400,1700,2000] }
     ];
 
-    // Полная оригинальная колода «ШАНС» (16 карт)
     const CHANCE_CARDS = [
       { title: "Отправляйтесь на «ВПЕРЁД»", text: "Перейдите на клетку «ВПЕРЁД» и получите $200.", action: "move_to", target: 0, passGo: true },
-      { title: "Площадь Маяковского", text: "Отправляйтесь на «Площадь Маяковского». Если пройдёте «ВПЕРЁД», получите $200.", action: "move_to", target: 24, passGo: true },
+      { title: "Площадь Маяковского", text: "Отправляйтесь на «пл. Маяковского». Если пройдёте «ВПЕРЁД», получите $200.", action: "move_to", target: 24, passGo: true },
       { title: "ул. Полянка", text: "Отправляйтесь на «ул. Полянка». Если пройдёте «ВПЕРЁД», получите $200.", action: "move_to", target: 11, passGo: true },
-      { title: "Ближайшая коммуналка", text: "Пройдите до ближайшего коммунального предприятия. Если оно занято, бросьте кубики и заплатите владельцу сумму ×10.", action: "nearest_util" },
+      { title: "Ближайшая коммуналка", text: "Пройдите до ближайшего коммунального предприятия. Если занято, бросьте кубики и заплатите владельцу сумму ×10.", action: "nearest_util" },
       { title: "Ближайшая ж/д", text: "Пройдите до ближайшей железной дороги. Если она занята, заплатите владельцу двойную аренду.", action: "nearest_rr" },
       { title: "Ближайшая ж/д", text: "Пройдите до ближайшей железной дороги. Если она занята, заплатите владельцу двойную аренду.", action: "nearest_rr" },
       { title: "Дивиденды банка", text: "Банк выплачивает вам дивиденды: +$50.", action: "money", amount: 50 },
-      { title: "Освобождение из тюрьмы", text: "Сохраните эту карту — её можно использовать для бесплатного выхода из тюрьмы или обменять.", action: "jail_card" },
+      { title: "Освобождение из тюрьмы", text: "Сохраните эту карту — используйте для бесплатного выхода из тюрьмы или обменяйте.", action: "jail_card" },
       { title: "На 3 клетки назад", text: "Вернитесь на 3 клетки назад и выполните действие новой клетки.", action: "back_3" },
       { title: "Отправляйтесь в тюрьму", text: "Идите прямо в тюрьму. Вы не проходите «ВПЕРЁД» и не получаете $200.", action: "goto_jail" },
-      { title: "Капитальный ремонт", text: "Отремонтируйте всю вашу недвижимость: $25 за каждый дом и $100 за каждый отель.", action: "repairs", house: 25, hotel: 100 },
-      { title: "Штраф за скорость", text: "Вы превысили скорость. Заплатите штраф $15.", action: "money", amount: -15 },
+      { title: "Капитальный ремонт", text: "Отремонтируйте всю недвижимость: $25 за каждый дом и $100 за каждый отель.", action: "repairs", house: 25, hotel: 100 },
+      { title: "Штраф за скорость", text: "Камера зафиксировала нарушение. Заплатите штраф $15.", action: "money", amount: -15 },
       { title: "Поездка на Рижскую ж/д", text: "Отправляйтесь на «Рижскую ж/д». Если пройдёте «ВПЕРЁД», получите $200.", action: "move_to", target: 5, passGo: true },
-      { title: "Прогулка по Арбату", text: "Отправляйтесь на самую дорогую улицу — «ул. Арбат».", action: "move_to", target: 39, passGo: true },
+      { title: "Прогулка по Арбату", text: "Отправляйтесь на самую престижную улицу — «ул. Арбат».", action: "move_to", target: 39, passGo: true },
       { title: "Председатель совета", text: "Вас избрали председателем совета директоров. Заплатите каждому игроку по $50.", action: "pay_all", amount: 50 },
       { title: "Ссуда на строительство", text: "Наступил срок выплаты по вашей ссуде. Получите $150.", action: "money", amount: 150 }
     ];
 
-    // Полная оригинальная колода «ОБЩЕСТВЕННАЯ КАЗНА» (16 карт)
     const CHEST_CARDS = [
       { title: "Отправляйтесь на «ВПЕРЁД»", text: "Перейдите на клетку «ВПЕРЁД» и получите $200.", action: "move_to", target: 0, passGo: true },
-      { title: "Банковская ошибка", text: "Банковская ошибка в вашу пользу! Получите $200.", action: "money", amount: 200 },
+      { title: "Банковская ошибка", text: "Банк ошибся в вашу пользу! Получите $200.", action: "money", amount: 200 },
       { title: "Оплата врача", text: "Оплатите счёт за приём у врача: -$50.", action: "money", amount: -50 },
       { title: "Продажа акций", text: "Вы удачно продали акции и получили +$50.", action: "money", amount: 50 },
-      { title: "Освобождение из тюрьмы", text: "Сохраните эту карту — её можно использовать для бесплатного выхода из тюрьмы или обменять.", action: "jail_card" },
+      { title: "Освобождение из тюрьмы", text: "Сохраните эту карту — она позволяет бесплатно выйти из тюрьмы.", action: "jail_card" },
       { title: "Отправляйтесь в тюрьму", text: "Идите прямо в тюрьму. Вы не проходите «ВПЕРЁД» и не получаете $200.", action: "goto_jail" },
       { title: "Праздничный фонд", text: "Подошёл срок выплаты по вкладу. Получите $100.", action: "money", amount: 100 },
-      { title: "Возврат налога", text: "Налоговая вернула вам переплату: +$20.", action: "money", amount: 20 },
+      { title: "Возврат налога", text: "Налоговая вернула переплату: +$20.", action: "money", amount: 20 },
       { title: "С днём рождения!", text: "Поздравляем! Каждый игрок дарит вам по $10.", action: "collect_all", amount: 10 },
       { title: "Страховая выплата", text: "Выплата по полису страхования жизни: +$100.", action: "money", amount: 100 },
       { title: "Оплата больницы", text: "Оплатите счёт за лечение в больнице: -$100.", action: "money", amount: -100 },
@@ -339,9 +1275,70 @@
       { title: "Консультация", text: "Вы получили гонорар за консультацию: +$25.", action: "money", amount: 25 },
       { title: "Ремонт улиц", text: "Оплатите дорожный сбор: $40 за каждый дом и $115 за каждый отель.", action: "repairs", house: 40, hotel: 115 },
       { title: "Конкурс красоты", text: "Вы заняли 2-е место на конкурсе красоты. Приз: +$10.", action: "money", amount: 10 },
-      { title: "Наследство", text: "Вы получили наследство: +$100.", action: "money", amount: 100 }
+      { title: "Наследство", text: "Вы получили наследство от дальнего родственника: +$100.", action: "money", amount: 100 }
     ];
 
+    // ==================== СОСТОЯНИЕ КЛИЕНТА ====================
+    let myId = localStorage.getItem("monopoly_uid");
+    if (!myId) {
+      myId = "p_" + Math.random().toString(36).substring(2, 9);
+      localStorage.setItem("monopoly_uid", myId);
+    }
+    let selectedAvatar = localStorage.getItem("monopoly_avatar") || AVATARS[0].icon;
+    let roomId = null;
+    let roomRef = null;
+    let roomData = null;
+
+    let currentTab = "players";
+    let zoomActive = false;
+    let boardBuilt = false;
+    let lastCardTs = 0;
+    let lastDiceTs = 0;
+    let lastReactTs = 0;
+    let lastChatCount = 0;
+    let prevMoney = {};
+    let prevPos = {};
+    let animSpin = 0;
+    let confettiStarted = false;
+    let botTimer = null;
+    let lastBotSig = "";
+
+    // ==================== ТЕМА И ЗВУК ====================
+    if (localStorage.getItem("monopoly_theme") === "classic") {
+      document.body.classList.add("theme-classic");
+    }
+    document.getElementById("btn-sound").innerText = Sound.isOn() ? "🔊" : "🔇";
+
+    function toggleTheme() {
+      const isClassic = document.body.classList.toggle("theme-classic");
+      localStorage.setItem("monopoly_theme", isClassic ? "classic" : "dark");
+    }
+    function toggleSound() {
+      document.getElementById("btn-sound").innerText = Sound.toggle() ? "🔊" : "🔇";
+    }
+    function toggleZoom() {
+      zoomActive = !zoomActive;
+      document.getElementById("btn-zoom").style.background = zoomActive ? "var(--accent)" : "";
+      applyBoardZoom();
+    }
+
+    function applyBoardZoom() {
+      const boardEl = document.getElementById("board");
+      if (!boardEl || !roomData) return;
+      if (!zoomActive) {
+        boardEl.style.transform = "scale(1) translate(0, 0)";
+        return;
+      }
+      const players = getOrderedPlayers();
+      const active = players[roomData.turnIndex % players.length];
+      if (!active) return;
+      const [r, c] = getGridPos(active.pos);
+      const tx = ((6 - c) / 11) * 44;
+      const ty = ((6 - r) / 11) * 44;
+      boardEl.style.transform = `scale(1.55) translate(${tx}%, ${ty}%)`;
+    }
+
+    // ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
     function getGridPos(idx) {
       if (idx === 0) return [11, 11];
       if (idx < 10) return [11, 11 - idx];
@@ -353,27 +1350,21 @@
       return [1 + (idx - 30), 11];
     }
 
-    let myId = sessionStorage.getItem("monopoly_uid");
-    if (!myId) {
-      myId = "p_" + Math.random().toString(36).substring(2, 8);
-      sessionStorage.setItem("monopoly_uid", myId);
-    }
-    let roomId = null;
-    let roomData = null;
-    let lastSeenCardTs = 0;
-
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("room")) {
-      document.getElementById("join-code").value = urlParams.get("room").toUpperCase();
+    function getCellSide(idx) {
+      if (idx === 0 || idx === 10 || idx === 20 || idx === 30) return "cell-corner";
+      if (idx < 10) return "side-bottom";
+      if (idx < 20) return "side-left";
+      if (idx < 30) return "side-top";
+      return "side-right";
     }
 
-    function createShuffledDeck(length) {
-      const arr = Array.from({ length }, (_, i) => i);
-      for (let i = arr.length - 1; i > 0; i--) {
+    function createShuffledDeck(len) {
+      const a = Array.from({ length: len }, (_, i) => i);
+      for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+        [a[i], a[j]] = [a[j], a[i]];
       }
-      return arr;
+      return a;
     }
 
     function isOwnable(cell) {
@@ -390,41 +1381,266 @@
     }
 
     function hasFullGroup(ownerId, group, propsObj) {
-      const indices = getGroupIndices(group);
-      return indices.length > 0 && indices.every(i => getProp(i, propsObj).owner === ownerId);
+      const idxs = getGroupIndices(group);
+      return idxs.length > 0 && idxs.every(i => getProp(i, propsObj).owner === ownerId);
     }
 
     function getBankPool(propsObj) {
       const props = propsObj || roomData?.props || {};
-      let usedHouses = 0, usedHotels = 0;
+      let h = 0, hot = 0;
       Object.values(props).forEach(p => {
-        if (p.houses === 5) usedHotels += 1;
-        else if (p.houses > 0) usedHouses += p.houses;
+        if (p.houses === 5) hot++;
+        else if (p.houses > 0) h += p.houses;
       });
-      return { housesLeft: Math.max(0, 32 - usedHouses), hotelsLeft: Math.max(0, 12 - usedHotels) };
+      return { housesLeft: Math.max(0, 32 - h), hotelsLeft: Math.max(0, 12 - hot) };
+    }
+
+    function getNetWorth(p) {
+      let total = p.money;
+      BOARD.forEach((cell, idx) => {
+        const pr = getProp(idx);
+        if (pr.owner === p.id) {
+          total += pr.mortgaged ? Math.round(cell.price / 2) : cell.price;
+          if (pr.houses > 0 && cell.houseCost) total += pr.houses * cell.houseCost;
+        }
+      });
+      return total;
     }
 
     function getOrderedPlayers() {
       return Object.values(roomData?.players || {}).sort((a, b) => a.order - b.order);
     }
-
     function getAlivePlayers() {
       return getOrderedPlayers().filter(p => !p.bankrupt);
     }
 
-    function addLog(msg, existingLogs) {
-      const logs = [...(existingLogs || roomData?.log || [])];
-      logs.push(msg);
-      return logs.slice(-30);
+    function addLog(msg, kind = "info", existing) {
+      const list = [...(existing || roomData?.log || [])];
+      list.push({ text: msg, kind, ts: Date.now() });
+      return list.slice(-40);
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function showFloatDelta(delta) {
+      if (!delta) return;
+      const el = document.createElement("div");
+      el.className = "float-pill " + (delta > 0 ? "plus" : "minus");
+      el.innerText = (delta > 0 ? "+$" : "-$") + Math.abs(delta);
+      document.getElementById("float-layer").appendChild(el);
+      setTimeout(() => el.remove(), 1550);
+    }
+
+    function spawnReaction(emoji) {
+      const el = document.createElement("div");
+      el.className = "float-react";
+      el.style.left = (15 + Math.random() * 70) + "%";
+      el.innerText = emoji;
+      document.getElementById("float-layer").appendChild(el);
+      setTimeout(() => el.remove(), 2250);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    // ==================== 3D КУБИКИ ====================
+    function makeDieFaceHtml(n) {
+      const map = {
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+      const dots = map[n] || [];
+      let html = "";
+      for (let i = 0; i < 9; i++) {
+        html += dots.includes(i) ? `<span class="pip ${n === 1 ? "red" : ""}"></span>` : `<span></span>`;
+      }
+      return html;
+    }
+
+    function buildDiceHtml() {
+      const makeCube = (id) => `
+        <div class="die-wrap">
+          <div class="die-cube" id="${id}">
+            <div class="die-face die-f1">${makeDieFaceHtml(1)}</div>
+            <div class="die-face die-f2">${makeDieFaceHtml(2)}</div>
+            <div class="die-face die-f3">${makeDieFaceHtml(3)}</div>
+            <div class="die-face die-f4">${makeDieFaceHtml(4)}</div>
+            <div class="die-face die-f5">${makeDieFaceHtml(5)}</div>
+            <div class="die-face die-f6">${makeDieFaceHtml(6)}</div>
+          </div>
+        </div>`;
+      return `<div class="dice-stage">${makeCube("die-1")}${makeCube("die-2")}</div>`;
+    }
+
+    function setDieTransform(id, val, extraSpin) {
+      const rot = {
+        1: [0, 0],
+        2: [0, -90],
+        3: [-90, 0],
+        4: [90, 0],
+        5: [0, 90],
+        6: [0, 180]
+      };
+      const [rx, ry] = rot[val] || [0, 0];
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.transform = `rotateX(${rx + extraSpin * 360}deg) rotateY(${ry + extraSpin * 360}deg)`;
+      }
+    }
+
+    // ==================== ПОШАГОВАЯ АНИМАЦИЯ ФИШКИ ====================
+    function animateTokenWalk(token, fromPos, toPos) {
+      const animEl = document.getElementById("anim-token");
+      const boardEl = document.getElementById("board");
+      if (!animEl || !boardEl) return;
+
+      const steps = [];
+      const dist = (toPos - fromPos + 40) % 40;
+      if (dist === 0 || dist > 14) return;
+      for (let i = 0; i <= dist; i++) {
+        steps.push((fromPos + i) % 40);
+      }
+
+      const bRect = boardEl.getBoundingClientRect();
+      animEl.innerText = token;
+      animEl.classList.remove("hidden");
+
+      let stepIdx = 0;
+      function nextHop() {
+        if (stepIdx >= steps.length) {
+          animEl.classList.add("hidden");
+          return;
+        }
+        const cellEl = document.getElementById("cell-" + steps[stepIdx]);
+        if (cellEl) {
+          const cRect = cellEl.getBoundingClientRect();
+          animEl.style.left = (cRect.left - bRect.left + cRect.width / 2) + "px";
+          animEl.style.top = (cRect.top - bRect.top + cRect.height / 2) + "px";
+          animEl.classList.remove("hop");
+          void animEl.offsetWidth;
+          animEl.classList.add("hop");
+          if (stepIdx > 0) Sound.step(stepIdx);
+        }
+        stepIdx++;
+        setTimeout(nextHop, 120);
+      }
+      nextHop();
+    }
+
+    // ==================== КОНФЕТТИ ПОБЕДЫ ====================
+    function launchConfetti() {
+      if (confettiStarted) return;
+      confettiStarted = true;
+      Sound.win();
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+      const parts = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 260,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        size: 6 + Math.random() * 7,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 220) requestAnimationFrame(draw);
+        else canvas.classList.add("hidden");
+      }
+      draw();
+    }
+
+    // ==================== МЕНЮ И ЛОББИ ====================
+    function initMenu() {
+      const savedName = localStorage.getItem("monopoly_name");
+      if (savedName) document.getElementById("player-name").value = savedName;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("room")) {
+        document.getElementById("join-code").value = urlParams.get("room").toUpperCase();
+      }
+
+      const savedRoom = localStorage.getItem("monopoly_last_room");
+      if (savedRoom) {
+        document.getElementById("resume-info").innerText = "Комната " + savedRoom;
+        document.getElementById("resume-box").classList.remove("hidden");
+      }
+      renderMenuAvatars();
+    }
+
+    function clearSavedSession() {
+      localStorage.removeItem("monopoly_last_room");
+      document.getElementById("resume-box").classList.add("hidden");
+    }
+
+    function resumeSavedRoom() {
+      const code = localStorage.getItem("monopoly_last_room");
+      if (!code) return;
+      db.ref("rooms/" + code).once("value").then(snap => {
+        if (!snap.exists() || !snap.val().players || !snap.val().players[myId]) {
+          alert("Эта комната уже закрыта или вы не были в ней.");
+          clearSavedSession();
+          return;
+        }
+        roomId = code;
+        listenRoom();
+      });
+    }
+
+    function renderMenuAvatars() {
+      document.getElementById("menu-avatars").innerHTML = AVATARS.map(av => `
+        <button type="button" class="avatar-btn ${selectedAvatar === av.icon ? "selected" : ""}" onclick="selectMenuAvatar('${av.icon}')">
+          <span class="av-icon">${av.icon}</span>
+          <span class="av-name">${av.name}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectMenuAvatar(icon) {
+      selectedAvatar = icon;
+      localStorage.setItem("monopoly_avatar", icon);
+      renderMenuAvatars();
+    }
+
+    function changeLobbyAvatar(icon) {
+      if (!roomData || roomData.status !== "lobby") return;
+      const taken = Object.values(roomData.players || {}).some(p => p.id !== myId && p.token === icon);
+      if (taken) return;
+      selectedAvatar = icon;
+      localStorage.setItem("monopoly_avatar", icon);
+      db.ref(`rooms/${roomId}/players/${myId}/token`).set(icon);
     }
 
     function getName() {
       const n = document.getElementById("player-name").value.trim();
       if (!n) { alert("Введите ваше имя!"); return null; }
+      localStorage.setItem("monopoly_name", n);
       return n;
     }
 
@@ -439,17 +1655,29 @@
         phase: "roll",
         doublesCount: 0,
         extraTurn: false,
-        lastDice: "",
-        lastDiceSum: 0,
+        lastD1: 1,
+        lastD2: 6,
+        diceTs: 0,
+        jackpot: 0,
+        settings: {
+          startCash: 1500,
+          freeParkingJackpot: false,
+          doubleGo: false,
+          auctions: true
+        },
         props: {},
         chanceDeck: createShuffledDeck(CHANCE_CARDS.length),
         chestDeck: createShuffledDeck(CHEST_CARDS.length),
-        log: ["Комната создана. Ждём игроков!"],
+        log: [{ text: "Комната создана. Можно пригласить друзей или добавить ботов!", kind: "info", ts: Date.now() }],
+        chat: [],
         players: {
-          [myId]: { id: myId, name, money: 1500, pos: 0, token: TOKENS[0], color: TOKEN_COLORS[0], order: 0, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false, debtTo: null }
+          [myId]: { id: myId, name, isBot: false, money: 1500, pos: 0, token: selectedAvatar, color: TOKEN_COLORS[0], order: 0, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false, debtTo: null }
         }
       };
-      db.ref("rooms/" + roomId).set(initialRoom).then(() => listenRoom());
+      db.ref("rooms/" + roomId).set(initialRoom).then(() => {
+        localStorage.setItem("monopoly_last_room", roomId);
+        listenRoom();
+      });
     }
 
     function joinRoom() {
@@ -463,18 +1691,83 @@
         const data = snap.val();
         if (data.players && data.players[myId]) {
           roomId = code;
+          localStorage.setItem("monopoly_last_room", roomId);
           listenRoom();
           return;
         }
         if (data.status !== "lobby") { alert("Игра уже началась!"); return; }
-        const count = Object.keys(data.players || {}).length;
-        if (count >= 6) { alert("В комнате максимум 6 игроков!"); return; }
+        const existing = Object.values(data.players || {});
+        if (existing.length >= 6) { alert("В комнате максимум 6 игроков!"); return; }
 
+        const taken = existing.map(p => p.token);
+        let chosen = selectedAvatar;
+        if (taken.includes(chosen)) {
+          const freeAv = AVATARS.find(a => !taken.includes(a.icon));
+          chosen = freeAv ? freeAv.icon : AVATARS[existing.length % AVATARS.length].icon;
+          selectedAvatar = chosen;
+        }
+
+        const startCash = data.settings?.startCash || 1500;
+        const maxOrder = existing.reduce((m, p) => Math.max(m, p.order || 0), -1);
         roomId = code;
         db.ref(`rooms/${roomId}/players/${myId}`).set({
-          id: myId, name, money: 1500, pos: 0, token: TOKENS[count % TOKENS.length], color: TOKEN_COLORS[count % TOKEN_COLORS.length], order: count, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false, debtTo: null
-        }).then(() => listenRoom());
+          id: myId, name, isBot: false, money: startCash, pos: 0, token: chosen,
+          color: TOKEN_COLORS[existing.length % TOKEN_COLORS.length],
+          order: maxOrder + 1, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false, debtTo: null
+        }).then(() => {
+          localStorage.setItem("monopoly_last_room", roomId);
+          listenRoom();
+        });
       });
+    }
+
+    function addBotPlayer() {
+      if (!roomData || roomData.host !== myId || roomData.status !== "lobby") return;
+      const existing = getOrderedPlayers();
+      if (existing.length >= 6) { alert("Максимум 6 игроков в комнате!"); return; }
+
+      const takenTokens = existing.map(p => p.token);
+      const freeAv = AVATARS.find(a => !takenTokens.includes(a.icon)) || AVATARS[existing.length % AVATARS.length];
+      const botIdx = existing.filter(p => p.isBot).length;
+      const botId = "bot_" + Math.random().toString(36).substring(2, 7);
+      const startCash = roomData.settings?.startCash || 1500;
+      const maxOrder = existing.reduce((m, p) => Math.max(m, p.order || 0), -1);
+
+      db.ref(`rooms/${roomId}/players/${botId}`).set({
+        id: botId,
+        name: BOT_NAMES[botIdx % BOT_NAMES.length],
+        isBot: true,
+        money: startCash,
+        pos: 0,
+        token: freeAv.icon,
+        color: TOKEN_COLORS[existing.length % TOKEN_COLORS.length],
+        order: maxOrder + 1,
+        inJail: false,
+        jailTurns: 0,
+        jailCards: 0,
+        bankrupt: false,
+        debtTo: null
+      });
+    }
+
+    function removeBot(botId) {
+      if (!roomData || roomData.host !== myId || roomData.status !== "lobby") return;
+      db.ref(`rooms/${roomId}/players/${botId}`).remove();
+    }
+
+    function updateLobbySettings() {
+      if (!roomData || roomData.host !== myId || roomData.status !== "lobby") return;
+      const startCash = Number(document.getElementById("opt-cash").value) || 1500;
+      const updates = {
+        "settings/startCash": startCash,
+        "settings/freeParkingJackpot": document.getElementById("opt-jackpot").checked,
+        "settings/doubleGo": document.getElementById("opt-doublego").checked,
+        "settings/auctions": document.getElementById("opt-auctions").checked
+      };
+      getOrderedPlayers().forEach(p => {
+        updates[`players/${p.id}/money`] = startCash;
+      });
+      db.ref("rooms/" + roomId).update(updates);
     }
 
     function copyInviteLink() {
@@ -488,16 +1781,35 @@
       }
     }
 
+    function leaveToMenu() {
+      if (roomRef) roomRef.off();
+      clearTimeout(botTimer);
+      roomId = null;
+      roomData = null;
+      boardBuilt = false;
+      document.getElementById("screen-lobby").classList.add("hidden");
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("btn-zoom").classList.add("hidden");
+      document.getElementById("screen-menu").classList.remove("hidden");
+      initMenu();
+    }
+
     function startGame() {
-      db.ref("rooms/" + roomId).update({
+      const players = getOrderedPlayers();
+      const startCash = roomData.settings?.startCash || 1500;
+      const updates = {
         status: "playing",
-        log: ["Игра началась! Стартовый капитал каждого игрока — $1500."]
-      });
+        log: addLog(`🚀 Игра началась! Игроков: ${players.length}. Стартовый капитал: $${startCash}.`, "good", [])
+      };
+      players.forEach(p => { updates[`players/${p.id}/money`] = startCash; });
+      db.ref("rooms/" + roomId).update(updates);
     }
 
     function listenRoom() {
       document.getElementById("screen-menu").classList.add("hidden");
-      db.ref("rooms/" + roomId).on("value", snap => {
+      if (roomRef) roomRef.off();
+      roomRef = db.ref("rooms/" + roomId);
+      roomRef.on("value", snap => {
         roomData = snap.val();
         if (!roomData) return;
         if (roomData.status === "lobby") renderLobby();
@@ -505,104 +1817,245 @@
       });
     }
 
-    function showCardModal(cardData) {
-      const box = document.getElementById("event-card-box");
-      const header = document.getElementById("event-header");
-      box.className = "modal-box event-card " + cardData.deck;
-      header.innerText = cardData.deck === "chance" ? "❓ ШАНС" : "📦 ОБЩЕСТВЕННАЯ КАЗНА";
-      document.getElementById("event-who").innerText = "Вытянул(а): " + cardData.playerName;
-      document.getElementById("event-title").innerText = cardData.title;
-      document.getElementById("event-text").innerText = cardData.text;
-      document.getElementById("card-modal").classList.remove("hidden");
-    }
-
+    // ==================== ОТРИСОВКА ЛОББИ ====================
     function renderLobby() {
       document.getElementById("screen-lobby").classList.remove("hidden");
       document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("btn-zoom").classList.add("hidden");
       document.getElementById("lobby-code").innerText = roomId;
 
       const players = getOrderedPlayers();
-      document.getElementById("lobby-players").innerHTML = players.map(p =>
-        `<div class="player-row"><span>${p.token} ${p.name}</span><span>${p.id === roomData.host ? "👑 Хост" : "Игрок"}</span></div>`
-      ).join("");
-
       const isHost = roomData.host === myId;
+      const me = roomData.players[myId];
+      document.getElementById("lobby-count").innerText = players.length;
+
+      document.getElementById("lobby-players").innerHTML = players.map(p => `
+        <div class="player-card" style="padding:8px 10px;">
+          <div class="player-top">
+            <span class="player-name">
+              <span class="color-dot" style="background:${p.color};"></span>
+              <span>${p.token}</span>
+              <span>${escapeHtml(p.name)}</span>
+            </span>
+            <span style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px;">
+              ${p.id === roomData.host ? "👑 Хост" : (p.isBot ? "🤖 Бот" : "Игрок")}
+              ${isHost && p.isBot ? `<button class="btn-danger btn-sm" style="padding:3px 7px;" onclick="removeBot('${p.id}')">✕</button>` : ""}
+            </span>
+          </div>
+        </div>
+      `).join("");
+
+      const takenByOthers = players.filter(p => p.id !== myId).map(p => p.token);
+      document.getElementById("lobby-avatars").innerHTML = AVATARS.map(av => {
+        const isMine = me && me.token === av.icon;
+        const isTaken = takenByOthers.includes(av.icon);
+        return `<button type="button" class="avatar-btn ${isMine ? "selected" : ""} ${isTaken ? "taken" : ""}" ${isTaken ? "disabled" : ""} onclick="changeLobbyAvatar('${av.icon}')">
+          <span class="av-icon">${av.icon}</span>
+          <span class="av-name">${isTaken ? "Занято" : av.name}</span>
+        </button>`;
+      }).join("");
+
+      const s = roomData.settings || {};
+      document.getElementById("opt-cash").value = s.startCash || 1500;
+      document.getElementById("opt-jackpot").checked = Boolean(s.freeParkingJackpot);
+      document.getElementById("opt-doublego").checked = Boolean(s.doubleGo);
+      document.getElementById("opt-auctions").checked = s.auctions !== false;
+      ["opt-cash", "opt-jackpot", "opt-doublego", "opt-auctions"].forEach(id => {
+        document.getElementById(id).disabled = !isHost;
+      });
+
+      document.getElementById("host-bot-controls").classList.toggle("hidden", !isHost || players.length >= 6);
       document.getElementById("btn-start").classList.toggle("hidden", !isHost);
       document.getElementById("wait-msg").classList.toggle("hidden", isHost);
+    }
+
+    // ==================== ПОСТРОЕНИЕ И ОБНОВЛЕНИЕ ДОСКИ ====================
+    function buildBoardOnce() {
+      if (boardBuilt) return;
+      boardBuilt = true;
+      let html = `
+        <div class="center-area">
+          <div class="center-watermark">МОНОПОЛИЯ</div>
+          <div class="deck-slot deck-chest"><span>📦</span><span>КАЗНА</span></div>
+          <div class="deck-slot deck-chance"><span>❓</span><span>ШАНС</span></div>
+          <div class="center-top">
+            <div class="center-room-pill" id="center-room-pill">КОМНАТА ----</div>
+            <div class="jackpot-pill hidden" id="jackpot-pill">🅿️ Джекпот: $0</div>
+          </div>
+          ${buildDiceHtml()}
+          <div class="center-bottom">
+            <div class="center-turn-box" id="center-turn-box">Ожидание…</div>
+            <div class="center-bank" id="center-bank">Банк: 🏠 32 | 🏨 12</div>
+          </div>
+        </div>
+      `;
+
+      BOARD.forEach((cell, idx) => {
+        const [r, c] = getGridPos(idx);
+        const sideCls = getCellSide(idx);
+        const hasBar = cell.type === "prop";
+        html += `
+          <div id="cell-${idx}" class="cell ${sideCls}" style="grid-row:${r}; grid-column:${c};" onclick="openCellModal(${idx})">
+            ${hasBar ? `<div class="cell-bar" style="background:${cell.color};"><span class="cell-houses-bar" id="houses-${idx}"></span></div>` : ""}
+            <div class="cell-body">
+              ${cell.svg ? ICONS[cell.svg] : ""}
+              <div class="cell-name">${cell.short}</div>
+              ${cell.price ? `<div class="cell-price">$${cell.price}</div>` : (cell.amount ? `<div class="cell-price">-$${cell.amount}</div>` : "")}
+            </div>
+            <div class="cell-tokens" id="tokens-${idx}"></div>
+            <div class="owner-stripe hidden" id="owner-${idx}"></div>
+            <div class="mort-badge hidden" id="mort-${idx}">ЗАЛОГ</div>
+          </div>`;
+      });
+
+      document.getElementById("board").innerHTML = html;
+      setDieTransform("die-1", 1, 0);
+      setDieTransform("die-2", 6, 0);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["players", "log", "chat"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab-btn-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "chat") document.getElementById("chat-dot").classList.add("hidden");
+    }
+
+    function showCardModal(cardData) {
+      Sound.card();
+      const box = document.getElementById("event-card-box");
+      box.className = "event-card " + cardData.deck;
+      box.style.animation = "none";
+      void box.offsetWidth;
+      box.style.animation = "";
+      document.getElementById("event-header").innerText = cardData.deck === "chance" ? "❓ ШАНС" : "📦 ОБЩЕСТВЕННАЯ КАЗНА";
+      document.getElementById("event-who").innerText = "Вытянул(а): " + cardData.playerName;
+      document.getElementById("event-title").innerText = cardData.title;
+      document.getElementById("event-text").innerText = cardData.text;
+      openModal("card-modal");
     }
 
     function renderGame() {
       document.getElementById("screen-lobby").classList.add("hidden");
       document.getElementById("screen-game").classList.remove("hidden");
-
-      if (roomData.lastCard && roomData.lastCard.ts > lastSeenCardTs) {
-        lastSeenCardTs = roomData.lastCard.ts;
-        showCardModal(roomData.lastCard);
-      }
+      document.getElementById("btn-zoom").classList.remove("hidden");
+      buildBoardOnce();
 
       const players = getOrderedPlayers();
       const alive = getAlivePlayers();
       const me = roomData.players[myId];
       const activePlayer = players[roomData.turnIndex % players.length];
-      const isMyTurn = activePlayer && activePlayer.id === myId && !me.bankrupt && !roomData.winner;
+      const isMyTurn = activePlayer && activePlayer.id === myId && me && !me.bankrupt && !roomData.winner;
       const pool = getBankPool();
 
-      // Баннер победителя
+      if (roomData.diceTs && roomData.diceTs > lastDiceTs) {
+        lastDiceTs = roomData.diceTs;
+        animSpin += 2;
+        Sound.dice();
+        setDieTransform("die-1", roomData.lastD1 || 1, animSpin);
+        setDieTransform("die-2", roomData.lastD2 || 1, animSpin);
+      }
+
+      players.forEach(p => {
+        if (prevMoney[p.id] !== undefined && prevMoney[p.id] !== p.money) {
+          const diff = p.money - prevMoney[p.id];
+          if (p.id === myId) {
+            showFloatDelta(diff);
+            if (diff > 0) Sound.cashIn();
+            else Sound.cashOut();
+          }
+        }
+        prevMoney[p.id] = p.money;
+
+        if (prevPos[p.id] !== undefined && prevPos[p.id] !== p.pos && !p.inJail) {
+          animateTokenWalk(p.token, prevPos[p.id], p.pos);
+        }
+        prevPos[p.id] = p.pos;
+      });
+
+      if (roomData.lastCard && roomData.lastCard.ts > lastCardTs) {
+        lastCardTs = roomData.lastCard.ts;
+        showCardModal(roomData.lastCard);
+      }
+
+      if (roomData.lastReaction && roomData.lastReaction.ts > lastReactTs) {
+        lastReactTs = roomData.lastReaction.ts;
+        spawnReaction(roomData.lastReaction.emoji);
+      }
+
       const winBanner = document.getElementById("winner-banner");
-      if (roomData.winner) {
+      if (roomData.winner && roomData.players[roomData.winner]) {
         const w = roomData.players[roomData.winner];
         winBanner.classList.remove("hidden");
-        winBanner.innerHTML = `<h2>🏆 Победитель: ${w.token} ${w.name}!</h2><p style="font-size:13px; color:#bbf7d0;">Капитал: $${w.money}</p>`;
+        winBanner.innerHTML = `<div style="font-size:24px; font-weight:900;">🏆 Победитель: ${w.token} ${escapeHtml(w.name)}!</div>
+          <div style="font-size:13px; margin-top:4px; opacity:0.95;">Итоговый капитал: $${getNetWorth(w)}</div>
+          <button class="btn-secondary btn-sm" style="margin-top:10px;" onclick="leaveToMenu()">В главное меню</button>`;
+        launchConfetti();
       } else {
         winBanner.classList.add("hidden");
       }
 
-      // Отрисовка аукциона
-      renderAuctionBanner();
-      // Отрисовка входящего обмена
-      renderTradeBanner();
-
-      // Отрисовка 40-клеточного поля
-      let html = `<div class="center-area">
-        <div style="font-size:11px; color:#94a3b8;">Комната <b>${roomId}</b></div>
-        <div class="dice-display">${roomData.lastDice || "🎲"}</div>
-        <div style="font-size:12px; font-weight:600;">${activePlayer.token} ${activePlayer.name}</div>
-        <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">${BOARD[activePlayer.pos].name}</div>
-        <div class="bank-pool">Банк: 🏠 ${pool.housesLeft} &nbsp;|&nbsp; 🏨 ${pool.hotelsLeft}</div>
-        <div class="hint-tap">Нажмите на любую клетку для деталей</div>
-      </div>`;
+      document.getElementById("center-room-pill").innerText = "КОМНАТА " + roomId;
+      const jpEl = document.getElementById("jackpot-pill");
+      if (roomData.settings?.freeParkingJackpot) {
+        jpEl.classList.remove("hidden");
+        jpEl.innerText = `🅿️ Стоянка: $${roomData.jackpot || 0}`;
+      } else {
+        jpEl.classList.add("hidden");
+      }
+      document.getElementById("center-turn-box").innerText = `${activePlayer.token} ${activePlayer.name} → ${BOARD[activePlayer.pos].name}`;
+      document.getElementById("center-bank").innerText = `Банк: 🏠 ${pool.housesLeft}  |  🏨 ${pool.hotelsLeft}`;
 
       BOARD.forEach((cell, idx) => {
-        const [r, c] = getGridPos(idx);
+        const cellEl = document.getElementById("cell-" + idx);
         const prop = getProp(idx);
         const owner = prop.owner ? roomData.players[prop.owner] : null;
-        const here = alive.filter(p => p.pos === idx).map(p => p.token).join("");
-        const housesTxt = prop.houses === 5 ? "🏨" : (prop.houses > 0 ? "🏠".repeat(prop.houses) : "");
-        const barColor = cell.type === "prop" ? cell.color : (cell.type === "chance" ? "#f97316" : (cell.type === "chest" ? "#0284c7" : "transparent"));
+        cellEl.classList.toggle("mortgaged", Boolean(prop.mortgaged));
+        cellEl.classList.toggle("active-cell", activePlayer.pos === idx);
 
-        html += `<div class="cell ${prop.mortgaged ? "mortgaged" : ""}" style="grid-row:${r}; grid-column:${c};" onclick="openCellModal(${idx})">
-          <div class="cell-bar" style="background:${barColor};"></div>
-          <div class="cell-icon">${cell.short}</div>
-          <div class="cell-houses">${prop.mortgaged ? "🔒" : housesTxt}</div>
-          <div class="cell-tokens">${here}</div>
-          ${owner ? `<div class="owner-dot" style="background:${owner.color};"></div>` : ""}
-        </div>`;
+        const hEl = document.getElementById("houses-" + idx);
+        if (hEl) {
+          hEl.innerText = prop.houses === 5 ? "🏨" : (prop.houses > 0 ? "🏠".repeat(prop.houses) : "");
+        }
+
+        const ownerEl = document.getElementById("owner-" + idx);
+        if (owner) {
+          ownerEl.classList.remove("hidden");
+          ownerEl.style.background = owner.color;
+        } else {
+          ownerEl.classList.add("hidden");
+        }
+        document.getElementById("mort-" + idx).classList.toggle("hidden", !prop.mortgaged);
+
+        const here = alive.filter(p => p.pos === idx);
+        document.getElementById("tokens-" + idx).innerHTML = here.map(p =>
+          `<span class="token-chip ${p.id === activePlayer.id ? "active-tok" : ""}" style="border-color:${p.color};">${p.token}</span>`
+        ).join("");
       });
-      document.getElementById("board").innerHTML = html;
 
-      // Состояние кнопок управления
-      const statusSuffix = activePlayer.inJail ? ` (в тюрьме ${activePlayer.jailTurns || 0}/3 🔒)` : "";
+      applyBoardZoom();
+      renderAuctionBanner();
+      renderTradeBanner();
+
+      const jailTxt = activePlayer.inJail ? ` 🔒(${activePlayer.jailTurns || 0}/3)` : "";
       document.getElementById("turn-info").innerText = roomData.winner
-        ? "🏁 Игра завершена"
-        : (isMyTurn ? "🟢 Ваш ход!" + statusSuffix : `⏳ Ходит ${activePlayer.name}` + statusSuffix);
+        ? "🏁 Партия завершена"
+        : (isMyTurn ? "🟢 Ваш ход!" + jailTxt : `⏳ Ходит ${activePlayer.token} ${activePlayer.name}` + jailTxt);
+
+      const cashPill = document.getElementById("my-cash-pill");
+      if (me) {
+        cashPill.innerText = (me.money < 0 ? "-$" : "$") + Math.abs(me.money);
+        cashPill.classList.toggle("negative", me.money < 0);
+      }
 
       const inDebt = me && !me.bankrupt && me.money < 0;
       const debtBox = document.getElementById("debt-box");
       if (inDebt) {
-        const creditor = me.debtTo && me.debtTo !== "bank" && roomData.players[me.debtTo]
-          ? `игроку ${roomData.players[me.debtTo].name}` : "банку";
+        const cred = me.debtTo && me.debtTo !== "bank" && roomData.players[me.debtTo]
+          ? `игроку ${escapeHtml(roomData.players[me.debtTo].name)}` : "банку";
         debtBox.classList.remove("hidden");
-        debtBox.innerHTML = `⚠️ <b>Долг ${creditor}: -$${Math.abs(me.money)}</b><br>Продайте дома, заложите улицы (кнопка «Активы») или объявите банкротство.`;
+        debtBox.innerHTML = `⚠️ <b>Долг ${cred}: -$${Math.abs(me.money)}</b><br>Продайте дома, заложите улицы («Активы») или объявите банкротство.`;
       } else {
         debtBox.classList.add("hidden");
       }
@@ -613,6 +2066,7 @@
       const btnJailCard = document.getElementById("btn-use-jail-card");
       const buyRow = document.getElementById("buy-row");
       const btnBuy = document.getElementById("btn-buy");
+      const btnAuc = document.getElementById("btn-auction");
       const btnEnd = document.getElementById("btn-end");
       const btnBankrupt = document.getElementById("btn-bankrupt");
 
@@ -630,67 +2084,107 @@
       if (isBuyPhase) {
         const cell = BOARD[activePlayer.pos];
         btnBuy.disabled = activePlayer.money < cell.price;
-        btnBuy.innerText = `🏠 Купить «${cell.name}» ($${cell.price})`;
+        btnBuy.innerText = `🏠 Купить «${cell.short}» ($${cell.price})`;
+        btnAuc.innerText = roomData.settings?.auctions !== false ? "🔨 Аукцион" : "⏭️ Пропустить";
       }
 
       const canEnd = isMyTurn && roomData.phase === "action" && !inDebt && !auctionActive;
       btnEnd.classList.toggle("hidden", !canEnd);
       if (canEnd) {
-        btnEnd.innerText = (roomData.extraTurn && !activePlayer.inJail)
-          ? "🎲 Дубль! Бросить ещё раз"
-          : "➡️ Завершить ход";
-        btnEnd.className = (roomData.extraTurn && !activePlayer.inJail) ? "btn-primary" : "btn-warn";
+        const isExtra = roomData.extraTurn && !activePlayer.inJail;
+        btnEnd.innerText = isExtra ? "🎲 Дубль! Бросить ещё раз" : "➡️ Завершить ход";
+        btnEnd.className = (isExtra ? "btn-primary" : "btn-warn") + " btn-block";
       }
-
       btnBankrupt.classList.toggle("hidden", !inDebt);
 
-      // Список игроков
-      document.getElementById("game-players").innerHTML = players.map(p => {
-        const ownedCnt = Object.values(roomData.props || {}).filter(pr => pr.owner === p.id).length;
-        const badges = (p.bankrupt ? " 💀" : "") + (p.inJail ? " 🔒" : "") + ((p.jailCards || 0) > 0 ? ` 🎟️×${p.jailCards}` : "");
-        return `<div class="player-row ${p.id === activePlayer.id && !roomData.winner ? "active" : ""} ${p.bankrupt ? "bankrupt" : ""}">
-          <span>${p.token} <b>${p.name}</b>${badges} <span style="color:#94a3b8; font-size:11px;">(${ownedCnt} акт.)</span></span>
-          <span style="font-weight:bold; color:${p.money < 0 ? "#f87171" : "#4ade80"};">$${p.money}</span>
-        </div>`;
+      document.getElementById("tab-players").innerHTML = players.map(p => {
+        const owned = BOARD.map((c, i) => ({ c, i, pr: getProp(i) })).filter(x => x.pr.owner === p.id);
+        const badges = (p.isBot ? " 🤖" : "") + (p.bankrupt ? " 💀" : "") + (p.inJail ? " 🔒" : "") + ((p.jailCards || 0) > 0 ? ` 🎟️×${p.jailCards}` : "");
+        const deedsHtml = owned.map(x =>
+          `<span class="mini-deed ${x.pr.mortgaged ? "mort" : ""}" style="background:${x.c.color};" title="${x.c.name}" onclick="openCellModal(${x.i})">${x.pr.houses === 5 ? "🏨" : (x.pr.houses || "")}</span>`
+        ).join("");
+        return `
+          <div class="player-card ${p.id === activePlayer.id && !roomData.winner ? "active" : ""} ${p.bankrupt ? "bankrupt" : ""}">
+            <div class="player-top">
+              <div class="player-name">
+                <span class="color-dot" style="background:${p.color};"></span>
+                <span>${p.token} ${escapeHtml(p.name)}${badges}</span>
+              </div>
+              <div class="player-money ${p.money < 0 ? "neg" : ""}">${p.money < 0 ? "-$" : "$"}${Math.abs(p.money)}</div>
+            </div>
+            <div class="player-meta">
+              <span>📍 ${BOARD[p.pos].name}</span>
+              <span>Капитал: <b>$${getNetWorth(p)}</b></span>
+            </div>
+            ${deedsHtml ? `<div class="mini-props">${deedsHtml}</div>` : ""}
+          </div>`;
       }).join("");
 
-      // Журнал
-      const logs = (roomData.log || []).slice(-18).reverse();
-      document.getElementById("game-log").innerHTML = logs.map(l => `<div>${l}</div>`).join("");
+      const logs = (roomData.log || []).slice(-35).reverse();
+      document.getElementById("game-log").innerHTML = logs.map(item => {
+        const txt = typeof item === "string" ? item : item.text;
+        const kind = typeof item === "string" ? "info" : (item.kind || "info");
+        return `<div class="log-item ${kind}">${escapeHtml(txt)}</div>`;
+      }).join("");
+
+      const chatList = roomData.chat || [];
+      if (chatList.length > lastChatCount && currentTab !== "chat") {
+        document.getElementById("chat-dot").classList.remove("hidden");
+      }
+      lastChatCount = chatList.length;
+      document.getElementById("game-chat").innerHTML = chatList.length
+        ? chatList.slice(-30).map(m => `<div class="chat-msg"><b>${m.token} ${escapeHtml(m.name)}:</b> ${escapeHtml(m.text)}</div>`).join("")
+        : `<div style="text-align:center; color:var(--muted); font-size:12px; padding:18px 0;">Сообщений пока нет. Напишите друзьям!</div>`;
+      const chatBox = document.getElementById("game-chat");
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      scheduleBotIfNeeded();
     }
 
-    // ==================== ХОД, КУБИКИ, КАРТОЧКИ ====================
-
-    function payJailFine() {
-      const me = roomData.players[myId];
-      if (!me.inJail || me.money < 50) return;
+    // ==================== ЛОГИКА ХОДА ====================
+    function payJailFine(actorId = myId) {
+      const p = roomData.players[actorId];
+      if (!p || !p.inJail || p.money < 50) return;
       const updates = {};
-      updates[`players/${myId}/money`] = me.money - 50;
-      updates[`players/${myId}/inJail`] = false;
-      updates[`players/${myId}/jailTurns`] = 0;
-      updates["log"] = addLog(`${me.token} ${me.name} заплатил $50 и вышел из тюрьмы.`);
+      updates[`players/${actorId}/money`] = p.money - 50;
+      updates[`players/${actorId}/inJail`] = false;
+      updates[`players/${actorId}/jailTurns`] = 0;
+      if (roomData.settings?.freeParkingJackpot) updates["jackpot"] = (roomData.jackpot || 0) + 50;
+      updates["log"] = addLog(`${p.token} ${p.name} заплатил $50 и вышел из тюрьмы.`, "info");
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    function useJailCard() {
-      const me = roomData.players[myId];
-      if (!me.inJail || !(me.jailCards > 0)) return;
+    function useJailCard(actorId = myId) {
+      const p = roomData.players[actorId];
+      if (!p || !p.inJail || !(p.jailCards > 0)) return;
       const updates = {};
-      updates[`players/${myId}/jailCards`] = me.jailCards - 1;
-      updates[`players/${myId}/inJail`] = false;
-      updates[`players/${myId}/jailTurns`] = 0;
-      updates["log"] = addLog(`${me.token} ${me.name} использовал карту «Освобождение из тюрьмы».`);
+      updates[`players/${actorId}/jailCards`] = p.jailCards - 1;
+      updates[`players/${actorId}/inJail`] = false;
+      updates[`players/${actorId}/jailTurns`] = 0;
+      updates["log"] = addLog(`${p.token} ${p.name} использовал карту «Освобождение из тюрьмы».`, "good");
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    function applyLanding(state, updates, msgParts, specialRule) {
+    function applyLanding(actorId, state, updates, msgParts, specialRule) {
       const cell = BOARD[state.pos];
       const props = roomData.props || {};
 
       if (cell.type === "tax") {
         state.money -= cell.amount;
         if (state.money < 0) state.debtTo = "bank";
+        if (roomData.settings?.freeParkingJackpot) {
+          state.jackpot += cell.amount;
+        }
+        state.logKind = "bad";
         msgParts.push(`→ ${cell.name}: -$${cell.amount}`);
+        return;
+      }
+
+      if (cell.type === "free" && roomData.settings?.freeParkingJackpot && state.jackpot > 0) {
+        state.money += state.jackpot;
+        state.logKind = "good";
+        msgParts.push(`→ 🅿️ ДЖЕКПОТ СТОЯНКИ: +$${state.jackpot}!`);
+        state.jackpot = 0;
         return;
       }
 
@@ -699,12 +2193,14 @@
         state.inJail = true;
         state.jailTurns = 0;
         state.extraTurn = false;
+        state.logKind = "bad";
+        Sound.jail();
         msgParts.push("→ Отправляется в тюрьму 🔒");
         return;
       }
 
       if (cell.type === "chance" || cell.type === "chest") {
-        drawCard(cell.type, state, updates, msgParts);
+        drawCard(actorId, cell.type, state, updates, msgParts);
         return;
       }
 
@@ -715,7 +2211,7 @@
           msgParts.push(`→ Свободно: «${cell.name}» ($${cell.price})`);
           return;
         }
-        if (prop.owner === myId) {
+        if (prop.owner === actorId) {
           msgParts.push(`→ Своя клетка «${cell.name}»`);
           return;
         }
@@ -729,34 +2225,29 @@
         let rent = 0;
 
         if (cell.type === "prop") {
-          if (prop.houses > 0) {
-            rent = cell.rents[prop.houses];
-          } else {
-            const mono = hasFullGroup(ownerId, cell.group, props);
-            rent = mono ? cell.rents[0] * 2 : cell.rents[0];
-          }
+          if (prop.houses > 0) rent = cell.rents[prop.houses];
+          else rent = hasFullGroup(ownerId, cell.group, props) ? cell.rents[0] * 2 : cell.rents[0];
         } else if (cell.type === "rr") {
-          const rrCount = [5, 15, 25, 35].filter(i => getProp(i, props).owner === ownerId).length;
-          rent = 25 * Math.pow(2, Math.max(0, rrCount - 1));
+          const cnt = [5, 15, 25, 35].filter(i => getProp(i, props).owner === ownerId).length;
+          rent = 25 * Math.pow(2, Math.max(0, cnt - 1));
           if (specialRule === "double_rr") rent *= 2;
         } else if (cell.type === "util") {
-          const utilCount = [12, 28].filter(i => getProp(i, props).owner === ownerId).length;
-          let diceForUtil = state.diceSum;
+          const cnt = [12, 28].filter(i => getProp(i, props).owner === ownerId).length;
           if (specialRule === "util_10x") {
             const u1 = Math.floor(Math.random() * 6) + 1;
             const u2 = Math.floor(Math.random() * 6) + 1;
-            diceForUtil = u1 + u2;
-            rent = diceForUtil * 10;
-            msgParts.push(`(бросок ${u1}+${u2}=${diceForUtil} ×10)`);
+            rent = (u1 + u2) * 10;
+            msgParts.push(`(бросок ${u1}+${u2} ×10)`);
           } else {
-            rent = diceForUtil * (utilCount >= 2 ? 10 : 4);
+            rent = state.diceSum * (cnt >= 2 ? 10 : 4);
           }
         }
 
         state.money -= rent;
         if (state.money < 0) state.debtTo = ownerId;
-        const prevOwnerMoney = updates[`players/${ownerId}/money`] ?? owner.money;
-        updates[`players/${ownerId}/money`] = prevOwnerMoney + rent;
+        const prevOwner = updates[`players/${ownerId}/money`] ?? owner.money;
+        updates[`players/${ownerId}/money`] = prevOwner + rent;
+        state.logKind = "bad";
         msgParts.push(`→ Аренда $${rent} игроку ${owner.name}`);
         return;
       }
@@ -764,34 +2255,35 @@
       msgParts.push(`→ ${cell.name}`);
     }
 
-    function drawCard(deckType, state, updates, msgParts) {
+    function drawCard(actorId, deckType, state, updates, msgParts) {
       const isChance = deckType === "chance";
       const cards = isChance ? CHANCE_CARDS : CHEST_CARDS;
       const deckKey = isChance ? "chanceDeck" : "chestDeck";
 
       let deck = Array.isArray(roomData[deckKey]) ? [...roomData[deckKey]] : [];
       if (deck.length === 0) deck = createShuffledDeck(cards.length);
-
       const cardIdx = deck.shift();
       if (deck.length === 0) deck = createShuffledDeck(cards.length);
       updates[deckKey] = deck;
 
       const card = cards[cardIdx];
-      const me = roomData.players[myId];
+      const actor = roomData.players[actorId];
       updates["lastCard"] = {
         ts: Date.now(),
         deck: deckType,
         title: card.title,
         text: card.text,
-        playerName: `${me.token} ${me.name}`
+        playerName: `${actor.token} ${actor.name}`
       };
 
+      state.logKind = "card";
       msgParts.push(`→ ${isChance ? "❓ Шанс" : "📦 Казна"}: «${card.title}»`);
-      const others = getAlivePlayers().filter(p => p.id !== myId);
+      const others = getAlivePlayers().filter(p => p.id !== actorId);
 
       switch (card.action) {
         case "money":
           state.money += card.amount;
+          if (card.amount < 0 && roomData.settings?.freeParkingJackpot) state.jackpot += Math.abs(card.amount);
           if (state.money < 0) state.debtTo = "bank";
           break;
         case "goto_jail":
@@ -822,24 +2314,26 @@
         case "repairs": {
           let hCnt = 0, hotCnt = 0;
           Object.values(roomData.props || {}).forEach(pr => {
-            if (pr.owner === myId) {
+            if (pr.owner === actorId) {
               if (pr.houses === 5) hotCnt++;
               else if (pr.houses > 0) hCnt += pr.houses;
             }
           });
           const cost = hCnt * card.house + hotCnt * card.hotel;
           state.money -= cost;
+          if (cost > 0 && roomData.settings?.freeParkingJackpot) state.jackpot += cost;
           if (state.money < 0) state.debtTo = "bank";
-          msgParts.push(`(-$${cost}: ${hCnt}🏠, ${hotCnt}🏨)`);
+          msgParts.push(`(-$${cost})`);
           break;
         }
         case "move_to":
           if (card.passGo && (card.target === 0 || card.target < state.pos)) {
-            state.money += 200;
-            msgParts.push("(+$200 за ВПЕРЁД)");
+            const salary = (card.target === 0 && roomData.settings?.doubleGo) ? 400 : 200;
+            state.money += salary;
+            msgParts.push(`(+$${salary} за ВПЕРЁД)`);
           }
           state.pos = card.target;
-          if (card.target !== 0) applyLanding(state, updates, msgParts);
+          if (card.target !== 0) applyLanding(actorId, state, updates, msgParts);
           break;
         case "nearest_rr": {
           const rrs = [5, 15, 25, 35];
@@ -850,7 +2344,7 @@
             msgParts.push("(+$200 за ВПЕРЁД)");
           }
           state.pos = target;
-          applyLanding(state, updates, msgParts, "double_rr");
+          applyLanding(actorId, state, updates, msgParts, "double_rr");
           break;
         }
         case "nearest_util": {
@@ -862,42 +2356,50 @@
             msgParts.push("(+$200 за ВПЕРЁД)");
           }
           state.pos = target;
-          applyLanding(state, updates, msgParts, "util_10x");
+          applyLanding(actorId, state, updates, msgParts, "util_10x");
           break;
         }
         case "back_3":
           state.pos = (state.pos - 3 + 40) % 40;
-          applyLanding(state, updates, msgParts);
+          applyLanding(actorId, state, updates, msgParts);
           break;
       }
     }
 
-    function rollDice() {
+    function rollDice(actorId = myId) {
+      const p = roomData.players[actorId];
+      if (!p || p.bankrupt) return;
+
       const d1 = Math.floor(Math.random() * 6) + 1;
       const d2 = Math.floor(Math.random() * 6) + 1;
       const sum = d1 + d2;
       const isDouble = d1 === d2;
-      const me = roomData.players[myId];
-      const updates = {};
-      const msgParts = [`${me.token} ${me.name} выбросил ${d1}+${d2}=${sum}`];
+      const updates = {
+        lastD1: d1,
+        lastD2: d2,
+        diceTs: Date.now()
+      };
+      const msgParts = [`${p.token} ${p.name} выбросил ${d1}+${d2}=${sum}`];
 
       const state = {
-        pos: me.pos,
-        money: me.money,
-        inJail: Boolean(me.inJail),
-        jailTurns: me.jailTurns || 0,
-        jailCards: me.jailCards || 0,
-        debtTo: me.debtTo || null,
+        pos: p.pos,
+        money: p.money,
+        inJail: Boolean(p.inJail),
+        jailTurns: p.jailTurns || 0,
+        jailCards: p.jailCards || 0,
+        debtTo: p.debtTo || null,
         diceSum: sum,
         phase: "action",
-        extraTurn: false
+        extraTurn: false,
+        jackpot: roomData.jackpot || 0,
+        logKind: "info"
       };
 
-      // В тюрьме
       if (state.inJail) {
         if (isDouble) {
           state.inJail = false;
           state.jailTurns = 0;
+          state.logKind = "good";
           msgParts.push("— ДУБЛЬ! Выходит из тюрьмы!");
         } else {
           state.jailTurns += 1;
@@ -905,94 +2407,90 @@
             state.inJail = false;
             state.jailTurns = 0;
             state.money -= 50;
+            if (roomData.settings?.freeParkingJackpot) state.jackpot += 50;
             if (state.money < 0) state.debtTo = "bank";
-            msgParts.push("— 3-я попытка: штраф $50, выход из тюрьмы!");
+            msgParts.push("— 3-я попытка: штраф $50, выход!");
           } else {
-            updates[`players/${myId}/jailTurns`] = state.jailTurns;
-            updates["lastDice"] = `${d1} + ${d2}`;
+            updates[`players/${actorId}/jailTurns`] = state.jailTurns;
             updates["phase"] = "action";
             updates["extraTurn"] = false;
             updates["doublesCount"] = 0;
-            updates["log"] = addLog(`${me.token} ${me.name} выбросил ${d1}+${d2} — остаётся в тюрьме (${state.jailTurns}/3).`);
+            updates["log"] = addLog(`${p.token} ${p.name} выбросил ${d1}+${d2} — остаётся в тюрьме (${state.jailTurns}/3).`, "info");
             db.ref("rooms/" + roomId).update(updates);
             return;
           }
         }
       } else if (isDouble) {
-        const newDoubles = (roomData.doublesCount || 0) + 1;
-        if (newDoubles >= 3) {
-          updates[`players/${myId}/pos`] = 10;
-          updates[`players/${myId}/inJail`] = true;
-          updates[`players/${myId}/jailTurns`] = 0;
-          updates["lastDice"] = `${d1} + ${d2}`;
+        const newDbl = (roomData.doublesCount || 0) + 1;
+        if (newDbl >= 3) {
+          updates[`players/${actorId}/pos`] = 10;
+          updates[`players/${actorId}/inJail`] = true;
+          updates[`players/${actorId}/jailTurns`] = 0;
           updates["phase"] = "action";
           updates["extraTurn"] = false;
           updates["doublesCount"] = 0;
-          updates["log"] = addLog(`${me.token} ${me.name} выбросил 3-й дубль подряд (${d1}+${d2}) → в тюрьму 🔒!`);
+          updates["log"] = addLog(`${p.token} ${p.name} выбросил 3-й дубль подряд (${d1}+${d2}) → в тюрьму 🔒!`, "bad");
           db.ref("rooms/" + roomId).update(updates);
           return;
         }
         state.extraTurn = true;
-        updates["doublesCount"] = newDoubles;
+        updates["doublesCount"] = newDbl;
         msgParts.push("(ДУБЛЬ!)");
       } else {
         updates["doublesCount"] = 0;
       }
 
-      // Движение по доске
       state.pos += sum;
       if (state.pos >= 40) {
         state.pos -= 40;
-        state.money += 200;
-        msgParts.push("(+$200 за ВПЕРЁД)");
+        const salary = (state.pos === 0 && roomData.settings?.doubleGo) ? 400 : 200;
+        state.money += salary;
+        msgParts.push(`(+$${salary} за ВПЕРЁД)`);
       }
 
-      applyLanding(state, updates, msgParts);
+      applyLanding(actorId, state, updates, msgParts);
 
-      updates[`players/${myId}/pos`] = state.pos;
-      updates[`players/${myId}/money`] = state.money;
-      updates[`players/${myId}/inJail`] = state.inJail;
-      updates[`players/${myId}/jailTurns`] = state.jailTurns;
-      updates[`players/${myId}/jailCards`] = state.jailCards;
-      updates[`players/${myId}/debtTo`] = state.money < 0 ? state.debtTo : null;
-      updates["lastDice"] = `${d1} + ${d2}`;
-      updates["lastDiceSum"] = sum;
+      updates[`players/${actorId}/pos`] = state.pos;
+      updates[`players/${actorId}/money`] = state.money;
+      updates[`players/${actorId}/inJail`] = state.inJail;
+      updates[`players/${actorId}/jailTurns`] = state.jailTurns;
+      updates[`players/${actorId}/jailCards`] = state.jailCards;
+      updates[`players/${actorId}/debtTo`] = state.money < 0 ? state.debtTo : null;
+      updates["jackpot"] = state.jackpot;
       updates["phase"] = state.phase;
       updates["extraTurn"] = state.inJail ? false : state.extraTurn;
-      updates["log"] = addLog(msgParts.join(" "));
+      updates["log"] = addLog(msgParts.join(" "), state.logKind);
 
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    function buyProperty() {
-      const me = roomData.players[myId];
-      const cell = BOARD[me.pos];
-      if (me.money < cell.price) return;
-
+    function buyProperty(actorId = myId) {
+      const p = roomData.players[actorId];
+      const cell = BOARD[p.pos];
+      if (!p || p.money < cell.price) return;
+      Sound.buy();
       const updates = {};
-      updates[`players/${myId}/money`] = me.money - cell.price;
-      updates[`props/c${me.pos}`] = { owner: myId, houses: 0, mortgaged: false };
+      updates[`players/${actorId}/money`] = p.money - cell.price;
+      updates[`props/c${p.pos}`] = { owner: actorId, houses: 0, mortgaged: false };
       updates["phase"] = "action";
-      updates["log"] = addLog(`${me.token} ${me.name} купил «${cell.name}» за $${cell.price}.`);
+      updates["log"] = addLog(`${p.token} ${p.name} купил «${cell.name}» за $${cell.price}.`, "good");
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    function endTurn() {
-      const me = roomData.players[myId];
-      if (me.money < 0) return;
+    function endTurn(actorId = myId) {
+      const p = roomData.players[actorId];
+      if (!p || p.money < 0) return;
 
-      if (roomData.extraTurn && !me.inJail) {
+      if (roomData.extraTurn && !p.inJail) {
         db.ref("rooms/" + roomId).update({ phase: "roll", extraTurn: false });
         return;
       }
-
       const players = getOrderedPlayers();
       let nextIdx = (roomData.turnIndex + 1) % players.length;
       for (let i = 0; i < players.length; i++) {
         if (!players[nextIdx].bankrupt) break;
         nextIdx = (nextIdx + 1) % players.length;
       }
-
       db.ref("rooms/" + roomId).update({
         turnIndex: nextIdx,
         phase: "roll",
@@ -1002,20 +2500,21 @@
     }
 
     // ==================== АУКЦИОН ====================
-
-    function startAuction() {
-      const me = roomData.players[myId];
-      const cell = BOARD[me.pos];
-      const updates = {};
-      updates["auction"] = {
-        active: true,
-        cellIdx: me.pos,
-        highestBid: 0,
-        highestBidder: null,
-        passed: {}
-      };
-      updates["log"] = addLog(`🔨 «${cell.name}» выставлена на аукцион!`);
-      db.ref("rooms/" + roomId).update(updates);
+    function startAuction(actorId = myId) {
+      const p = roomData.players[actorId];
+      const cell = BOARD[p.pos];
+      if (roomData.settings?.auctions === false) {
+        db.ref("rooms/" + roomId).update({
+          phase: "action",
+          log: addLog(`${p.token} ${p.name} отказался от покупки «${cell.name}».`, "info")
+        });
+        return;
+      }
+      Sound.bid();
+      db.ref("rooms/" + roomId).update({
+        auction: { active: true, cellIdx: p.pos, highestBid: 0, highestBidder: null, passed: {} },
+        log: addLog(`🔨 «${cell.name}» выставлена на аукцион!`, "card")
+      });
     }
 
     function renderAuctionBanner() {
@@ -1028,22 +2527,22 @@
       const me = roomData.players[myId];
       const passed = auc.passed || {};
       const bidder = auc.highestBidder ? roomData.players[auc.highestBidder] : null;
-      const canAct = me && !me.bankrupt && !passed[myId];
+      const canAct = me && !me.bankrupt && !passed[myId] && auc.highestBidder !== myId;
       const minNext = auc.highestBid === 0 ? 10 : auc.highestBid + 10;
 
       box.innerHTML = `
-        <div style="font-weight:800; text-align:center; margin-bottom:6px;">🔨 АУКЦИОН: ${cell.name} (номинал $${cell.price})</div>
-        <div style="text-align:center; font-size:14px; margin-bottom:10px;">
-          Текущая ставка: <b>$${auc.highestBid}</b> ${bidder ? `(${bidder.token} ${bidder.name})` : "(ставок нет)"}
+        <div style="font-weight:900; text-align:center; margin-bottom:4px; font-size:14px;">🔨 АУКЦИОН: ${cell.name} (номинал $${cell.price})</div>
+        <div style="text-align:center; font-size:13.5px; margin-bottom:10px;">
+          Ставка: <b style="color:#fde047;">$${auc.highestBid}</b> ${bidder ? `(${bidder.token} ${escapeHtml(bidder.name)})` : "(ставок нет)"}
         </div>
         ${canAct ? `
           <div class="row-btns">
-            <button class="btn-success" ${me.money < minNext ? "disabled" : ""} onclick="placeBid(${minNext})">+$10 ($${minNext})</button>
-            <button class="btn-primary" ${me.money < auc.highestBid + 50 ? "disabled" : ""} onclick="placeBid(${auc.highestBid + 50})">+$50</button>
-            <button class="btn-warn" ${me.money < auc.highestBid + 100 ? "disabled" : ""} onclick="placeBid(${auc.highestBid + 100})">+$100</button>
-            <button class="btn-danger" onclick="passAuction()">Пас</button>
+            <button class="btn-success btn-sm" ${me.money < minNext ? "disabled" : ""} onclick="placeBid(${minNext})">$${minNext}</button>
+            <button class="btn-primary btn-sm" ${me.money < auc.highestBid + 50 ? "disabled" : ""} onclick="placeBid(${auc.highestBid + 50})">+$50</button>
+            <button class="btn-warn btn-sm" ${me.money < auc.highestBid + 100 ? "disabled" : ""} onclick="placeBid(${auc.highestBid + 100})">+$100</button>
+            <button class="btn-danger btn-sm" onclick="passAuction()">Пас</button>
           </div>
-        ` : `<div style="text-align:center; font-size:12px; color:#a5b4fc;">${passed[myId] ? "Вы спасовали. Ждём остальных..." : "Наблюдение за аукционом..."}</div>`}
+        ` : `<div style="text-align:center; font-size:12px; color:#c7d2fe;">${auc.highestBidder === myId ? "👑 Ваша ставка лидирует! Ждём остальных…" : (passed[myId] ? "Вы спасовали. Ждём завершения…" : "Наблюдение…")}</div>`}
       `;
     }
 
@@ -1056,48 +2555,41 @@
         const cell = BOARD[auc.cellIdx];
         updates["auction"] = null;
         updates["phase"] = "action";
-
         if (auc.highestBidder) {
           const winP = roomData.players[auc.highestBidder];
           updates[`players/${winP.id}/money`] = winP.money - auc.highestBid;
           updates[`props/c${auc.cellIdx}`] = { owner: winP.id, houses: 0, mortgaged: false };
-          updates["log"] = addLog(`🔨 ${winP.token} ${winP.name} выиграл аукцион на «${cell.name}» за $${auc.highestBid}!`);
+          updates["log"] = addLog(`🔨 ${winP.token} ${winP.name} выиграл аукцион на «${cell.name}» за $${auc.highestBid}!`, "good");
         } else {
-          updates["log"] = addLog(`🔨 Все спасовали — «${cell.name}» остаётся у банка.`);
+          updates["log"] = addLog(`🔨 Все спасовали — «${cell.name}» остаётся у банка.`, "info");
         }
         return true;
       }
       return false;
     }
 
-    function placeBid(amount) {
+    function placeBid(amount, actorId = myId) {
       const auc = roomData.auction;
-      const me = roomData.players[myId];
-      if (!auc || !auc.active || me.money < amount || amount <= auc.highestBid) return;
-
-      const updatedAuc = {
-        ...auc,
-        highestBid: amount,
-        highestBidder: myId,
-        passed: auc.passed || {}
-      };
+      const p = roomData.players[actorId];
+      if (!auc || !auc.active || !p || p.money < amount || amount <= auc.highestBid) return;
+      Sound.bid();
+      const updatedAuc = { ...auc, highestBid: amount, highestBidder: actorId, passed: auc.passed || {} };
       const updates = { auction: updatedAuc };
       resolveAuctionIfReady(updatedAuc, updates);
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    function passAuction() {
+    function passAuction(actorId = myId) {
       const auc = roomData.auction;
       if (!auc || !auc.active) return;
-      const passed = { ...(auc.passed || {}), [myId]: true };
+      const passed = { ...(auc.passed || {}), [actorId]: true };
       const updatedAuc = { ...auc, passed };
       const updates = { auction: updatedAuc };
       resolveAuctionIfReady(updatedAuc, updates);
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    // ==================== ДОМА, ОТЕЛИ, ЗАЛОГ, ИНСПЕКТОР ====================
-
+    // ==================== СВИДЕТЕЛЬСТВО, ДОМА, ЗАЛОГ ====================
     function openCellModal(idx) {
       const cell = BOARD[idx];
       const prop = getProp(idx);
@@ -1105,156 +2597,168 @@
       const isOwner = prop.owner === myId;
       const me = roomData.players[myId];
 
-      let html = `<div style="border-top:6px solid ${cell.color}; padding-top:8px;">
-        <h3>${cell.name}</h3>
-        <div style="text-align:center; font-size:13px; color:#94a3b8; margin-bottom:8px;">
-          ${owner ? `Владелец: ${owner.token} <b>${owner.name}</b>` : (isOwnable(cell) ? "Свободно (у банка)" : "Специальная клетка")}
-          ${prop.mortgaged ? ' • <span style="color:#f87171;">В ЗАЛОГЕ</span>' : ""}
-        </div>`;
-
+      let bodyHtml = "";
       if (cell.type === "prop") {
-        const lvl = prop.houses === 5 ? "🏨 Отель" : (prop.houses > 0 ? "🏠".repeat(prop.houses) : "Без застройки");
-        html += `<div style="text-align:center; font-size:13px; margin-bottom:6px;">Застройка: <b>${lvl}</b></div>
+        const mono = owner && hasFullGroup(owner.id, cell.group);
+        const activeRow = !owner || prop.mortgaged ? -1 : (prop.houses > 0 ? prop.houses + 1 : (mono ? 1 : 0));
+        bodyHtml = `
           <table class="rent-table">
-            <tr><td>Цена покупки / Залог</td><td>$${cell.price} / $${cell.price / 2}</td></tr>
-            <tr><td>Аренда (обычная / монополия)</td><td>$${cell.rents[0]} / $${cell.rents[0] * 2}</td></tr>
-            <tr><td>С 1 домом 🏠</td><td>$${cell.rents[1]}</td></tr>
-            <tr><td>С 2 домами 🏠🏠</td><td>$${cell.rents[2]}</td></tr>
-            <tr><td>С 3 домами 🏠🏠🏠</td><td>$${cell.rents[3]}</td></tr>
-            <tr><td>С 4 домами 🏠🏠🏠🏠</td><td>$${cell.rents[4]}</td></tr>
-            <tr><td>С отелем 🏨</td><td>$${cell.rents[5]}</td></tr>
-            <tr><td>Цена дома / отеля</td><td>$${cell.houseCost}</td></tr>
+            <tr class="${activeRow === 0 ? "cur-rent" : ""}"><td>Аренда (базовая)</td><td>$${cell.rents[0]}</td></tr>
+            <tr class="${activeRow === 1 ? "cur-rent" : ""}"><td>Монополия (вся группа)</td><td>$${cell.rents[0] * 2}</td></tr>
+            <tr class="${activeRow === 2 ? "cur-rent" : ""}"><td>С 1 домом 🏠</td><td>$${cell.rents[1]}</td></tr>
+            <tr class="${activeRow === 3 ? "cur-rent" : ""}"><td>С 2 домами 🏠🏠</td><td>$${cell.rents[2]}</td></tr>
+            <tr class="${activeRow === 4 ? "cur-rent" : ""}"><td>С 3 домами 🏠🏠🏠</td><td>$${cell.rents[3]}</td></tr>
+            <tr class="${activeRow === 5 ? "cur-rent" : ""}"><td>С 4 домами 🏠🏠🏠🏠</td><td>$${cell.rents[4]}</td></tr>
+            <tr class="${activeRow === 6 ? "cur-rent" : ""}"><td>С отелем 🏨</td><td>$${cell.rents[5]}</td></tr>
+            <tr><td>Цена покупки / Стройка</td><td>$${cell.price} / $${cell.houseCost}</td></tr>
+            <tr><td>Залог / Выкуп (+10%)</td><td>$${cell.price / 2} / $${Math.round(cell.price * 0.55)}</td></tr>
           </table>`;
       } else if (cell.type === "rr") {
-        html += `<table class="rent-table">
-          <tr><td>Цена покупки / Залог</td><td>$${cell.price} / $${cell.price / 2}</td></tr>
-          <tr><td>1 ж/д у владельца</td><td>$25</td></tr>
-          <tr><td>2 ж/д</td><td>$50</td></tr>
-          <tr><td>3 ж/д</td><td>$100</td></tr>
-          <tr><td>4 ж/д</td><td>$200</td></tr>
-        </table>`;
+        const cnt = owner ? [5, 15, 25, 35].filter(i => getProp(i).owner === owner.id).length : 0;
+        bodyHtml = `
+          <table class="rent-table">
+            <tr class="${cnt === 1 ? "cur-rent" : ""}"><td>1 ж/д во владении</td><td>$25</td></tr>
+            <tr class="${cnt === 2 ? "cur-rent" : ""}"><td>2 ж/д</td><td>$50</td></tr>
+            <tr class="${cnt === 3 ? "cur-rent" : ""}"><td>3 ж/д</td><td>$100</td></tr>
+            <tr class="${cnt === 4 ? "cur-rent" : ""}"><td>4 ж/д</td><td>$200</td></tr>
+            <tr><td>Цена / Залог / Выкуп</td><td>$${cell.price} / $100 / $110</td></tr>
+          </table>`;
       } else if (cell.type === "util") {
-        html += `<table class="rent-table">
-          <tr><td>Цена покупки / Залог</td><td>$${cell.price} / $${cell.price / 2}</td></tr>
-          <tr><td>1 предприятие</td><td>кубики ×4</td></tr>
-          <tr><td>2 предприятия</td><td>кубики ×10</td></tr>
-        </table>`;
+        const cnt = owner ? [12, 28].filter(i => getProp(i).owner === owner.id).length : 0;
+        bodyHtml = `
+          <table class="rent-table">
+            <tr class="${cnt === 1 ? "cur-rent" : ""}"><td>1 предприятие</td><td>Кубики ×4</td></tr>
+            <tr class="${cnt === 2 ? "cur-rent" : ""}"><td>2 предприятия</td><td>Кубики ×10</td></tr>
+            <tr><td>Цена / Залог / Выкуп</td><td>$${cell.price} / $75 / $83</td></tr>
+          </table>`;
+      } else {
+        bodyHtml = `<p style="text-align:center; font-size:13.5px; padding:10px 0;">Специальная клетка классической доски.</p>`;
       }
 
-      if (isOwner && !me.bankrupt) {
+      let actionsHtml = "";
+      if (isOwner && me && !me.bankrupt) {
         const groupIdxs = cell.type === "prop" ? getGroupIndices(cell.group) : [];
         const hasMono = cell.type === "prop" && hasFullGroup(myId, cell.group);
-        const anyMortgaged = groupIdxs.some(i => getProp(i).mortgaged);
+        const anyMort = groupIdxs.some(i => getProp(i).mortgaged);
         const anyHouses = groupIdxs.some(i => getProp(i).houses > 0);
         const minH = groupIdxs.length ? Math.min(...groupIdxs.map(i => getProp(i).houses)) : 0;
         const maxH = groupIdxs.length ? Math.max(...groupIdxs.map(i => getProp(i).houses)) : 0;
 
-        if (cell.type === "prop" && hasMono && !anyMortgaged) {
+        if (cell.type === "prop" && hasMono && !anyMort) {
           const canBuild = prop.houses < 5 && prop.houses === minH && me.money >= cell.houseCost;
           const canSell = prop.houses > 0 && prop.houses === maxH;
-          html += `<div class="row-btns" style="margin-top:8px;">
-            <button class="btn-success" ${canBuild ? "" : "disabled"} onclick="buildHouse(${idx})">${prop.houses === 4 ? "🏨 Отель" : "🏠 +Дом"} ($${cell.houseCost})</button>
-            <button class="btn-warn" ${canSell ? "" : "disabled"} onclick="sellHouse(${idx})">Продать (+$${cell.houseCost / 2})</button>
-          </div>`;
+          actionsHtml += `
+            <div class="row-btns">
+              <button class="btn-success btn-sm" ${canBuild ? "" : "disabled"} onclick="buildHouse(${idx})">${prop.houses === 4 ? "🏨 Отель" : "🏠 +Дом"} ($${cell.houseCost})</button>
+              <button class="btn-warn btn-sm" ${canSell ? "" : "disabled"} onclick="sellHouse(${idx})">Продать (+$${cell.houseCost / 2})</button>
+            </div>`;
         }
-
         if (!prop.mortgaged && !anyHouses) {
-          html += `<button class="btn-danger" onclick="mortgageProp(${idx})">🔒 Заложить (+$${cell.price / 2})</button>`;
+          actionsHtml += `<button class="btn-danger btn-block btn-sm" style="margin-bottom:6px;" onclick="mortgageProp(${idx})">🔒 Заложить (+$${cell.price / 2})</button>`;
         } else if (prop.mortgaged) {
-          const unmortCost = Math.round(cell.price * 0.55);
-          html += `<button class="btn-primary" ${me.money < unmortCost ? "disabled" : ""} onclick="unmortgageProp(${idx})">🔓 Выкупить (-$${unmortCost})</button>`;
+          const cost = Math.round(cell.price * 0.55);
+          actionsHtml += `<button class="btn-primary btn-block btn-sm" style="margin-bottom:6px;" ${me.money < cost ? "disabled" : ""} onclick="unmortgageProp(${idx})">🔓 Выкупить (-$${cost})</button>`;
         }
       }
 
-      html += `<button class="btn-secondary" style="margin-top:6px;" onclick="closeModal('cell-modal')">Закрыть</button></div>`;
-      document.getElementById("cell-modal-content").innerHTML = html;
-      document.getElementById("cell-modal").classList.remove("hidden");
+      document.getElementById("cell-modal-content").innerHTML = `
+        <div class="deed-card">
+          <div class="deed-header" style="background:${cell.color};">
+            <div class="deed-kicker">${isOwnable(cell) ? "Свидетельство о собственности" : "Игровая клетка"}</div>
+            <div class="deed-title">${cell.name}</div>
+          </div>
+          <div class="deed-body">
+            <div style="text-align:center; font-size:12.5px; margin-bottom:8px; color:var(--muted);">
+              ${owner ? `Владелец: <span class="color-dot" style="background:${owner.color};"></span> ${owner.token} <b>${escapeHtml(owner.name)}</b>` : (isOwnable(cell) ? "Свободно (принадлежит банку)" : "")}
+              ${prop.mortgaged ? ' • <b style="color:#ef4444;">В ЗАЛОГЕ</b>' : ""}
+            </div>
+            ${bodyHtml}
+          </div>
+        </div>
+        ${actionsHtml}
+        <button class="btn-secondary btn-block" onclick="closeModal('cell-modal')">Закрыть</button>
+      `;
+      openModal("cell-modal");
     }
 
-    function buildHouse(idx) {
+    function buildHouse(idx, actorId = myId) {
       const cell = BOARD[idx];
       const prop = getProp(idx);
-      const me = roomData.players[myId];
+      const p = roomData.players[actorId];
       const pool = getBankPool();
+      if (prop.houses === 4 && pool.hotelsLeft <= 0) { if (actorId === myId) alert("В банке закончились отели (макс. 12)!"); return; }
+      if (prop.houses < 4 && pool.housesLeft <= 0) { if (actorId === myId) alert("В банке закончились дома (макс. 32)!"); return; }
+      if (!p || p.money < cell.houseCost) return;
 
-      if (prop.houses === 4 && pool.hotelsLeft <= 0) { alert("В банке закончились отели (макс. 12)!"); return; }
-      if (prop.houses < 4 && pool.housesLeft <= 0) { alert("В банке закончились дома (макс. 32)!"); return; }
-      if (me.money < cell.houseCost) return;
-
+      Sound.build();
       const newH = prop.houses + 1;
       const updates = {};
-      updates[`players/${myId}/money`] = me.money - cell.houseCost;
+      updates[`players/${actorId}/money`] = p.money - cell.houseCost;
       updates[`props/c${idx}/houses`] = newH;
-      updates["log"] = addLog(`${me.token} ${me.name} построил ${newH === 5 ? "отель 🏨" : "дом 🏠"} на «${cell.name}» (-$${cell.houseCost}).`);
-      db.ref("rooms/" + roomId).update(updates).then(() => openCellModal(idx));
+      updates["log"] = addLog(`${p.token} ${p.name} построил ${newH === 5 ? "отель 🏨" : "дом 🏠"} на «${cell.name}» (-$${cell.houseCost}).`, "good");
+      db.ref("rooms/" + roomId).update(updates).then(() => { if (actorId === myId) openCellModal(idx); });
     }
 
-    function sellHouse(idx) {
+    function sellHouse(idx, actorId = myId) {
       const cell = BOARD[idx];
       const prop = getProp(idx);
-      const me = roomData.players[myId];
+      const p = roomData.players[actorId];
       const pool = getBankPool();
-
       if (prop.houses === 5 && pool.housesLeft < 4) {
-        alert("Нельзя разменять отель на 4 дома: в банке меньше 4 свободных домов!");
+        if (actorId === myId) alert("В банке меньше 4 домов для размена отеля!");
         return;
       }
-
-      const newH = prop.houses - 1;
       const gain = cell.houseCost / 2;
-      const newMoney = me.money + gain;
+      const newMoney = p.money + gain;
       const updates = {};
-      updates[`players/${myId}/money`] = newMoney;
-      if (newMoney >= 0) updates[`players/${myId}/debtTo`] = null;
-      updates[`props/c${idx}/houses`] = newH;
-      updates["log"] = addLog(`${me.token} ${me.name} продал ${prop.houses === 5 ? "отель" : "дом"} с «${cell.name}» (+$${gain}).`);
-      db.ref("rooms/" + roomId).update(updates).then(() => openCellModal(idx));
+      updates[`players/${actorId}/money`] = newMoney;
+      if (newMoney >= 0) updates[`players/${actorId}/debtTo`] = null;
+      updates[`props/c${idx}/houses`] = prop.houses - 1;
+      updates["log"] = addLog(`${p.token} ${p.name} продал ${prop.houses === 5 ? "отель" : "дом"} с «${cell.name}» (+$${gain}).`, "info");
+      db.ref("rooms/" + roomId).update(updates).then(() => { if (actorId === myId) openCellModal(idx); });
     }
 
-    function mortgageProp(idx) {
+    function mortgageProp(idx, actorId = myId) {
       const cell = BOARD[idx];
-      const me = roomData.players[myId];
+      const p = roomData.players[actorId];
       const gain = cell.price / 2;
-      const newMoney = me.money + gain;
+      const newMoney = p.money + gain;
       const updates = {};
-      updates[`players/${myId}/money`] = newMoney;
-      if (newMoney >= 0) updates[`players/${myId}/debtTo`] = null;
+      updates[`players/${actorId}/money`] = newMoney;
+      if (newMoney >= 0) updates[`players/${actorId}/debtTo`] = null;
       updates[`props/c${idx}/mortgaged`] = true;
-      updates["log"] = addLog(`${me.token} ${me.name} заложил «${cell.name}» (+$${gain}).`);
-      db.ref("rooms/" + roomId).update(updates).then(() => openCellModal(idx));
+      updates["log"] = addLog(`${p.token} ${p.name} заложил «${cell.name}» (+$${gain}).`, "info");
+      db.ref("rooms/" + roomId).update(updates).then(() => { if (actorId === myId) openCellModal(idx); });
     }
 
-    function unmortgageProp(idx) {
+    function unmortgageProp(idx, actorId = myId) {
       const cell = BOARD[idx];
-      const me = roomData.players[myId];
+      const p = roomData.players[actorId];
       const cost = Math.round(cell.price * 0.55);
-      if (me.money < cost) return;
+      if (!p || p.money < cost) return;
       const updates = {};
-      updates[`players/${myId}/money`] = me.money - cost;
+      updates[`players/${actorId}/money`] = p.money - cost;
       updates[`props/c${idx}/mortgaged`] = false;
-      updates["log"] = addLog(`${me.token} ${me.name} выкупил «${cell.name}» за $${cost}.`);
-      db.ref("rooms/" + roomId).update(updates).then(() => openCellModal(idx));
+      updates["log"] = addLog(`${p.token} ${p.name} выкупил «${cell.name}» за $${cost}.`, "good");
+      db.ref("rooms/" + roomId).update(updates).then(() => { if (actorId === myId) openCellModal(idx); });
     }
 
     function openAssetsModal() {
-      const list = document.getElementById("assets-list");
+      const me = roomData.players[myId];
       const myProps = BOARD.map((c, i) => ({ c, i, p: getProp(i) })).filter(x => x.p.owner === myId);
-      if (myProps.length === 0) {
-        list.innerHTML = `<p style="text-align:center; color:#94a3b8; font-size:13px; padding:12px 0;">У вас пока нет недвижимости.</p>`;
-      } else {
-        list.innerHTML = myProps.map(x => {
-          const st = x.p.mortgaged ? "🔒 залог" : (x.p.houses === 5 ? "🏨 отель" : (x.p.houses > 0 ? "🏠".repeat(x.p.houses) : ""));
-          return `<div class="asset-item" style="border-left-color:${x.c.color};" onclick="closeModal('assets-modal'); openCellModal(${x.i});">
-            <span><b>${x.c.name}</b></span>
-            <span>${st || "$" + x.c.price}</span>
-          </div>`;
-        }).join("");
-      }
-      document.getElementById("assets-modal").classList.remove("hidden");
+      document.getElementById("assets-summary").innerText = `Наличные: $${me.money} • Общий капитал: $${getNetWorth(me)}`;
+      const list = document.getElementById("assets-list");
+      list.innerHTML = myProps.length ? myProps.map(x => {
+        const st = x.p.mortgaged ? "🔒 залог" : (x.p.houses === 5 ? "🏨 отель" : (x.p.houses > 0 ? "🏠".repeat(x.p.houses) : "$" + x.c.price));
+        return `<div class="asset-item" style="border-left-color:${x.c.color};" onclick="closeModal('assets-modal'); openCellModal(${x.i});">
+          <span><b>${x.c.name}</b></span>
+          <span>${st}</span>
+        </div>`;
+      }).join("") : `<p style="text-align:center; color:var(--muted); font-size:13px; padding:14px 0;">У вас пока нет недвижимости.</p>`;
+      openModal("assets-modal");
     }
 
     // ==================== ОБМЕН (ТОРГОВЛЯ) ====================
-
     function canTradeProp(idx) {
       const cell = BOARD[idx];
       if (cell.type !== "prop") return true;
@@ -1263,33 +2767,31 @@
 
     function openTradeModal() {
       const others = getAlivePlayers().filter(p => p.id !== myId);
-      if (others.length === 0) { alert("Нет других активных игроков для обмена."); return; }
+      if (!others.length) { alert("Нет других активных игроков для обмена."); return; }
       if (roomData.trade) { alert("Сначала завершите текущее предложение обмена."); return; }
 
-      const sel = document.getElementById("trade-partner");
-      sel.innerHTML = others.map(p => `<option value="${p.id}">${p.token} ${p.name} ($${p.money})</option>`).join("");
+      document.getElementById("trade-partner").innerHTML = others.map(p =>
+        `<option value="${p.id}">${p.token} ${escapeHtml(p.name)} ($${p.money})${p.isBot ? " 🤖" : ""}</option>`
+      ).join("");
       document.getElementById("trade-offer-money").value = 0;
       document.getElementById("trade-req-money").value = 0;
       document.getElementById("trade-offer-jc").checked = false;
       document.getElementById("trade-req-jc").checked = false;
-
       renderTradeProps();
-      document.getElementById("trade-modal").classList.remove("hidden");
+      openModal("trade-modal");
     }
 
     function renderTradeProps() {
       const partnerId = document.getElementById("trade-partner").value;
       const me = roomData.players[myId];
       const partner = roomData.players[partnerId];
-
-      const renderList = (uid, cls) => {
+      const mk = (uid, cls) => {
         const items = BOARD.map((c, i) => ({ c, i, p: getProp(i) })).filter(x => x.p.owner === uid && canTradeProp(x.i));
-        if (!items.length) return `<div style="font-size:12px; color:#64748b; padding:4px;">Нет доступных улиц (улицы с домами нельзя менять)</div>`;
-        return items.map(x => `<label class="check-row"><input type="checkbox" class="${cls}" value="${x.i}"> ${x.c.name}${x.p.mortgaged ? " (🔒)" : ""}</label>`).join("");
+        if (!items.length) return `<div style="font-size:11.5px; color:var(--muted); padding:4px;">Нет незастроенных улиц</div>`;
+        return items.map(x => `<label class="check-row"><input type="checkbox" class="${cls}" value="${x.i}"> ${x.c.name}${x.p.mortgaged ? " 🔒" : ""}</label>`).join("");
       };
-
-      document.getElementById("trade-my-props").innerHTML = renderList(myId, "t-my-prop");
-      document.getElementById("trade-partner-props").innerHTML = renderList(partnerId, "t-part-prop");
+      document.getElementById("trade-my-props").innerHTML = mk(myId, "t-my-prop");
+      document.getElementById("trade-partner-props").innerHTML = mk(partnerId, "t-part-prop");
       document.getElementById("trade-my-jc-wrap").classList.toggle("hidden", !(me.jailCards > 0));
       document.getElementById("trade-partner-jc-wrap").classList.toggle("hidden", !(partner && partner.jailCards > 0));
     }
@@ -1308,13 +2810,12 @@
       if (offerMoney > me.money) { alert("У вас недостаточно денег!"); return; }
       if (reqMoney > partner.money) { alert("У партнёра нет столько денег!"); return; }
       if (!offerMoney && !reqMoney && !offerProps.length && !reqProps.length && !offerJC && !reqJC) {
-        alert("Выберите хотя бы один предмет для обмена."); return;
+        alert("Выберите хотя бы один предмет обмена."); return;
       }
 
-      const trade = { from: myId, to: partnerId, offerMoney, reqMoney, offerProps, reqProps, offerJC, reqJC };
       db.ref("rooms/" + roomId).update({
-        trade,
-        log: addLog(`🤝 ${me.name} предложил обмен игроку ${partner.name}.`)
+        trade: { from: myId, to: partnerId, offerMoney, reqMoney, offerProps, reqProps, offerJC, reqJC },
+        log: addLog(`🤝 ${me.token} ${me.name} предложил обмен игроку ${partner.token} ${partner.name}.`, "card")
       }).then(() => closeModal("trade-modal"));
     }
 
@@ -1326,119 +2827,108 @@
       box.classList.remove("hidden");
       const fromP = roomData.players[tr.from];
       const toP = roomData.players[tr.to];
-      const fmtSide = (money, props, jc) => {
-        const parts = [];
-        if (money > 0) parts.push(`$${money}`);
-        (props || []).forEach(i => parts.push(BOARD[i].name + (getProp(i).mortgaged ? " 🔒" : "")));
-        if (jc > 0) parts.push("🎟️ Карта тюрьмы");
-        return parts.length ? parts.join(", ") : "ничего";
+      const fmt = (m, props, jc) => {
+        const a = [];
+        if (m > 0) a.push(`$${m}`);
+        (props || []).forEach(i => a.push(BOARD[i].name + (getProp(i).mortgaged ? " 🔒" : "")));
+        if (jc > 0) a.push("🎟️ Карта тюрьмы");
+        return a.length ? a.join(", ") : "ничего";
       };
 
       let actions = "";
       if (tr.to === myId) {
         actions = `<div class="row-btns" style="margin-top:8px;">
-          <button class="btn-success" onclick="acceptTrade()">✅ Принять</button>
-          <button class="btn-danger" onclick="cancelTrade('отклонил')">❌ Отклонить</button>
+          <button class="btn-success btn-sm" onclick="acceptTrade()">✅ Принять</button>
+          <button class="btn-danger btn-sm" onclick="cancelTrade('отклонил')">❌ Отклонить</button>
         </div>`;
       } else if (tr.from === myId) {
-        actions = `<button class="btn-secondary" style="margin-top:8px;" onclick="cancelTrade('отменил')">Отменить предложение</button>`;
+        actions = `<button class="btn-secondary btn-sm btn-block" style="margin-top:8px;" onclick="cancelTrade('отменил')">Отменить предложение</button>`;
       }
 
       box.innerHTML = `
-        <div style="font-weight:700; margin-bottom:4px;">🤝 Предложение обмена (${fromP.token} ${fromP.name} ⇄ ${toP.token} ${toP.name})</div>
-        <div><b>${fromP.name}</b> отдаёт: ${fmtSide(tr.offerMoney, tr.offerProps, tr.offerJC)}</div>
-        <div><b>${toP.name}</b> отдаёт: ${fmtSide(tr.reqMoney, tr.reqProps, tr.reqJC)}</div>
+        <div style="font-weight:800; margin-bottom:4px;">🤝 Обмен: ${fromP.token} ${escapeHtml(fromP.name)} ⇄ ${toP.token} ${escapeHtml(toP.name)}</div>
+        <div><b>${escapeHtml(fromP.name)}</b> отдаёт: ${fmt(tr.offerMoney, tr.offerProps, tr.offerJC)}</div>
+        <div><b>${escapeHtml(toP.name)}</b> отдаёт: ${fmt(tr.reqMoney, tr.reqProps, tr.reqJC)}</div>
         ${actions}
       `;
     }
 
-    function acceptTrade() {
+    function acceptTrade(actorId = myId) {
       const tr = roomData.trade;
-      if (!tr || tr.to !== myId) return;
+      if (!tr || tr.to !== actorId) return;
       const fromP = roomData.players[tr.from];
       const toP = roomData.players[tr.to];
 
-      // 10% комиссия за передачу заложенных улиц по оригинальным правилам
       const feeTo = (tr.offerProps || []).reduce((s, i) => s + (getProp(i).mortgaged ? Math.round(BOARD[i].price * 0.05) : 0), 0);
       const feeFrom = (tr.reqProps || []).reduce((s, i) => s + (getProp(i).mortgaged ? Math.round(BOARD[i].price * 0.05) : 0), 0);
-
-      const newFromMoney = fromP.money - tr.offerMoney + tr.reqMoney - feeFrom;
-      const newToMoney = toP.money + tr.offerMoney - tr.reqMoney - feeTo;
-      if (newFromMoney < 0 || newToMoney < 0) {
-        alert("Недостаточно средств для завершения сделки (учтена комиссия 10% за заложенные улицы).");
+      const newFrom = fromP.money - tr.offerMoney + tr.reqMoney - feeFrom;
+      const newTo = toP.money + tr.offerMoney - tr.reqMoney - feeTo;
+      if (newFrom < 0 || newTo < 0) {
+        if (actorId === myId) alert("Недостаточно средств (учтена 10% комиссия за заложенные улицы).");
+        else cancelTrade("отклонил", actorId);
         return;
       }
 
+      Sound.buy();
       const updates = {};
-      updates[`players/${fromP.id}/money`] = newFromMoney;
-      updates[`players/${toP.id}/money`] = newToMoney;
-      if (newFromMoney >= 0) updates[`players/${fromP.id}/debtTo`] = null;
-      if (newToMoney >= 0) updates[`players/${toP.id}/debtTo`] = null;
-
+      updates[`players/${fromP.id}/money`] = newFrom;
+      updates[`players/${toP.id}/money`] = newTo;
+      if (newFrom >= 0) updates[`players/${fromP.id}/debtTo`] = null;
+      if (newTo >= 0) updates[`players/${toP.id}/debtTo`] = null;
       updates[`players/${fromP.id}/jailCards`] = (fromP.jailCards || 0) - (tr.offerJC || 0) + (tr.reqJC || 0);
       updates[`players/${toP.id}/jailCards`] = (toP.jailCards || 0) + (tr.offerJC || 0) - (tr.reqJC || 0);
-
       (tr.offerProps || []).forEach(i => { updates[`props/c${i}/owner`] = toP.id; });
       (tr.reqProps || []).forEach(i => { updates[`props/c${i}/owner`] = fromP.id; });
-
       updates["trade"] = null;
-      updates["log"] = addLog(`✅ Сделка между ${fromP.name} и ${toP.name} состоялась!`);
+      updates["log"] = addLog(`✅ Сделка между ${fromP.name} и ${toP.name} состоялась!`, "good");
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    function cancelTrade(verb) {
-      const me = roomData.players[myId];
+    function cancelTrade(verb, actorId = myId) {
+      const p = roomData.players[actorId];
       db.ref("rooms/" + roomId).update({
         trade: null,
-        log: addLog(`❌ ${me.name} ${verb} предложение обмена.`)
+        log: addLog(`❌ ${p.token} ${p.name} ${verb} предложение обмена.`, "info")
       });
     }
 
     // ==================== БАНКРОТСТВО ====================
-
-    function declareBankruptcy() {
-      if (!confirm("Точно объявить банкротство? Вы выбываете из игры, а ваши активы перейдут кредитору или банку.")) return;
-      const me = roomData.players[myId];
+    function declareBankruptcy(actorId = myId, skipConfirm = false) {
+      if (!skipConfirm && !confirm("Точно объявить банкротство? Вы выбываете из игры.")) return;
+      const p = roomData.players[actorId];
       const updates = {};
-      const creditorId = me.debtTo && me.debtTo !== "bank" && roomData.players[me.debtTo] ? me.debtTo : null;
+      const creditorId = p.debtTo && p.debtTo !== "bank" && roomData.players[p.debtTo] ? p.debtTo : null;
 
-      let houseLiquidation = 0;
+      let houseCash = 0;
       BOARD.forEach((cell, idx) => {
-        const prop = getProp(idx);
-        if (prop.owner === myId) {
-          if (prop.houses > 0) {
-            houseLiquidation += prop.houses * (cell.houseCost / 2);
-          }
-          if (creditorId) {
-            updates[`props/c${idx}`] = { owner: creditorId, houses: 0, mortgaged: prop.mortgaged };
-          } else {
-            updates[`props/c${idx}`] = null;
-          }
+        const pr = getProp(idx);
+        if (pr.owner === actorId) {
+          if (pr.houses > 0) houseCash += pr.houses * (cell.houseCost / 2);
+          updates[`props/c${idx}`] = creditorId ? { owner: creditorId, houses: 0, mortgaged: pr.mortgaged } : null;
         }
       });
 
       if (creditorId) {
         const cred = roomData.players[creditorId];
-        updates[`players/${creditorId}/money`] = cred.money + houseLiquidation;
-        updates[`players/${creditorId}/jailCards`] = (cred.jailCards || 0) + (me.jailCards || 0);
+        updates[`players/${creditorId}/money`] = cred.money + houseCash;
+        updates[`players/${creditorId}/jailCards`] = (cred.jailCards || 0) + (p.jailCards || 0);
       }
-
-      updates[`players/${myId}/bankrupt`] = true;
-      updates[`players/${myId}/money`] = 0;
-      updates[`players/${myId}/jailCards`] = 0;
-      updates[`players/${myId}/debtTo`] = null;
+      updates[`players/${actorId}/bankrupt`] = true;
+      updates[`players/${actorId}/money`] = 0;
+      updates[`players/${actorId}/jailCards`] = 0;
+      updates[`players/${actorId}/debtTo`] = null;
 
       const players = getOrderedPlayers();
-      const remaining = players.filter(p => p.id !== myId && !p.bankrupt);
+      const remaining = players.filter(pl => pl.id !== actorId && !pl.bankrupt);
+      let msg = `💀 ${p.token} ${p.name} объявил банкротство!`;
 
-      let msg = `💀 ${me.token} ${me.name} объявил банкротство!`;
       if (players.length > 1 && remaining.length === 1) {
         updates["winner"] = remaining[0].id;
-        msg += ` 🏆 Победил(а) ${remaining[0].name}!`;
-      } else if (players[roomData.turnIndex % players.length].id === myId) {
+        msg += ` 🏆 Победил(а) ${remaining[0].token} ${remaining[0].name}!`;
+      } else if (players[roomData.turnIndex % players.length].id === actorId) {
         let nextIdx = (roomData.turnIndex + 1) % players.length;
         for (let i = 0; i < players.length; i++) {
-          if (!players[nextIdx].bankrupt && players[nextIdx].id !== myId) break;
+          if (!players[nextIdx].bankrupt && players[nextIdx].id !== actorId) break;
           nextIdx = (nextIdx + 1) % players.length;
         }
         updates["turnIndex"] = nextIdx;
@@ -1447,13 +2937,154 @@
         updates["doublesCount"] = 0;
       }
 
-      updates["log"] = addLog(msg);
+      updates["log"] = addLog(msg, "bad");
       db.ref("rooms/" + roomId).update(updates);
     }
 
-    function openRulesModal() {
-      document.getElementById("rules-modal").classList.remove("hidden");
+    // ==================== ЧАТ И РЕАКЦИИ ====================
+    function sendChat() {
+      const inp = document.getElementById("chat-input");
+      const text = inp.value.trim();
+      if (!text || !roomData) return;
+      const me = roomData.players[myId];
+      const chat = [...(roomData.chat || [])];
+      chat.push({ name: me.name, token: me.token, text, ts: Date.now() });
+      inp.value = "";
+      db.ref("rooms/" + roomId + "/chat").set(chat.slice(-40));
     }
+
+    function sendReaction(emoji) {
+      if (!roomData) return;
+      db.ref("rooms/" + roomId + "/lastReaction").set({ emoji, ts: Date.now() });
+    }
+
+    // ==================== ИНТЕЛЛЕКТ БОТОВ (ТОЛЬКО ХОСТ) ====================
+    function scheduleBotIfNeeded() {
+      if (!roomData || roomData.status !== "playing" || roomData.winner || roomData.host !== myId) return;
+
+      if (roomData.trade && roomData.players[roomData.trade.to]?.isBot) {
+        const sig = "trade_" + roomData.trade.from + "_" + roomData.trade.to + "_" + roomData.trade.offerMoney + "_" + roomData.trade.reqMoney;
+        if (sig === lastBotSig) return;
+        lastBotSig = sig;
+        clearTimeout(botTimer);
+        botTimer = setTimeout(() => evaluateBotTrade(roomData.trade), 1100);
+        return;
+      }
+
+      if (roomData.auction && roomData.auction.active) {
+        const auc = roomData.auction;
+        const passed = auc.passed || {};
+        const botBidder = getAlivePlayers().find(p => p.isBot && !passed[p.id] && auc.highestBidder !== p.id);
+        if (botBidder) {
+          const sig = `auc_${auc.cellIdx}_${auc.highestBid}_${Object.keys(passed).length}_${botBidder.id}`;
+          if (sig === lastBotSig) return;
+          lastBotSig = sig;
+          clearTimeout(botTimer);
+          botTimer = setTimeout(() => runBotAuction(botBidder.id), 850);
+        }
+        return;
+      }
+
+      const players = getOrderedPlayers();
+      const active = players[roomData.turnIndex % players.length];
+      if (!active || !active.isBot || active.bankrupt) return;
+
+      const sig = `turn_${roomData.turnIndex}_${roomData.phase}_${active.money}_${active.pos}_${roomData.diceTs || 0}`;
+      if (sig === lastBotSig) return;
+      lastBotSig = sig;
+      clearTimeout(botTimer);
+      botTimer = setTimeout(() => runBotTurn(active.id), 950);
+    }
+
+    function evaluateBotTrade(tr) {
+      if (!roomData || !roomData.trade) return;
+      const calcSide = (money, props, jc) => {
+        let val = money + (jc || 0) * 50;
+        (props || []).forEach(i => { val += getProp(i).mortgaged ? BOARD[i].price * 0.55 : BOARD[i].price * 1.1; });
+        return val;
+      };
+      const botGets = calcSide(tr.offerMoney, tr.offerProps, tr.offerJC);
+      const botGives = calcSide(tr.reqMoney, tr.reqProps, tr.reqJC);
+      if (botGets >= botGives * 0.95) acceptTrade(tr.to);
+      else cancelTrade("отклонил", tr.to);
+    }
+
+    function runBotAuction(botId) {
+      if (!roomData || !roomData.auction || !roomData.auction.active) return;
+      const auc = roomData.auction;
+      const bot = roomData.players[botId];
+      const cell = BOARD[auc.cellIdx];
+      const maxWilling = Math.min(bot.money - 120, Math.round(cell.price * 0.92));
+      const nextBid = auc.highestBid === 0 ? 20 : auc.highestBid + 20;
+      if (nextBid <= maxWilling && bot.money >= nextBid) placeBid(nextBid, botId);
+      else passAuction(botId);
+    }
+
+    function runBotTurn(botId) {
+      if (!roomData || roomData.winner) return;
+      const bot = roomData.players[botId];
+      if (!bot || bot.bankrupt) return;
+
+      if (bot.money < 0) {
+        for (let i = 0; i < BOARD.length; i++) {
+          const pr = getProp(i);
+          if (pr.owner === botId && pr.houses > 0) {
+            sellHouse(i, botId);
+            return;
+          }
+        }
+        for (let i = 0; i < BOARD.length; i++) {
+          const pr = getProp(i);
+          if (pr.owner === botId && !pr.mortgaged) {
+            mortgageProp(i, botId);
+            return;
+          }
+        }
+        declareBankruptcy(botId, true);
+        return;
+      }
+
+      if (roomData.phase === "roll") {
+        if (bot.inJail) {
+          if (bot.jailCards > 0) { useJailCard(botId); return; }
+          if (bot.money >= 350) { payJailFine(botId); return; }
+        }
+        rollDice(botId);
+        return;
+      }
+
+      if (roomData.phase === "buy_or_auction") {
+        const cell = BOARD[bot.pos];
+        if (bot.money >= cell.price + 100 || (bot.money >= cell.price && cell.price <= 160)) {
+          buyProperty(botId);
+        } else {
+          startAuction(botId);
+        }
+        return;
+      }
+
+      if (roomData.phase === "action") {
+        const pool = getBankPool();
+        for (let i = 0; i < BOARD.length; i++) {
+          const cell = BOARD[i];
+          if (cell.type !== "prop") continue;
+          const pr = getProp(i);
+          if (pr.owner === botId && hasFullGroup(botId, cell.group)) {
+            const gIdxs = getGroupIndices(cell.group);
+            const anyMort = gIdxs.some(k => getProp(k).mortgaged);
+            const minH = Math.min(...gIdxs.map(k => getProp(k).houses));
+            const hasPool = pr.houses === 4 ? pool.hotelsLeft > 0 : pool.housesLeft > 0;
+            if (!anyMort && pr.houses < 5 && pr.houses === minH && hasPool && bot.money >= cell.houseCost + 250) {
+              buildHouse(i, botId);
+              return;
+            }
+          }
+        }
+        endTurn(botId);
+      }
+    }
+
+    initMenu();
   </script>
 </body>
 </html>
