@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>МОНОПОЛИЯ 3D — Single File</title>
+  <title>МОНОПОЛИЯ 3D</title>
   <script type="importmap">
   {
     "imports": {
@@ -14,7 +14,7 @@
   </script>
   <style>
 /* =========================================================
-   МОНОПОЛИЯ 3D — Чистый адаптивный интерфейс (ПК + смартфоны)
+   МОНОПОЛИЯ 3D — Единый файл (v1.8.1)
    ========================================================= */
 :root {
   --bg-glass: rgba(20, 24, 33, 0.80);
@@ -72,6 +72,8 @@ html, body {
   background: radial-gradient(circle at 50% 35%, rgba(12, 18, 28, 0.45), rgba(8, 11, 18, 0.82));
   backdrop-filter: blur(8px);
   overflow-y: auto;
+  pointer-events: auto;
+  touch-action: pan-y;
 }
 
 .lobby-card {
@@ -84,6 +86,8 @@ html, body {
   border-radius: 22px;
   padding: 20px;
   box-shadow: var(--shadow-soft);
+  pointer-events: auto;
+  touch-action: pan-y;
 }
 
 .lobby-header {
@@ -203,6 +207,7 @@ html, body {
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-bottom: 12px;
+  min-height: 54px;
 }
 
 .token-btn {
@@ -244,6 +249,7 @@ html, body {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  min-height: 32px;
 }
 
 .metal-swatch {
@@ -362,6 +368,7 @@ html, body {
 }
 .primary-cta:hover { filter: brightness(1.06); }
 .primary-cta:active { transform: scale(0.98); }
+.primary-cta:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ===================== ИГРОВОЙ HUD ===================== */
 .hud {
@@ -373,7 +380,6 @@ html, body {
 
 .hud > * { pointer-events: auto; }
 
-/* Верхняя единая строка 48px */
 .hud-top {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
@@ -435,7 +441,6 @@ html, body {
 .pill-sep { opacity: 0.4; }
 .caret { opacity: 0.65; font-size: 11px; }
 
-/* Поповер меню «Вид» */
 .view-menu-wrap { position: relative; }
 
 .popover {
@@ -488,7 +493,6 @@ html, body {
   color: #fff;
 }
 
-/* Список игроков слева */
 .players-panel {
   position: fixed;
   top: calc(max(10px, env(safe-area-inset-top)) + 52px);
@@ -544,7 +548,6 @@ html, body {
 }
 .pc-money { color: #facc15; font-weight: 700; }
 
-/* Правая компактная рейка */
 .hud-right-rail {
   position: fixed;
   right: 12px;
@@ -592,7 +595,6 @@ html, body {
   justify-content: center;
 }
 
-/* Выдвижная шторка справа */
 .side-drawer {
   position: fixed;
   top: calc(max(10px, env(safe-area-inset-top)) + 52px);
@@ -659,7 +661,6 @@ html, body {
   background: rgba(255, 255, 255, 0.04);
 }
 
-/* Компактный нижний док */
 .hud-bottom {
   position: fixed;
   left: 50%;
@@ -728,7 +729,6 @@ html, body {
   color: #fff;
 }
 
-/* Модалка карточки улицы */
 .tile-modal {
   position: fixed;
   inset: 0;
@@ -804,7 +804,6 @@ html, body {
 }
 .deed-btn.secondary { background: #e2e8f0; color: #0f172a; }
 
-/* Тост */
 .toast {
   position: fixed;
   top: calc(max(10px, env(safe-area-inset-top)) + 56px);
@@ -821,19 +820,7 @@ html, body {
   box-shadow: var(--shadow-soft);
 }
 
-/* Адаптация под узкие экраны */
-@media (max-width: 720px) {
-  .lobby-grid { grid-template-columns: 1fr; gap: 14px; }
-  .podium-wrap { height: 175px; }
-  .hide-xs { display: none; }
-  .top-pill { padding: 0 10px; font-size: 12px; }
-  .icon-pill { padding: 0 10px; }
-  .rail-btn { width: 48px; height: 48px; }
-  .rail-btn span { font-size: 9px; }
-  .btn-action { height: 42px; padding: 0 18px; font-size: 13px; }
-}
-
-/* ===================== ОНЛАЙН-КОМНАТА И ЦВЕТА В ОБМЕНЕ ===================== */
+/* ===================== ОНЛАЙН-КОМНАТА, ГОТОВНОСТЬ И ЦВЕТА В ОБМЕНЕ ===================== */
 .online-split-btns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -913,53 +900,6 @@ html, body {
   border-color: rgba(239, 68, 68, 0.4) !important;
 }
 
-.room-members-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.room-member-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 8px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 12px;
-}
-
-.trade-partner-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  font-weight: 700;
-}
-
-.trade-tile-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border-left: 4px solid #64748b;
-  cursor: pointer;
-}
-.trade-tile-row:hover {
-  background: rgba(255, 255, 255, 0.09);
-}
-
-.trade-color-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
 .room-ready-bar {
   display: flex;
   align-items: center;
@@ -993,6 +933,22 @@ html, body {
   color: #fff;
 }
 
+.room-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.room-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
 .ready-pill {
   font-size: 10px;
   font-weight: 800;
@@ -1005,13 +961,55 @@ html, body {
   background: rgba(34, 197, 94, 0.22);
   color: #4ade80;
 }
+
+.trade-partner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-weight: 700;
+}
+
+.trade-tile-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 4px solid #64748b;
+  cursor: pointer;
+}
+.trade-tile-row:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.trade-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .lobby-grid { grid-template-columns: 1fr; gap: 14px; }
+  .podium-wrap { height: 175px; }
+  .hide-xs { display: none; }
+  .top-pill { padding: 0 10px; font-size: 12px; }
+  .icon-pill { padding: 0 10px; }
+  .rail-btn { width: 48px; height: 48px; }
+  .rail-btn span { font-size: 9px; }
+  .btn-action { height: 42px; padding: 0 18px; font-size: 13px; }
+}
+
   </style>
 </head>
 <body>
-<!-- 3D СЦЕНА (ВСЕГДА НА ЗАДНЕМ ПЛАНЕ) -->
+
   <div id="scene-container"></div>
 
-  <!-- ================= ЛОББИ ================= -->
   <div id="lobby-overlay" class="lobby-overlay">
     <div class="lobby-card">
       <div class="lobby-header">
@@ -1023,7 +1021,6 @@ html, body {
       </div>
 
       <div class="lobby-grid">
-        <!-- Левая колонка: 3D-подиум и выбор фишки -->
         <div class="lobby-col podium-col">
           <div class="podium-wrap">
             <canvas id="podium-canvas"></canvas>
@@ -1042,7 +1039,6 @@ html, body {
           <div class="metal-row" id="metal-row"></div>
         </div>
 
-        <!-- Правая колонка: Настройки партии -->
         <div class="lobby-col settings-col">
           <div class="field-group">
             <label class="section-label" for="player-name-input">Ваше имя</label>
@@ -1063,7 +1059,6 @@ html, body {
             </div>
           </div>
 
-          <!-- Панель режима «С ботами» -->
           <div id="mode-bots-panel" class="mode-panel">
             <div class="field-group">
               <div class="section-label">Соперники (боты): <strong id="bot-count-val">3</strong></div>
@@ -1080,7 +1075,6 @@ html, body {
             </div>
           </div>
 
-          <!-- Панель режима «Онлайн» (Сбор игроков, готовность и запуск хостом) -->
           <div id="mode-online-panel" class="mode-panel hidden">
             <div id="online-entry-view" class="online-box">
               <div class="online-split-btns">
@@ -1122,7 +1116,6 @@ html, body {
             </div>
           </div>
 
-          <!-- Сворачиваемые правила -->
           <details class="rules-accordion">
             <summary>Правила партии</summary>
             <div class="rules-body">
@@ -1150,7 +1143,6 @@ html, body {
     </div>
   </div>
 
-  <!-- ================= ИГРОВОЙ HUD ================= -->
   <div id="hud" class="hud hidden">
     <header class="hud-top">
       <button id="players-toggle-btn" class="top-pill active-player-pill" title="Список игроков">
@@ -1267,6 +1259,7 @@ html, body {
 
   <div id="toast" class="toast hidden"></div>
 
+  
   <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1274,7 +1267,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-// ==================== MODULE: config.js ====================
+// --- js/config.js ---
 // =========================================================
 // Конфигурация игры: 5 городов, 40 клеток, фишки и металлы
 // =========================================================
@@ -1492,7 +1485,7 @@ function getTileTransform(index) {
   return { x: edge, z, w: CORNER_SIZE, d: STREET_WIDTH, rotY: Math.PI / 2, side: 'right' };
 }
 
-// ==================== MODULE: audio.js ====================
+// --- js/audio.js ---
 // =========================================================
 // Синтезатор звуков на Web Audio API (без внешних mp3)
 // =========================================================
@@ -1587,7 +1580,7 @@ class SoundEngine {
 
 const sound = new SoundEngine();
 
-// ==================== MODULE: tokens.js ====================
+// --- js/tokens.js ---
 // =========================================================
 // Пункт 2: Коллекционные 3D-фишки (v1.2)
 // - Скульптурная геометрия: LatheGeometry, ExtrudeGeometry, TubeGeometry, фаски и мелкие детали
@@ -1595,7 +1588,10 @@ const sound = new SoundEngine();
 // - Премиальный 360°-подиум в лобби с мягкими тенями, 3-точечным студийным светом и поддержкой .glb
 // - Жёсткая нормализация по Box3 (maxSpan = 0.72 на доске — фишки не вылезают на соседние клетки)
 // =========================================================
-import * as THREE from 'three';
+
+
+
+
 
 let dimpleBumpTex = null;
 let brushedRoughTex = null;
@@ -2212,11 +2208,13 @@ class TokenPodium {
   }
 }
 
-// ==================== MODULE: board.js ====================
+// --- js/board.js ---
 // =========================================================
 // Классическая HD-доска 2048x2048, 3D-дома, отели и 3D-кубики
 // =========================================================
-import * as THREE from 'three';
+
+
+
 
 const TEX_SIZE = 2048;
 
@@ -2912,7 +2910,260 @@ class BoardManager {
   }
 }
 
-// ==================== MODULE: city.js ====================
+// --- js/scene.js ---
+// =========================================================
+// 3D-сцена, небо (День/Закат/Ночь) и умная следящая камера
+// =========================================================
+
+
+
+const TIME_PRESETS = {
+  day: {
+    skyTop: 0x3b82f6, skyBottom: 0xdbeafe, fog: 0xcbdcf0,
+    sunColor: 0xfff8eb, sunInt: 2.0, sunPos: [26, 38, 22],
+    hemiSky: 0xdbeafe, hemiGround: 0x334155, hemiInt: 0.85,
+    spotInt: 0.9, stars: 0
+  },
+  sunset: {
+    skyTop: 0x312e81, skyBottom: 0xfb923c, fog: 0xd98a6c,
+    sunColor: 0xffb067, sunInt: 1.85, sunPos: [-34, 16, 20],
+    hemiSky: 0xfdba74, hemiGround: 0x1e293b, hemiInt: 0.72,
+    spotInt: 1.5, stars: 0.35
+  },
+  night: {
+    skyTop: 0x050816, skyBottom: 0x172554, fog: 0x0c1428,
+    sunColor: 0x93c5fd, sunInt: 0.65, sunPos: [-22, 32, -18],
+    hemiSky: 0x1e3a8a, hemiGround: 0x0f172a, hemiInt: 0.55,
+    spotInt: 2.6, stars: 1.0
+  }
+};
+
+class SceneManager {
+  constructor(container) {
+    this.container = container;
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+    container.appendChild(this.renderer.domElement);
+
+    this.scene = new THREE.Scene();
+    this.scene.fog = new THREE.FogExp2(0xcbdcf0, 0.0085);
+
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
+    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 220);
+    this.camera.position.set(16, 18, 22);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.07;
+    this.controls.maxPolarAngle = Math.PI / 2 - 0.14; // Не опускаться ниже горизонта
+    this.controls.minDistance = 8;
+    this.controls.maxDistance = 48;
+
+    // Состояние умной камеры
+    this.camMode = 'follow';     // 'follow' | 'overview' | 'top'
+    this.followPaused = false;
+    this.followZoom = 1.0;       // 0.72..1.35
+    this.focusPhase = 'idle';    // 'idle' | 'dice' | 'move'
+    this.followTargetPos = new THREE.Vector3(8.67, 0, 8.67);
+    this._desiredCamPos = new THREE.Vector3(16, 18, 22);
+    this._desiredLookAt = new THREE.Vector3(4, 0, 4);
+
+    // Если игрок сам крутит камеру — мягко ставим авто-следование на паузу
+    this.controls.addEventListener('start', () => {
+      if (this.camMode === 'follow' && this.focusPhase === 'idle') {
+        this.followPaused = true;
+        if (this.onFollowStateChange) this.onFollowStateChange(false);
+      }
+    });
+
+    this._buildSkyAndLights();
+    this.setTimeOfDay('day');
+
+    window.addEventListener('resize', () => this.onResize());
+  }
+
+  _buildSkyAndLights() {
+    // Шейдерный небесный купол
+    this.skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        uTop: { value: new THREE.Color(0x3b82f6) },
+        uBottom: { value: new THREE.Color(0xdbeafe) }
+      },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTop;
+        uniform vec3 uBottom;
+        varying vec3 vWorldPos;
+        void main() {
+          float h = normalize(vWorldPos).y;
+          float t = pow(clamp(h, 0.0, 1.0), 0.55);
+          gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
+        }
+      `
+    });
+    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 24, 16), this.skyMat));
+
+    // Звёзды (видны вечером и ночью)
+    const starPts = [];
+    for (let i = 0; i < 450; i++) {
+      const r = 115;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(0.15 + Math.random() * 0.85);
+      starPts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
+    this.starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, transparent: true, opacity: 0 });
+    this.scene.add(new THREE.Points(starGeo, this.starMat));
+
+    // Основной направленный свет
+    this.sunLight = new THREE.DirectionalLight(0xfff8eb, 2.0);
+    this.sunLight.castShadow = true;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.camera.near = 5;
+    this.sunLight.shadow.camera.far = 95;
+    const d = 24;
+    this.sunLight.shadow.camera.left = -d;
+    this.sunLight.shadow.camera.right = d;
+    this.sunLight.shadow.camera.top = d;
+    this.sunLight.shadow.camera.bottom = -d;
+    this.sunLight.shadow.bias = -0.0005;
+    this.scene.add(this.sunLight);
+
+    this.hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.85);
+    this.scene.add(this.hemiLight);
+
+    // Тёплый софит прямо над игровой доской (чтобы доска всегда отлично читалась ночью)
+    this.boardSpot = new THREE.SpotLight(0xfff4d6, 1.2, 55, Math.PI / 3.4, 0.45, 1.2);
+    this.boardSpot.position.set(0, 26, 0);
+    this.scene.add(this.boardSpot);
+  }
+
+  setTimeOfDay(timeId) {
+    const p = TIME_PRESETS[timeId] || TIME_PRESETS.day;
+    this.timeOfDay = timeId;
+    this.skyMat.uniforms.uTop.value.setHex(p.skyTop);
+    this.skyMat.uniforms.uBottom.value.setHex(p.skyBottom);
+    this.scene.fog.color.setHex(p.fog);
+    this.sunLight.color.setHex(p.sunColor);
+    this.sunLight.intensity = p.sunInt;
+    this.sunLight.position.set(...p.sunPos);
+    this.hemiLight.color.setHex(p.hemiSky);
+    this.hemiLight.groundColor.setHex(p.hemiGround);
+    this.hemiLight.intensity = p.hemiInt;
+    this.boardSpot.intensity = p.spotInt;
+    this.starMat.opacity = p.stars;
+  }
+
+  setCameraMode(mode) {
+    this.camMode = mode;
+    this.followPaused = false;
+    if (this.onFollowStateChange) this.onFollowStateChange(mode === 'follow');
+  }
+
+  resumeFollow() {
+    this.camMode = 'follow';
+    this.followPaused = false;
+    if (this.onFollowStateChange) this.onFollowStateChange(true);
+  }
+
+  setFollowZoom(val) {
+    this.followZoom = THREE.MathUtils.clamp(val, 0.72, 1.35);
+  }
+
+  setFollowTarget(vec3) {
+    this.followTargetPos.copy(vec3);
+  }
+
+  setFocusPhase(phase) {
+    this.focusPhase = phase;
+    if (phase !== 'idle') this.followPaused = false;
+  }
+
+  updateCamera(dt, inLobby) {
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    // На вертикальном смартфоне автоматически отъезжаем дальше, чтобы видеть и фишку, и кубики
+    const portraitBoost = aspect < 0.85 ? (1 + (0.85 - aspect) * 0.72) : 1.0;
+
+    if (inLobby) {
+      const t = performance.now() * 0.00018;
+      this.camera.position.set(Math.cos(t) * 28, 17, Math.sin(t) * 28);
+      this.controls.target.set(0, 0, 0);
+      this.controls.update();
+      return;
+    }
+
+    if (this.camMode === 'overview') {
+      this._desiredLookAt.set(0, 0, 0);
+      const dist = 24 * portraitBoost;
+      this._desiredCamPos.set(0, dist * 0.88, dist * 0.92);
+    } else if (this.camMode === 'top') {
+      this._desiredLookAt.set(0, 0, 0);
+      this._desiredCamPos.set(0, 29 * portraitBoost, 0.01);
+    } else if (this.camMode === 'follow' && !this.followPaused) {
+      const tx = this.followTargetPos.x;
+      const tz = this.followTargetPos.z;
+      const dir = new THREE.Vector3(tx, 0, tz);
+      if (dir.lengthSq() < 0.01) dir.set(1, 0, 1);
+      dir.normalize();
+
+      if (this.focusPhase === 'dice') {
+        // Фокус на центр доски, чтобы отлично видеть бросок и точки на кубиках
+        this._desiredLookAt.set(tx * 0.18, 0.2, tz * 0.18);
+        const d = 14.5 * portraitBoost * this.followZoom;
+        this._desiredCamPos.set(dir.x * d, 14.2 * portraitBoost * this.followZoom, dir.z * d);
+      } else {
+        // Баланс 55% фишка / 45% центр доски — в кадре видны И фишка, И кубики!
+        this._desiredLookAt.set(tx * 0.55, 0.25, tz * 0.55);
+        const outDist = 11.2 * portraitBoost * this.followZoom;
+        const height  = 11.8 * portraitBoost * this.followZoom;
+        this._desiredCamPos.set(
+          tx + dir.x * outDist,
+          height,
+          tz + dir.z * outDist
+        );
+      }
+    }
+
+    if (!this.followPaused || this.camMode !== 'follow') {
+      const k = 1 - Math.exp(-4.8 * dt);
+      this.camera.position.lerp(this._desiredCamPos, k);
+      this.controls.target.lerp(this._desiredLookAt, k);
+    }
+
+    this.controls.update();
+  }
+
+  onResize() {
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  render() {
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+// --- js/city.js ---
 // =========================================================
 // Пункт 1: Городское окружение вокруг доски (v1.1)
 // - Строгое зонирование: доска -> площадь -> кольцевая дорога -> тротуар -> 2 ряда зданий -> 4 достопримечательности
@@ -2920,7 +3171,8 @@ class BoardManager {
 // - Асинхронный загрузчик CC0 .glb-моделей (здания и деревья) с жёсткой фильтрацией и ограничением высоты
 // - 5 уникальных столиц (Москва, Лондон, Нью-Йорк, Париж, Токио) со своими памятниками и атмосферой
 // =========================================================
-import * as THREE from 'three';
+
+
 
 // Константы зонирования (доска: -10..+10)
 const GROUND_Y = -0.50;
@@ -4399,266 +4651,546 @@ class CityEnvironment {
   }
 }
 
-// ==================== MODULE: scene.js ====================
+// --- js/ui.js ---
 // =========================================================
-// 3D-сцена, небо (День/Закат/Ночь) и умная следящая камера
+// Интерфейс (v1.5):
+// - Лобби, HUD, выдвижные шторки, модалки событий и аукциона
+// - Во вкладке «Сделка (обмен)» отображаются цвета игроков и цветовые полосы улиц
+// - Блокировка кнопок хода, если в онлайне сейчас ход другого игрока
 // =========================================================
-import * as THREE from 'three';
 
-const TIME_PRESETS = {
-  day: {
-    skyTop: 0x3b82f6, skyBottom: 0xdbeafe, fog: 0xcbdcf0,
-    sunColor: 0xfff8eb, sunInt: 2.0, sunPos: [26, 38, 22],
-    hemiSky: 0xdbeafe, hemiGround: 0x334155, hemiInt: 0.85,
-    spotInt: 0.9, stars: 0
-  },
-  sunset: {
-    skyTop: 0x312e81, skyBottom: 0xfb923c, fog: 0xd98a6c,
-    sunColor: 0xffb067, sunInt: 1.85, sunPos: [-34, 16, 20],
-    hemiSky: 0xfdba74, hemiGround: 0x1e293b, hemiInt: 0.72,
-    spotInt: 1.5, stars: 0.35
-  },
-  night: {
-    skyTop: 0x050816, skyBottom: 0x172554, fog: 0x0c1428,
-    sunColor: 0x93c5fd, sunInt: 0.65, sunPos: [-22, 32, -18],
-    hemiSky: 0x1e3a8a, hemiGround: 0x0f172a, hemiInt: 0.55,
-    spotInt: 2.6, stars: 1.0
-  }
+
+const BOT_LEVEL_LABELS = {
+  easy: 'Новичок',
+  normal: 'Опытный',
+  hard: 'Магнат'
 };
 
-class SceneManager {
-  constructor(container) {
-    this.container = container;
-
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
-    container.appendChild(this.renderer.domElement);
-
-    this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0xcbdcf0, 0.0085);
-
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-
-    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 220);
-    this.camera.position.set(16, 18, 22);
-
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.07;
-    this.controls.maxPolarAngle = Math.PI / 2 - 0.14; // Не опускаться ниже горизонта
-    this.controls.minDistance = 8;
-    this.controls.maxDistance = 48;
-
-    // Состояние умной камеры
-    this.camMode = 'follow';     // 'follow' | 'overview' | 'top'
-    this.followPaused = false;
-    this.followZoom = 1.0;       // 0.72..1.35
-    this.focusPhase = 'idle';    // 'idle' | 'dice' | 'move'
-    this.followTargetPos = new THREE.Vector3(8.67, 0, 8.67);
-    this._desiredCamPos = new THREE.Vector3(16, 18, 22);
-    this._desiredLookAt = new THREE.Vector3(4, 0, 4);
-
-    // Если игрок сам крутит камеру — мягко ставим авто-следование на паузу
-    this.controls.addEventListener('start', () => {
-      if (this.camMode === 'follow' && this.focusPhase === 'idle') {
-        this.followPaused = true;
-        if (this.onFollowStateChange) this.onFollowStateChange(false);
-      }
-    });
-
-    this._buildSkyAndLights();
-    this.setTimeOfDay('day');
-
-    window.addEventListener('resize', () => this.onResize());
+class UIController {
+  constructor() {
+    this.el = {
+      lobby: document.getElementById('lobby-overlay'),
+      hud: document.getElementById('hud'),
+      tokenGrid: document.getElementById('token-grid'),
+      metalRow: document.getElementById('metal-row'),
+      podiumLabel: document.getElementById('podium-token-name'),
+      lobbyCities: document.getElementById('lobby-city-chips'),
+      lobbyTimes: document.getElementById('lobby-time-chips'),
+      hudCities: document.getElementById('hud-city-btns'),
+      hudTimes: document.getElementById('hud-time-btns'),
+      playersPanel: document.getElementById('players-panel'),
+      activeDot: document.getElementById('hud-active-dot'),
+      activeThumb: document.getElementById('hud-active-thumb'),
+      activeName: document.getElementById('hud-active-name'),
+      activeMoney: document.getElementById('hud-active-money'),
+      statusChip: document.getElementById('status-chip'),
+      actionBar: document.getElementById('action-bar'),
+      btnRoll: document.getElementById('btn-roll'),
+      btnBuy: document.getElementById('btn-buy'),
+      btnEnd: document.getElementById('btn-end'),
+      drawer: document.getElementById('side-drawer'),
+      drawerTitle: document.getElementById('drawer-title'),
+      drawerBody: document.getElementById('drawer-body'),
+      logBadge: document.getElementById('log-badge'),
+      tileModal: document.getElementById('tile-modal'),
+      deedHeader: document.getElementById('deed-header'),
+      deedTitle: document.getElementById('deed-title'),
+      deedBody: document.getElementById('deed-body'),
+      deedActions: document.getElementById('deed-actions'),
+      toast: document.getElementById('toast')
+    };
+    this.currentDrawer = null;
+    this.toastTimer = null;
+    this._injectDynamicModals();
   }
 
-  _buildSkyAndLights() {
-    // Шейдерный небесный купол
-    this.skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        uTop: { value: new THREE.Color(0x3b82f6) },
-        uBottom: { value: new THREE.Color(0xdbeafe) }
-      },
-      vertexShader: `
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uTop;
-        uniform vec3 uBottom;
-        varying vec3 vWorldPos;
-        void main() {
-          float h = normalize(vWorldPos).y;
-          float t = pow(clamp(h, 0.0, 1.0), 0.55);
-          gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
-        }
-      `
-    });
-    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 24, 16), this.skyMat));
+  _injectDynamicModals() {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div id="event-modal" class="tile-modal hidden">
+        <div class="deed-card event-card">
+          <div id="event-header" class="deed-header"><div id="event-title" class="deed-title">ШАНС</div></div>
+          <div id="event-text" class="deed-body" style="font-size:14px;text-align:center;padding:18px 16px;"></div>
+          <div class="deed-actions"><button id="event-ok-btn" class="deed-btn">Понятно</button></div>
+        </div>
+      </div>
 
-    // Звёзды (видны вечером и ночью)
-    const starPts = [];
-    for (let i = 0; i < 450; i++) {
-      const r = 115;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(0.15 + Math.random() * 0.85);
-      starPts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+      <div id="auction-modal" class="tile-modal hidden">
+        <div class="deed-card">
+          <div class="deed-header" style="background:#b45309">
+            <div class="deed-sub">АУКЦИОН</div>
+            <div id="auc-title" class="deed-title">Улица</div>
+          </div>
+          <div id="auc-body" class="deed-body"></div>
+          <div id="auc-actions" class="deed-actions"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    this.el.eventModal = document.getElementById('event-modal');
+    this.el.eventHeader = document.getElementById('event-header');
+    this.el.eventTitle = document.getElementById('event-title');
+    this.el.eventText = document.getElementById('event-text');
+    this.el.eventOkBtn = document.getElementById('event-ok-btn');
+    this.el.auctionModal = document.getElementById('auction-modal');
+    this.el.aucTitle = document.getElementById('auc-title');
+    this.el.aucBody = document.getElementById('auc-body');
+    this.el.aucActions = document.getElementById('auc-actions');
+  }
+
+  showCardModal(title, text, headerColor) {
+    return new Promise(resolve => {
+      this.el.eventHeader.style.background = headerColor || '#1e293b';
+      this.el.eventTitle.textContent = title;
+      this.el.eventText.textContent = text;
+      this.el.eventModal.classList.remove('hidden');
+      this.el.eventOkBtn.onclick = () => {
+        sound.playClick();
+        this.el.eventModal.classList.add('hidden');
+        resolve();
+      };
+    });
+  }
+
+  showVictoryModal(winner, currency) {
+    this.el.eventHeader.style.background = '#15803d';
+    this.el.eventTitle.textContent = 'ПОБЕДА!';
+    this.el.eventText.innerHTML = `<strong>${winner.name}</strong> стал монополистом с капиталом <strong>${currency}${winner.money}</strong>!`;
+    this.el.eventModal.classList.remove('hidden');
+    this.el.eventOkBtn.onclick = () => {
+      this.el.eventModal.classList.add('hidden');
+    };
+  }
+
+  openAuctionModal(game) {
+    const a = game.auction;
+    if (!a) return;
+    const tile = game.tiles[a.tileIndex];
+    const cur = game.currency;
+    const curBidder = game.players[a.activeBidders[a.turnIdx]];
+    const leader = a.highestBidder !== null ? game.players[a.highestBidder].name : 'Нет ставок';
+
+    this.el.aucTitle.textContent = tile.name;
+    this.el.aucBody.innerHTML = `
+      <div class="deed-row"><span>Текущая ставка</span><strong>${cur}${a.highestBid}</strong></div>
+      <div class="deed-row"><span>Лидер</span><strong>${leader}</strong></div>
+      <div class="deed-row"><span>Сейчас ходит</span><strong>${curBidder ? curBidder.name : '—'}</strong></div>
+    `;
+
+    this.el.aucActions.innerHTML = '';
+    const canLocalBid = curBidder && !curBidder.isBot &&
+      (!game.network?.inRoom || !curBidder.clientId || curBidder.clientId === game.network.clientId);
+
+    if (canLocalBid) {
+      const nextBid = a.highestBidder === null ? a.highestBid : a.highestBid + 20;
+      const b1 = document.createElement('button');
+      b1.className = 'deed-btn';
+      b1.textContent = `Ставка ${cur}${nextBid}`;
+      b1.disabled = curBidder.money < nextBid;
+      b1.onclick = () => game.placeAuctionBid(curBidder.id, nextBid);
+
+      const b2 = document.createElement('button');
+      b2.className = 'deed-btn secondary';
+      b2.textContent = 'Пас';
+      b2.onclick = () => game.passAuction(curBidder.id);
+
+      this.el.aucActions.append(b1, b2);
+    } else {
+      this.el.aucActions.innerHTML = '<div style="width:100%;text-align:center;font-size:12px;color:#475569;">Ожидание ставки соперника…</div>';
     }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-    this.starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, transparent: true, opacity: 0 });
-    this.scene.add(new THREE.Points(starGeo, this.starMat));
-
-    // Основной направленный свет
-    this.sunLight = new THREE.DirectionalLight(0xfff8eb, 2.0);
-    this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(2048, 2048);
-    this.sunLight.shadow.camera.near = 5;
-    this.sunLight.shadow.camera.far = 95;
-    const d = 24;
-    this.sunLight.shadow.camera.left = -d;
-    this.sunLight.shadow.camera.right = d;
-    this.sunLight.shadow.camera.top = d;
-    this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.0005;
-    this.scene.add(this.sunLight);
-
-    this.hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.85);
-    this.scene.add(this.hemiLight);
-
-    // Тёплый софит прямо над игровой доской (чтобы доска всегда отлично читалась ночью)
-    this.boardSpot = new THREE.SpotLight(0xfff4d6, 1.2, 55, Math.PI / 3.4, 0.45, 1.2);
-    this.boardSpot.position.set(0, 26, 0);
-    this.scene.add(this.boardSpot);
+    this.el.auctionModal.classList.remove('hidden');
   }
 
-  setTimeOfDay(timeId) {
-    const p = TIME_PRESETS[timeId] || TIME_PRESETS.day;
-    this.timeOfDay = timeId;
-    this.skyMat.uniforms.uTop.value.setHex(p.skyTop);
-    this.skyMat.uniforms.uBottom.value.setHex(p.skyBottom);
-    this.scene.fog.color.setHex(p.fog);
-    this.sunLight.color.setHex(p.sunColor);
-    this.sunLight.intensity = p.sunInt;
-    this.sunLight.position.set(...p.sunPos);
-    this.hemiLight.color.setHex(p.hemiSky);
-    this.hemiLight.groundColor.setHex(p.hemiGround);
-    this.hemiLight.intensity = p.hemiInt;
-    this.boardSpot.intensity = p.spotInt;
-    this.starMat.opacity = p.stars;
+  closeAuctionModal() {
+    this.el.auctionModal.classList.add('hidden');
   }
 
-  setCameraMode(mode) {
-    this.camMode = mode;
-    this.followPaused = false;
-    if (this.onFollowStateChange) this.onFollowStateChange(mode === 'follow');
+  renderLobbyTokens(thumbs, selectedToken, onSelect) {
+    this.el.tokenGrid.innerHTML = '';
+    for (const t of TOKENS) {
+      const btn = document.createElement('button');
+      btn.className = `token-btn ${t.id === selectedToken ? 'active' : ''}`;
+      btn.innerHTML = `<img src="${thumbs[t.id]}" alt="${t.name}" /><span>${t.name}</span>`;
+      btn.onclick = () => { sound.playClick(); onSelect(t.id); };
+      this.el.tokenGrid.appendChild(btn);
+    }
+    const cur = TOKENS.find(x => x.id === selectedToken);
+    if (cur) this.el.podiumLabel.textContent = cur.name;
   }
 
-  resumeFollow() {
-    this.camMode = 'follow';
-    this.followPaused = false;
-    if (this.onFollowStateChange) this.onFollowStateChange(true);
+  renderMetals(selectedMetal, onSelect) {
+    this.el.metalRow.innerHTML = '';
+    for (const m of METALS) {
+      const btn = document.createElement('button');
+      btn.className = `metal-swatch ${m.id === selectedMetal ? 'active' : ''}`;
+      btn.style.background = m.css;
+      btn.title = m.name;
+      btn.onclick = () => { sound.playClick(); onSelect(m.id); };
+      this.el.metalRow.appendChild(btn);
+    }
   }
 
-  setFollowZoom(val) {
-    this.followZoom = THREE.MathUtils.clamp(val, 0.72, 1.35);
+  renderCitySelectors(selectedCity, onSelect) {
+    this.el.lobbyCities.innerHTML = '';
+    this.el.hudCities.innerHTML = '';
+    for (const city of Object.values(CITIES)) {
+      const b1 = document.createElement('button');
+      b1.className = `chip-btn ${city.id === selectedCity ? 'active' : ''}`;
+      b1.textContent = city.name;
+      b1.onclick = () => { sound.playClick(); onSelect(city.id); };
+      this.el.lobbyCities.appendChild(b1);
+
+      const b2 = document.createElement('button');
+      b2.className = `pop-btn ${city.id === selectedCity ? 'active' : ''}`;
+      b2.textContent = city.name;
+      b2.onclick = () => { sound.playClick(); onSelect(city.id); };
+      this.el.hudCities.appendChild(b2);
+    }
   }
 
-  setFollowTarget(vec3) {
-    this.followTargetPos.copy(vec3);
+  syncTimeButtons(timeId) {
+    document.querySelectorAll('[data-time]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.time === timeId);
+    });
   }
 
-  setFocusPhase(phase) {
-    this.focusPhase = phase;
-    if (phase !== 'idle') this.followPaused = false;
+  showGame() {
+    this.el.lobby.classList.add('hidden');
+    this.el.hud.classList.remove('hidden');
+    this.el.playersPanel.classList.toggle('collapsed', window.innerWidth < 900);
   }
 
-  updateCamera(dt, inLobby) {
-    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-    // На вертикальном смартфоне автоматически отъезжаем дальше, чтобы видеть и фишку, и кубики
-    const portraitBoost = aspect < 0.85 ? (1 + (0.85 - aspect) * 0.72) : 1.0;
+  showLobby() {
+    this.el.hud.classList.add('hidden');
+    this.el.lobby.classList.remove('hidden');
+    this.closeDrawer();
+  }
 
-    if (inLobby) {
-      const t = performance.now() * 0.00018;
-      this.camera.position.set(Math.cos(t) * 28, 17, Math.sin(t) * 28);
-      this.controls.target.set(0, 0, 0);
-      this.controls.update();
+  setStatusChip(text) {
+    if (!text) {
+      this.el.statusChip.classList.add('hidden');
+    } else {
+      this.el.statusChip.textContent = text;
+      this.el.statusChip.classList.remove('hidden');
+    }
+  }
+
+  renderAll(game) {
+    const p = game.activePlayer;
+    if (!p) return;
+    const cur = game.currency;
+
+    this.el.activeDot.style.background = p.color;
+    this.el.activeThumb.src = p.thumb || '';
+    this.el.activeName.textContent = p.name;
+    this.el.activeMoney.textContent = `${cur}${p.money}`;
+
+    this.el.playersPanel.innerHTML = '';
+    game.players.forEach((pl, idx) => {
+      const owned = game.tiles.filter(t => t.owner === pl.id).length;
+      const card = document.createElement('div');
+      card.className = `player-card ${idx === game.activeIdx ? 'active' : ''}`;
+      card.style.borderLeftColor = pl.color;
+      if (pl.bankrupt) card.style.opacity = '0.45';
+      const botTag = pl.isBot ? ` · ${BOT_LEVEL_LABELS[pl.botLevel] || 'ИИ'}` : '';
+      const tag = pl.bankrupt ? ' · Банкрот' : (pl.inJail ? ' · Тюрьма' : botTag);
+      card.innerHTML = `
+        <img src="${pl.thumb || ''}" alt="" />
+        <div class="pc-info">
+          <div class="pc-name">${pl.name}${tag}</div>
+          <div class="pc-meta"><span class="pc-money">${cur}${pl.money}</span><span>·</span><span>${owned} ул.</span></div>
+        </div>
+      `;
+      this.el.playersPanel.appendChild(card);
+    });
+
+    if (game.logs.length) {
+      this.el.logBadge.textContent = game.logs.length > 99 ? '99+' : String(game.logs.length);
+      this.el.logBadge.classList.remove('hidden');
+    }
+
+    this.renderActions(game);
+    if (this.currentDrawer) this.renderDrawerContent(this.currentDrawer, game);
+  }
+
+  renderActions(game) {
+    const p = game.activePlayer;
+    const isMyTurn = game.isLocalTurn();
+    const canBuy = isMyTurn && game.canBuyCurrent();
+    const tile = p ? game.tiles[p.pos] : null;
+
+    this.el.actionBar.querySelectorAll('.btn-jail-tmp').forEach(b => b.remove());
+
+    if (isMyTurn && game.phase === 'idle' && p.inJail) {
+      if (p.jailFreeCards > 0) {
+        const b = document.createElement('button');
+        b.className = 'btn-action btn-buy btn-jail-tmp';
+        b.textContent = 'Карта выхода';
+        b.onclick = () => game.useJailFreeCard();
+        this.el.actionBar.insertBefore(b, this.el.btnRoll);
+      } else if (p.money >= 50) {
+        const b = document.createElement('button');
+        b.className = 'btn-action btn-buy btn-jail-tmp';
+        b.textContent = `Штраф ${game.currency}50`;
+        b.onclick = () => game.payJailFine();
+        this.el.actionBar.insertBefore(b, this.el.btnRoll);
+      }
+    }
+
+    this.el.btnRoll.classList.toggle('hidden', game.phase !== 'idle');
+    this.el.btnRoll.disabled = !isMyTurn;
+    this.el.btnRoll.textContent = !isMyTurn && p
+      ? `Ход: ${p.name}`
+      : ((p && p.inJail) ? 'Бросить (дубль)' : 'Бросить кубики');
+
+    this.el.btnBuy.classList.toggle('hidden', !canBuy);
+    if (canBuy && tile) {
+      this.el.btnBuy.textContent = `Купить (${game.currency}${tile.price})`;
+      this.el.btnBuy.disabled = p.money < tile.price;
+    }
+
+    this.el.btnEnd.classList.toggle('hidden', game.phase !== 'action' || !isMyTurn);
+    if (canBuy) {
+      this.el.btnEnd.textContent = 'На аукцион';
+    } else {
+      this.el.btnEnd.textContent = game.extraTurn ? 'Ещё ход' : 'Завершить ход';
+    }
+  }
+
+  openDrawer(type, game) {
+    if (this.currentDrawer === type && !this.el.drawer.classList.contains('hidden')) {
+      this.closeDrawer();
       return;
     }
+    this.currentDrawer = type;
+    this.el.drawer.classList.remove('hidden');
+    this.renderDrawerContent(type, game);
+  }
 
-    if (this.camMode === 'overview') {
-      this._desiredLookAt.set(0, 0, 0);
-      const dist = 24 * portraitBoost;
-      this._desiredCamPos.set(0, dist * 0.88, dist * 0.92);
-    } else if (this.camMode === 'top') {
-      this._desiredLookAt.set(0, 0, 0);
-      this._desiredCamPos.set(0, 29 * portraitBoost, 0.01);
-    } else if (this.camMode === 'follow' && !this.followPaused) {
-      const tx = this.followTargetPos.x;
-      const tz = this.followTargetPos.z;
-      const dir = new THREE.Vector3(tx, 0, tz);
-      if (dir.lengthSq() < 0.01) dir.set(1, 0, 1);
-      dir.normalize();
+  closeDrawer() {
+    this.currentDrawer = null;
+    this.el.drawer.classList.add('hidden');
+  }
 
-      if (this.focusPhase === 'dice') {
-        // Фокус на центр доски, чтобы отлично видеть бросок и точки на кубиках
-        this._desiredLookAt.set(tx * 0.18, 0.2, tz * 0.18);
-        const d = 14.5 * portraitBoost * this.followZoom;
-        this._desiredCamPos.set(dir.x * d, 14.2 * portraitBoost * this.followZoom, dir.z * d);
-      } else {
-        // Баланс 55% фишка / 45% центр доски — в кадре видны И фишка, И кубики!
-        this._desiredLookAt.set(tx * 0.55, 0.25, tz * 0.55);
-        const outDist = 11.2 * portraitBoost * this.followZoom;
-        const height  = 11.8 * portraitBoost * this.followZoom;
-        this._desiredCamPos.set(
-          tx + dir.x * outDist,
-          height,
-          tz + dir.z * outDist
-        );
+  renderDrawerContent(type, game) {
+    const cur = game.currency;
+    this.el.drawerBody.innerHTML = '';
+
+    if (type === 'assets') {
+      this.el.drawerTitle.textContent = 'Имущество';
+      const owned = game.tiles.filter(t => t.owner !== null);
+      if (!owned.length) {
+        this.el.drawerBody.innerHTML = '<div class="log-item">Пока никто не купил собственность. Кликните по любой улице на доске, чтобы осмотреть её.</div>';
+        return;
+      }
+      owned.forEach(t => {
+        const owner = game.players[t.owner];
+        const row = document.createElement('div');
+        row.className = 'prop-item';
+        row.style.borderLeftColor = t.color || '#64748b';
+        const status = t.mortgaged ? 'ЗАЛОГ' : (t.houses === 5 ? 'Отель' : `Домов: ${t.houses}`);
+        row.innerHTML = `
+          <div>
+            <div class="prop-name">${t.name}</div>
+            <div class="prop-sub" style="display:flex;align-items:center;gap:5px;">
+              <span class="trade-color-dot" style="background:${owner.color}"></span>
+              <span>${owner.name} · ${status}</span>
+            </div>
+          </div>
+          <strong>${cur}${t.price}</strong>
+        `;
+        row.onclick = () => this.openTileModal(t, game);
+        this.el.drawerBody.appendChild(row);
+      });
+    } else if (type === 'trade') {
+      this.el.drawerTitle.textContent = 'Сделка (обмен)';
+      this._renderTradePanel(game);
+    } else if (type === 'log') {
+      this.el.drawerTitle.textContent = 'Журнал партии';
+      game.logs.forEach(line => {
+        const d = document.createElement('div');
+        d.className = 'log-item';
+        d.textContent = line;
+        this.el.drawerBody.appendChild(d);
+      });
+    }
+  }
+
+  _renderTradePanel(game) {
+    const me = game.localPlayer || game.players[0];
+    const others = game.alivePlayers.filter(p => p.id !== me.id);
+    if (!others.length) {
+      this.el.drawerBody.innerHTML = '<div class="log-item">Нет доступных соперников для сделки.</div>';
+      return;
+    }
+    const cur = game.currency;
+    const target = others.find(o => o.id === this._tradeTargetId) || others[0];
+    this._tradeTargetId = target.id;
+
+    const myTiles = game.tiles.filter(t => t.owner === me.id && t.houses === 0);
+    const theirTiles = game.tiles.filter(t => t.owner === target.id && t.houses === 0);
+
+    const renderTileCheckboxes = (list) => {
+      if (!list.length) return '<span style="color:#94a3b8">Нет доступных улиц</span>';
+      return list.map(t => `
+        <label class="trade-tile-row" style="border-left-color:${t.color || '#64748b'}">
+          <input type="checkbox" value="${t.index}" />
+          <span style="flex:1">${t.name}</span>
+          <strong>${cur}${t.price}</strong>
+        </label>
+      `).join('');
+    };
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;font-size:12px;';
+    wrap.innerHTML = `
+      <div class="rule-row">
+        <span class="trade-partner-badge" style="border-left:4px solid ${me.color}">
+          <span class="trade-color-dot" style="background:${me.color}"></span>
+          <span>${me.name}</span>
+        </span>
+        <span style="opacity:0.6">⇄</span>
+        <span class="trade-partner-badge" style="border-left:4px solid ${target.color}">
+          <span class="trade-color-dot" style="background:${target.color}"></span>
+          <span>${target.name}</span>
+        </span>
+      </div>
+
+      <label class="rule-row">
+        <span>Выбор игрока</span>
+        <select id="tr-partner" class="mini-select" style="border-left:4px solid ${target.color};padding-left:8px;">
+          ${others.map(o => `<option value="${o.id}" ${o.id === target.id ? 'selected' : ''}>● ${o.name} (${cur}${o.money})</option>`).join('')}
+        </select>
+      </label>
+
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="trade-color-dot" style="background:${me.color}"></span>
+        <strong>Вы отдаёте (${me.name}):</strong>
+      </div>
+      <div id="tr-my-list" style="display:flex;flex-direction:column;gap:4px;">
+        ${renderTileCheckboxes(myTiles)}
+      </div>
+      <label class="rule-row"><span>Доплата (${cur})</span><input id="tr-offer-cash" class="mini-select" type="number" min="0" max="${me.money}" step="10" value="0" style="width:90px;" /></label>
+
+      <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+        <span class="trade-color-dot" style="background:${target.color}"></span>
+        <strong>Вы просите (${target.name}):</strong>
+      </div>
+      <div id="tr-their-list" style="display:flex;flex-direction:column;gap:4px;">
+        ${renderTileCheckboxes(theirTiles)}
+      </div>
+      <label class="rule-row"><span>Запрос денег (${cur})</span><input id="tr-req-cash" class="mini-select" type="number" min="0" max="${target.money}" step="10" value="0" style="width:90px;" /></label>
+
+      <button id="tr-send-btn" class="primary-cta" style="padding:9px;font-size:13px;">Предложить сделку</button>
+    `;
+    this.el.drawerBody.appendChild(wrap);
+
+    wrap.querySelector('#tr-partner').onchange = (e) => {
+      this._tradeTargetId = Number(e.target.value);
+      this.renderDrawerContent('trade', game);
+    };
+    wrap.querySelector('#tr-send-btn').onclick = () => {
+      const offerTileIds = [...wrap.querySelectorAll('#tr-my-list input:checked')].map(i => Number(i.value));
+      const requestTileIds = [...wrap.querySelectorAll('#tr-their-list input:checked')].map(i => Number(i.value));
+      const offerCash = Math.max(0, Number(wrap.querySelector('#tr-offer-cash').value) || 0);
+      const requestCash = Math.max(0, Number(wrap.querySelector('#tr-req-cash').value) || 0);
+      if (!offerTileIds.length && !requestTileIds.length && !offerCash && !requestCash) {
+        this.showToast('Выберите улицы или сумму для обмена');
+        return;
+      }
+      const res = game.proposeTrade({ fromId: me.id, toId: target.id, offerTileIds, requestTileIds, offerCash, requestCash });
+      this.showToast(res.msg);
+      if (res.ok) this.renderDrawerContent('trade', game);
+    };
+  }
+
+  openTileModal(tile, game) {
+    const cur = game.currency;
+    const p = game.activePlayer;
+    this.el.deedHeader.style.background = tile.color || '#334155';
+    this.el.deedTitle.textContent = tile.name + (tile.mortgaged ? ' (ЗАЛОГ)' : '');
+
+    const ownerObj = tile.owner !== null ? game.players[tile.owner] : null;
+    const ownerHtml = ownerObj
+      ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="trade-color-dot" style="background:${ownerObj.color}"></span>${ownerObj.name}</span>`
+      : 'Свободна (Банк)';
+
+    let html = `<div class="deed-row"><span>Владелец</span><strong>${ownerHtml}</strong></div>`;
+    if (tile.price) html += `<div class="deed-row"><span>Стоимость</span><strong>${cur}${tile.price}</strong></div>`;
+    if (tile.rent) {
+      html += `<div class="deed-row"><span>Базовая рента</span><strong>${cur}${tile.rent[0]}</strong></div>`;
+      if (tile.type === 'street') {
+        html += `<div class="deed-row"><span>С 1 домом</span><strong>${cur}${tile.rent[1]}</strong></div>`;
+        html += `<div class="deed-row"><span>С отелем</span><strong>${cur}${tile.rent[5]}</strong></div>`;
+        html += `<div class="deed-row"><span>Цена дома</span><strong>${cur}${tile.houseCost}</strong></div>`;
       }
     }
+    if (tile.price && ['street', 'rail', 'util'].includes(tile.type)) {
+      html += `<div class="deed-row"><span>Залог</span><strong>${cur}${Math.floor(tile.price / 2)}</strong></div>`;
+    }
+    this.el.deedBody.innerHTML = html;
 
-    if (!this.followPaused || this.camMode !== 'follow') {
-      const k = 1 - Math.exp(-4.8 * dt);
-      this.camera.position.lerp(this._desiredCamPos, k);
-      this.controls.target.lerp(this._desiredLookAt, k);
+    this.el.deedActions.innerHTML = '';
+    this.el.deedActions.style.flexWrap = 'wrap';
+
+    const isOwnerTurn = game.isLocalTurn() && p && tile.owner === p.id;
+    if (isOwnerTurn && game.canBuildOn(tile, p.id)) {
+      const btn = document.createElement('button');
+      btn.className = 'deed-btn';
+      btn.textContent = tile.houses === 4 ? `Отель (${cur}${tile.houseCost})` : `+ Дом (${cur}${tile.houseCost})`;
+      btn.onclick = () => { game.buildHouseOnTile(tile.index); this.openTileModal(tile, game); };
+      this.el.deedActions.appendChild(btn);
+    }
+    if (isOwnerTurn && game.canSellHouseOn(tile, p.id)) {
+      const btn = document.createElement('button');
+      btn.className = 'deed-btn secondary';
+      btn.textContent = `− Дом (+${cur}${Math.floor(tile.houseCost / 2)})`;
+      btn.onclick = () => { game.sellHouseOnTile(tile.index); this.openTileModal(tile, game); };
+      this.el.deedActions.appendChild(btn);
+    }
+    if (isOwnerTurn && game.canMortgage(tile, p.id)) {
+      const btn = document.createElement('button');
+      btn.className = 'deed-btn secondary';
+      btn.textContent = `Заложить (+${cur}${Math.floor(tile.price / 2)})`;
+      btn.onclick = () => { game.mortgageTile(tile.index); this.openTileModal(tile, game); };
+      this.el.deedActions.appendChild(btn);
+    }
+    if (isOwnerTurn && game.canUnmortgage(tile, p.id)) {
+      const cost = Math.ceil((tile.price / 2) * 1.1);
+      const btn = document.createElement('button');
+      btn.className = 'deed-btn';
+      btn.textContent = `Выкупить (${cur}${cost})`;
+      btn.onclick = () => { game.unmortgageTile(tile.index); this.openTileModal(tile, game); };
+      this.el.deedActions.appendChild(btn);
     }
 
-    this.controls.update();
+    const close = document.createElement('button');
+    close.className = 'deed-btn secondary';
+    close.textContent = 'Закрыть';
+    close.onclick = () => this.el.tileModal.classList.add('hidden');
+    this.el.deedActions.appendChild(close);
+
+    this.el.tileModal.classList.remove('hidden');
   }
 
-  onResize() {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-  }
-
-  render() {
-    this.renderer.render(this.scene, this.camera);
+  showToast(text) {
+    this.el.toast.textContent = text;
+    this.el.toast.classList.remove('hidden');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.el.toast.classList.add('hidden'), 2600);
   }
 }
 
-// ==================== MODULE: game.js ====================
+// --- js/game.js ---
 // =========================================================
 // Игровой движок (v1.5):
 // - Полные правила Монополии (Шанс/Казна, тюрьма, залоги, аукционы, сделки, банкротство)
 // - 3 уровня сложности ботов: Новичок (easy), Опытный (normal), Магнат (hard)
 // - Поддержка онлайн-комнат (реальные игроки комнаты + опциональные боты)
 // =========================================================
-import * as THREE from 'three';
+
+
+
 
 const BOT_NAMES = ['Виктор', 'Елена', 'Артур'];
 
@@ -5716,536 +6248,7 @@ class GameEngine {
   }
 }
 
-// ==================== MODULE: ui.js ====================
-// =========================================================
-// Интерфейс (v1.5):
-// - Лобби, HUD, выдвижные шторки, модалки событий и аукциона
-// - Во вкладке «Сделка (обмен)» отображаются цвета игроков и цветовые полосы улиц
-// - Блокировка кнопок хода, если в онлайне сейчас ход другого игрока
-// =========================================================
-
-const BOT_LEVEL_LABELS = {
-  easy: 'Новичок',
-  normal: 'Опытный',
-  hard: 'Магнат'
-};
-
-class UIController {
-  constructor() {
-    this.el = {
-      lobby: document.getElementById('lobby-overlay'),
-      hud: document.getElementById('hud'),
-      tokenGrid: document.getElementById('token-grid'),
-      metalRow: document.getElementById('metal-row'),
-      podiumLabel: document.getElementById('podium-token-name'),
-      lobbyCities: document.getElementById('lobby-city-chips'),
-      lobbyTimes: document.getElementById('lobby-time-chips'),
-      hudCities: document.getElementById('hud-city-btns'),
-      hudTimes: document.getElementById('hud-time-btns'),
-      playersPanel: document.getElementById('players-panel'),
-      activeDot: document.getElementById('hud-active-dot'),
-      activeThumb: document.getElementById('hud-active-thumb'),
-      activeName: document.getElementById('hud-active-name'),
-      activeMoney: document.getElementById('hud-active-money'),
-      statusChip: document.getElementById('status-chip'),
-      actionBar: document.getElementById('action-bar'),
-      btnRoll: document.getElementById('btn-roll'),
-      btnBuy: document.getElementById('btn-buy'),
-      btnEnd: document.getElementById('btn-end'),
-      drawer: document.getElementById('side-drawer'),
-      drawerTitle: document.getElementById('drawer-title'),
-      drawerBody: document.getElementById('drawer-body'),
-      logBadge: document.getElementById('log-badge'),
-      tileModal: document.getElementById('tile-modal'),
-      deedHeader: document.getElementById('deed-header'),
-      deedTitle: document.getElementById('deed-title'),
-      deedBody: document.getElementById('deed-body'),
-      deedActions: document.getElementById('deed-actions'),
-      toast: document.getElementById('toast')
-    };
-    this.currentDrawer = null;
-    this.toastTimer = null;
-    this._injectDynamicModals();
-  }
-
-  _injectDynamicModals() {
-    const wrap = document.createElement('div');
-    wrap.innerHTML = `
-      <div id="event-modal" class="tile-modal hidden">
-        <div class="deed-card event-card">
-          <div id="event-header" class="deed-header"><div id="event-title" class="deed-title">ШАНС</div></div>
-          <div id="event-text" class="deed-body" style="font-size:14px;text-align:center;padding:18px 16px;"></div>
-          <div class="deed-actions"><button id="event-ok-btn" class="deed-btn">Понятно</button></div>
-        </div>
-      </div>
-
-      <div id="auction-modal" class="tile-modal hidden">
-        <div class="deed-card">
-          <div class="deed-header" style="background:#b45309">
-            <div class="deed-sub">АУКЦИОН</div>
-            <div id="auc-title" class="deed-title">Улица</div>
-          </div>
-          <div id="auc-body" class="deed-body"></div>
-          <div id="auc-actions" class="deed-actions"></div>
-        </div>
-      </div>
-    `;
-    document.body.appendChild(wrap);
-    this.el.eventModal = document.getElementById('event-modal');
-    this.el.eventHeader = document.getElementById('event-header');
-    this.el.eventTitle = document.getElementById('event-title');
-    this.el.eventText = document.getElementById('event-text');
-    this.el.eventOkBtn = document.getElementById('event-ok-btn');
-    this.el.auctionModal = document.getElementById('auction-modal');
-    this.el.aucTitle = document.getElementById('auc-title');
-    this.el.aucBody = document.getElementById('auc-body');
-    this.el.aucActions = document.getElementById('auc-actions');
-  }
-
-  showCardModal(title, text, headerColor) {
-    return new Promise(resolve => {
-      this.el.eventHeader.style.background = headerColor || '#1e293b';
-      this.el.eventTitle.textContent = title;
-      this.el.eventText.textContent = text;
-      this.el.eventModal.classList.remove('hidden');
-      this.el.eventOkBtn.onclick = () => {
-        sound.playClick();
-        this.el.eventModal.classList.add('hidden');
-        resolve();
-      };
-    });
-  }
-
-  showVictoryModal(winner, currency) {
-    this.el.eventHeader.style.background = '#15803d';
-    this.el.eventTitle.textContent = 'ПОБЕДА!';
-    this.el.eventText.innerHTML = `<strong>${winner.name}</strong> стал монополистом с капиталом <strong>${currency}${winner.money}</strong>!`;
-    this.el.eventModal.classList.remove('hidden');
-    this.el.eventOkBtn.onclick = () => {
-      this.el.eventModal.classList.add('hidden');
-    };
-  }
-
-  openAuctionModal(game) {
-    const a = game.auction;
-    if (!a) return;
-    const tile = game.tiles[a.tileIndex];
-    const cur = game.currency;
-    const curBidder = game.players[a.activeBidders[a.turnIdx]];
-    const leader = a.highestBidder !== null ? game.players[a.highestBidder].name : 'Нет ставок';
-
-    this.el.aucTitle.textContent = tile.name;
-    this.el.aucBody.innerHTML = `
-      <div class="deed-row"><span>Текущая ставка</span><strong>${cur}${a.highestBid}</strong></div>
-      <div class="deed-row"><span>Лидер</span><strong>${leader}</strong></div>
-      <div class="deed-row"><span>Сейчас ходит</span><strong>${curBidder ? curBidder.name : '—'}</strong></div>
-    `;
-
-    this.el.aucActions.innerHTML = '';
-    const canLocalBid = curBidder && !curBidder.isBot &&
-      (!game.network?.inRoom || !curBidder.clientId || curBidder.clientId === game.network.clientId);
-
-    if (canLocalBid) {
-      const nextBid = a.highestBidder === null ? a.highestBid : a.highestBid + 20;
-      const b1 = document.createElement('button');
-      b1.className = 'deed-btn';
-      b1.textContent = `Ставка ${cur}${nextBid}`;
-      b1.disabled = curBidder.money < nextBid;
-      b1.onclick = () => game.placeAuctionBid(curBidder.id, nextBid);
-
-      const b2 = document.createElement('button');
-      b2.className = 'deed-btn secondary';
-      b2.textContent = 'Пас';
-      b2.onclick = () => game.passAuction(curBidder.id);
-
-      this.el.aucActions.append(b1, b2);
-    } else {
-      this.el.aucActions.innerHTML = '<div style="width:100%;text-align:center;font-size:12px;color:#475569;">Ожидание ставки соперника…</div>';
-    }
-    this.el.auctionModal.classList.remove('hidden');
-  }
-
-  closeAuctionModal() {
-    this.el.auctionModal.classList.add('hidden');
-  }
-
-  renderLobbyTokens(thumbs, selectedToken, onSelect) {
-    this.el.tokenGrid.innerHTML = '';
-    for (const t of TOKENS) {
-      const btn = document.createElement('button');
-      btn.className = `token-btn ${t.id === selectedToken ? 'active' : ''}`;
-      btn.innerHTML = `<img src="${thumbs[t.id]}" alt="${t.name}" /><span>${t.name}</span>`;
-      btn.onclick = () => { sound.playClick(); onSelect(t.id); };
-      this.el.tokenGrid.appendChild(btn);
-    }
-    const cur = TOKENS.find(x => x.id === selectedToken);
-    if (cur) this.el.podiumLabel.textContent = cur.name;
-  }
-
-  renderMetals(selectedMetal, onSelect) {
-    this.el.metalRow.innerHTML = '';
-    for (const m of METALS) {
-      const btn = document.createElement('button');
-      btn.className = `metal-swatch ${m.id === selectedMetal ? 'active' : ''}`;
-      btn.style.background = m.css;
-      btn.title = m.name;
-      btn.onclick = () => { sound.playClick(); onSelect(m.id); };
-      this.el.metalRow.appendChild(btn);
-    }
-  }
-
-  renderCitySelectors(selectedCity, onSelect) {
-    this.el.lobbyCities.innerHTML = '';
-    this.el.hudCities.innerHTML = '';
-    for (const city of Object.values(CITIES)) {
-      const b1 = document.createElement('button');
-      b1.className = `chip-btn ${city.id === selectedCity ? 'active' : ''}`;
-      b1.textContent = city.name;
-      b1.onclick = () => { sound.playClick(); onSelect(city.id); };
-      this.el.lobbyCities.appendChild(b1);
-
-      const b2 = document.createElement('button');
-      b2.className = `pop-btn ${city.id === selectedCity ? 'active' : ''}`;
-      b2.textContent = city.name;
-      b2.onclick = () => { sound.playClick(); onSelect(city.id); };
-      this.el.hudCities.appendChild(b2);
-    }
-  }
-
-  syncTimeButtons(timeId) {
-    document.querySelectorAll('[data-time]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.time === timeId);
-    });
-  }
-
-  showGame() {
-    this.el.lobby.classList.add('hidden');
-    this.el.hud.classList.remove('hidden');
-    this.el.playersPanel.classList.toggle('collapsed', window.innerWidth < 900);
-  }
-
-  showLobby() {
-    this.el.hud.classList.add('hidden');
-    this.el.lobby.classList.remove('hidden');
-    this.closeDrawer();
-  }
-
-  setStatusChip(text) {
-    if (!text) {
-      this.el.statusChip.classList.add('hidden');
-    } else {
-      this.el.statusChip.textContent = text;
-      this.el.statusChip.classList.remove('hidden');
-    }
-  }
-
-  renderAll(game) {
-    const p = game.activePlayer;
-    if (!p) return;
-    const cur = game.currency;
-
-    this.el.activeDot.style.background = p.color;
-    this.el.activeThumb.src = p.thumb || '';
-    this.el.activeName.textContent = p.name;
-    this.el.activeMoney.textContent = `${cur}${p.money}`;
-
-    this.el.playersPanel.innerHTML = '';
-    game.players.forEach((pl, idx) => {
-      const owned = game.tiles.filter(t => t.owner === pl.id).length;
-      const card = document.createElement('div');
-      card.className = `player-card ${idx === game.activeIdx ? 'active' : ''}`;
-      card.style.borderLeftColor = pl.color;
-      if (pl.bankrupt) card.style.opacity = '0.45';
-      const botTag = pl.isBot ? ` · ${BOT_LEVEL_LABELS[pl.botLevel] || 'ИИ'}` : '';
-      const tag = pl.bankrupt ? ' · Банкрот' : (pl.inJail ? ' · Тюрьма' : botTag);
-      card.innerHTML = `
-        <img src="${pl.thumb || ''}" alt="" />
-        <div class="pc-info">
-          <div class="pc-name">${pl.name}${tag}</div>
-          <div class="pc-meta"><span class="pc-money">${cur}${pl.money}</span><span>·</span><span>${owned} ул.</span></div>
-        </div>
-      `;
-      this.el.playersPanel.appendChild(card);
-    });
-
-    if (game.logs.length) {
-      this.el.logBadge.textContent = game.logs.length > 99 ? '99+' : String(game.logs.length);
-      this.el.logBadge.classList.remove('hidden');
-    }
-
-    this.renderActions(game);
-    if (this.currentDrawer) this.renderDrawerContent(this.currentDrawer, game);
-  }
-
-  renderActions(game) {
-    const p = game.activePlayer;
-    const isMyTurn = game.isLocalTurn();
-    const canBuy = isMyTurn && game.canBuyCurrent();
-    const tile = p ? game.tiles[p.pos] : null;
-
-    this.el.actionBar.querySelectorAll('.btn-jail-tmp').forEach(b => b.remove());
-
-    if (isMyTurn && game.phase === 'idle' && p.inJail) {
-      if (p.jailFreeCards > 0) {
-        const b = document.createElement('button');
-        b.className = 'btn-action btn-buy btn-jail-tmp';
-        b.textContent = 'Карта выхода';
-        b.onclick = () => game.useJailFreeCard();
-        this.el.actionBar.insertBefore(b, this.el.btnRoll);
-      } else if (p.money >= 50) {
-        const b = document.createElement('button');
-        b.className = 'btn-action btn-buy btn-jail-tmp';
-        b.textContent = `Штраф ${game.currency}50`;
-        b.onclick = () => game.payJailFine();
-        this.el.actionBar.insertBefore(b, this.el.btnRoll);
-      }
-    }
-
-    this.el.btnRoll.classList.toggle('hidden', game.phase !== 'idle');
-    this.el.btnRoll.disabled = !isMyTurn;
-    this.el.btnRoll.textContent = !isMyTurn && p
-      ? `Ход: ${p.name}`
-      : ((p && p.inJail) ? 'Бросить (дубль)' : 'Бросить кубики');
-
-    this.el.btnBuy.classList.toggle('hidden', !canBuy);
-    if (canBuy && tile) {
-      this.el.btnBuy.textContent = `Купить (${game.currency}${tile.price})`;
-      this.el.btnBuy.disabled = p.money < tile.price;
-    }
-
-    this.el.btnEnd.classList.toggle('hidden', game.phase !== 'action' || !isMyTurn);
-    if (canBuy) {
-      this.el.btnEnd.textContent = 'На аукцион';
-    } else {
-      this.el.btnEnd.textContent = game.extraTurn ? 'Ещё ход' : 'Завершить ход';
-    }
-  }
-
-  openDrawer(type, game) {
-    if (this.currentDrawer === type && !this.el.drawer.classList.contains('hidden')) {
-      this.closeDrawer();
-      return;
-    }
-    this.currentDrawer = type;
-    this.el.drawer.classList.remove('hidden');
-    this.renderDrawerContent(type, game);
-  }
-
-  closeDrawer() {
-    this.currentDrawer = null;
-    this.el.drawer.classList.add('hidden');
-  }
-
-  renderDrawerContent(type, game) {
-    const cur = game.currency;
-    this.el.drawerBody.innerHTML = '';
-
-    if (type === 'assets') {
-      this.el.drawerTitle.textContent = 'Имущество';
-      const owned = game.tiles.filter(t => t.owner !== null);
-      if (!owned.length) {
-        this.el.drawerBody.innerHTML = '<div class="log-item">Пока никто не купил собственность. Кликните по любой улице на доске, чтобы осмотреть её.</div>';
-        return;
-      }
-      owned.forEach(t => {
-        const owner = game.players[t.owner];
-        const row = document.createElement('div');
-        row.className = 'prop-item';
-        row.style.borderLeftColor = t.color || '#64748b';
-        const status = t.mortgaged ? 'ЗАЛОГ' : (t.houses === 5 ? 'Отель' : `Домов: ${t.houses}`);
-        row.innerHTML = `
-          <div>
-            <div class="prop-name">${t.name}</div>
-            <div class="prop-sub" style="display:flex;align-items:center;gap:5px;">
-              <span class="trade-color-dot" style="background:${owner.color}"></span>
-              <span>${owner.name} · ${status}</span>
-            </div>
-          </div>
-          <strong>${cur}${t.price}</strong>
-        `;
-        row.onclick = () => this.openTileModal(t, game);
-        this.el.drawerBody.appendChild(row);
-      });
-    } else if (type === 'trade') {
-      this.el.drawerTitle.textContent = 'Сделка (обмен)';
-      this._renderTradePanel(game);
-    } else if (type === 'log') {
-      this.el.drawerTitle.textContent = 'Журнал партии';
-      game.logs.forEach(line => {
-        const d = document.createElement('div');
-        d.className = 'log-item';
-        d.textContent = line;
-        this.el.drawerBody.appendChild(d);
-      });
-    }
-  }
-
-  _renderTradePanel(game) {
-    const me = game.localPlayer || game.players[0];
-    const others = game.alivePlayers.filter(p => p.id !== me.id);
-    if (!others.length) {
-      this.el.drawerBody.innerHTML = '<div class="log-item">Нет доступных соперников для сделки.</div>';
-      return;
-    }
-    const cur = game.currency;
-    const target = others.find(o => o.id === this._tradeTargetId) || others[0];
-    this._tradeTargetId = target.id;
-
-    const myTiles = game.tiles.filter(t => t.owner === me.id && t.houses === 0);
-    const theirTiles = game.tiles.filter(t => t.owner === target.id && t.houses === 0);
-
-    const renderTileCheckboxes = (list) => {
-      if (!list.length) return '<span style="color:#94a3b8">Нет доступных улиц</span>';
-      return list.map(t => `
-        <label class="trade-tile-row" style="border-left-color:${t.color || '#64748b'}">
-          <input type="checkbox" value="${t.index}" />
-          <span style="flex:1">${t.name}</span>
-          <strong>${cur}${t.price}</strong>
-        </label>
-      `).join('');
-    };
-
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;font-size:12px;';
-    wrap.innerHTML = `
-      <div class="rule-row">
-        <span class="trade-partner-badge" style="border-left:4px solid ${me.color}">
-          <span class="trade-color-dot" style="background:${me.color}"></span>
-          <span>${me.name}</span>
-        </span>
-        <span style="opacity:0.6">⇄</span>
-        <span class="trade-partner-badge" style="border-left:4px solid ${target.color}">
-          <span class="trade-color-dot" style="background:${target.color}"></span>
-          <span>${target.name}</span>
-        </span>
-      </div>
-
-      <label class="rule-row">
-        <span>Выбор игрока</span>
-        <select id="tr-partner" class="mini-select" style="border-left:4px solid ${target.color};padding-left:8px;">
-          ${others.map(o => `<option value="${o.id}" ${o.id === target.id ? 'selected' : ''}>● ${o.name} (${cur}${o.money})</option>`).join('')}
-        </select>
-      </label>
-
-      <div style="display:flex;align-items:center;gap:6px;">
-        <span class="trade-color-dot" style="background:${me.color}"></span>
-        <strong>Вы отдаёте (${me.name}):</strong>
-      </div>
-      <div id="tr-my-list" style="display:flex;flex-direction:column;gap:4px;">
-        ${renderTileCheckboxes(myTiles)}
-      </div>
-      <label class="rule-row"><span>Доплата (${cur})</span><input id="tr-offer-cash" class="mini-select" type="number" min="0" max="${me.money}" step="10" value="0" style="width:90px;" /></label>
-
-      <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
-        <span class="trade-color-dot" style="background:${target.color}"></span>
-        <strong>Вы просите (${target.name}):</strong>
-      </div>
-      <div id="tr-their-list" style="display:flex;flex-direction:column;gap:4px;">
-        ${renderTileCheckboxes(theirTiles)}
-      </div>
-      <label class="rule-row"><span>Запрос денег (${cur})</span><input id="tr-req-cash" class="mini-select" type="number" min="0" max="${target.money}" step="10" value="0" style="width:90px;" /></label>
-
-      <button id="tr-send-btn" class="primary-cta" style="padding:9px;font-size:13px;">Предложить сделку</button>
-    `;
-    this.el.drawerBody.appendChild(wrap);
-
-    wrap.querySelector('#tr-partner').onchange = (e) => {
-      this._tradeTargetId = Number(e.target.value);
-      this.renderDrawerContent('trade', game);
-    };
-    wrap.querySelector('#tr-send-btn').onclick = () => {
-      const offerTileIds = [...wrap.querySelectorAll('#tr-my-list input:checked')].map(i => Number(i.value));
-      const requestTileIds = [...wrap.querySelectorAll('#tr-their-list input:checked')].map(i => Number(i.value));
-      const offerCash = Math.max(0, Number(wrap.querySelector('#tr-offer-cash').value) || 0);
-      const requestCash = Math.max(0, Number(wrap.querySelector('#tr-req-cash').value) || 0);
-      if (!offerTileIds.length && !requestTileIds.length && !offerCash && !requestCash) {
-        this.showToast('Выберите улицы или сумму для обмена');
-        return;
-      }
-      const res = game.proposeTrade({ fromId: me.id, toId: target.id, offerTileIds, requestTileIds, offerCash, requestCash });
-      this.showToast(res.msg);
-      if (res.ok) this.renderDrawerContent('trade', game);
-    };
-  }
-
-  openTileModal(tile, game) {
-    const cur = game.currency;
-    const p = game.activePlayer;
-    this.el.deedHeader.style.background = tile.color || '#334155';
-    this.el.deedTitle.textContent = tile.name + (tile.mortgaged ? ' (ЗАЛОГ)' : '');
-
-    const ownerObj = tile.owner !== null ? game.players[tile.owner] : null;
-    const ownerHtml = ownerObj
-      ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="trade-color-dot" style="background:${ownerObj.color}"></span>${ownerObj.name}</span>`
-      : 'Свободна (Банк)';
-
-    let html = `<div class="deed-row"><span>Владелец</span><strong>${ownerHtml}</strong></div>`;
-    if (tile.price) html += `<div class="deed-row"><span>Стоимость</span><strong>${cur}${tile.price}</strong></div>`;
-    if (tile.rent) {
-      html += `<div class="deed-row"><span>Базовая рента</span><strong>${cur}${tile.rent[0]}</strong></div>`;
-      if (tile.type === 'street') {
-        html += `<div class="deed-row"><span>С 1 домом</span><strong>${cur}${tile.rent[1]}</strong></div>`;
-        html += `<div class="deed-row"><span>С отелем</span><strong>${cur}${tile.rent[5]}</strong></div>`;
-        html += `<div class="deed-row"><span>Цена дома</span><strong>${cur}${tile.houseCost}</strong></div>`;
-      }
-    }
-    if (tile.price && ['street', 'rail', 'util'].includes(tile.type)) {
-      html += `<div class="deed-row"><span>Залог</span><strong>${cur}${Math.floor(tile.price / 2)}</strong></div>`;
-    }
-    this.el.deedBody.innerHTML = html;
-
-    this.el.deedActions.innerHTML = '';
-    this.el.deedActions.style.flexWrap = 'wrap';
-
-    const isOwnerTurn = game.isLocalTurn() && p && tile.owner === p.id;
-    if (isOwnerTurn && game.canBuildOn(tile, p.id)) {
-      const btn = document.createElement('button');
-      btn.className = 'deed-btn';
-      btn.textContent = tile.houses === 4 ? `Отель (${cur}${tile.houseCost})` : `+ Дом (${cur}${tile.houseCost})`;
-      btn.onclick = () => { game.buildHouseOnTile(tile.index); this.openTileModal(tile, game); };
-      this.el.deedActions.appendChild(btn);
-    }
-    if (isOwnerTurn && game.canSellHouseOn(tile, p.id)) {
-      const btn = document.createElement('button');
-      btn.className = 'deed-btn secondary';
-      btn.textContent = `− Дом (+${cur}${Math.floor(tile.houseCost / 2)})`;
-      btn.onclick = () => { game.sellHouseOnTile(tile.index); this.openTileModal(tile, game); };
-      this.el.deedActions.appendChild(btn);
-    }
-    if (isOwnerTurn && game.canMortgage(tile, p.id)) {
-      const btn = document.createElement('button');
-      btn.className = 'deed-btn secondary';
-      btn.textContent = `Заложить (+${cur}${Math.floor(tile.price / 2)})`;
-      btn.onclick = () => { game.mortgageTile(tile.index); this.openTileModal(tile, game); };
-      this.el.deedActions.appendChild(btn);
-    }
-    if (isOwnerTurn && game.canUnmortgage(tile, p.id)) {
-      const cost = Math.ceil((tile.price / 2) * 1.1);
-      const btn = document.createElement('button');
-      btn.className = 'deed-btn';
-      btn.textContent = `Выкупить (${cur}${cost})`;
-      btn.onclick = () => { game.unmortgageTile(tile.index); this.openTileModal(tile, game); };
-      this.el.deedActions.appendChild(btn);
-    }
-
-    const close = document.createElement('button');
-    close.className = 'deed-btn secondary';
-    close.textContent = 'Закрыть';
-    close.onclick = () => this.el.tileModal.classList.add('hidden');
-    this.el.deedActions.appendChild(close);
-
-    this.el.tileModal.classList.remove('hidden');
-  }
-
-  showToast(text) {
-    this.el.toast.textContent = text;
-    this.el.toast.classList.remove('hidden');
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.el.toast.classList.add('hidden'), 2600);
-  }
-}
-
-// ==================== MODULE: network.js ====================
+// --- js/network.js ---
 // =========================================================
 // Онлайн-комнаты v1.7:
 // - Сбор игроков в комнате по коду или ссылке (?room=XXXX)
@@ -6846,13 +6849,21 @@ class NetworkManager {
   }
 }
 
-// ==================== MODULE: main.js ====================
+// --- js/main.js ---
 // =========================================================
 // Точка входа (v1.7):
 // - Сбор игроков в комнате, отметка готовности («Я готов»)
 // - Хост может запустить матч только после того, как все готовы
 // =========================================================
-import * as THREE from 'three';
+
+
+
+
+
+
+
+
+
 
 const state = {
   inLobby: true,
