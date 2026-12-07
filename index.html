@@ -824,7 +824,7 @@ html, body {
   .rail-btn span { font-size: 9px; }
   .btn-action { height: 42px; padding: 0 18px; font-size: 13px; }
 }
-  </style>
+</style>
   <script type="importmap">
   {
     "imports": {
@@ -1059,16 +1059,6 @@ html, body {
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-// =========================================================
-// МОНОПОЛИЯ 3D — Единый автономный файл для GitHub Pages (v1.4)
-// =========================================================
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-
-
 // ==================== MODULE: config.js ====================
 // =========================================================
 // Конфигурация игры: 5 городов, 40 клеток, фишки и металлы
@@ -1390,7 +1380,10 @@ const sound = new SoundEngine();
 // - Премиальный 360°-подиум в лобби с мягкими тенями, 3-точечным студийным светом и поддержкой .glb
 // - Жёсткая нормализация по Box3 (maxSpan = 0.72 на доске — фишки не вылезают на соседние клетки)
 // =========================================================
-
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 let dimpleBumpTex = null;
 let brushedRoughTex = null;
 const customGlbTemplates = new Map(); // tokenId -> THREE.Group
@@ -1998,7 +1991,8 @@ class TokenPodium {
 // =========================================================
 // Классическая HD-доска 2048x2048, 3D-дома, отели и 3D-кубики
 // =========================================================
-
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const TEX_SIZE = 2048;
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -2697,6 +2691,9 @@ class BoardManager {
 // =========================================================
 // 3D-сцена, небо (День/Закат/Ночь) и умная следящая камера
 // =========================================================
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const TIME_PRESETS = {
   day: {
@@ -2952,7 +2949,8 @@ class SceneManager {
 // - Асинхронный загрузчик CC0 .glb-моделей (здания и деревья) с жёсткой фильтрацией и ограничением высоты
 // - 5 уникальных столиц (Москва, Лондон, Нью-Йорк, Париж, Токио) со своими памятниками и атмосферой
 // =========================================================
-
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 // Константы зонирования (доска: -10..+10)
 const GROUND_Y = -0.50;
 const ROAD_INNER = 12.6;
@@ -4432,14 +4430,14 @@ class CityEnvironment {
 
 // ==================== MODULE: network.js ====================
 // =========================================================
-// Пункт 4: Онлайн-комнаты и синхронизация через Firebase (v1.4)
-// - Работает через Firebase Realtime Database REST API (без тяжёлых бандлеров!)
-// - Автоматически подключается, если введён конфиг Firebase (или сохранён в localStorage)
-// - Включает резервный локальный синхронизатор (BroadcastChannel + localStorage) для теста между вкладками
-//   и понятные подсказки, если конфиг Firebase ещё не заполнен
+// Пункт 4.1: Онлайн-комнаты и добавление реальных игроков (v1.5)
+// - Регистрация каждого подключившегося игрока в /monopoly3d/rooms/{code}/players/{pid}
+// - Подхват всех игроков из комнаты (включая удалённые вкладки и устройства)
+// - Передача прав управления ходом тому игроку, чей ход сейчас в комнате
 // =========================================================
 
 const STORAGE_CFG_KEY = 'monopoly3d_firebase_cfg_v1';
+const PLAYER_COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#ec4899'];
 
 class NetworkManager {
   constructor() {
@@ -4451,8 +4449,11 @@ class NetworkManager {
     this.config = this.loadSavedConfig();
     this._pollTimer = null;
     this._lastStateHash = '';
+    this._lastPlayersHash = '';
     this._onRemoteState = null;
+    this._onPlayersChange = null;
     this._channel = null;
+    this._roomPlayers = [];
   }
 
   loadSavedConfig() {
@@ -4478,25 +4479,51 @@ class NetworkManager {
     return Boolean(cfg && cfg.databaseURL && /^https:\/\/.+\.firebaseio\.com|^https:\/\/.+firebasedatabase\.app/i.test(cfg.databaseURL.trim()));
   }
 
-  _playerUrl(roomCode, playerId) {
-    const base = this.config.databaseURL.trim().replace(/\/+$/, '');
-    const q = this.config.apiKey ? `?auth=${encodeURIComponent(this.config.apiKey.trim())}` : '';
-    return `${base}/monopoly3d/rooms/${encodeURIComponent(roomCode)}/players/${encodeURIComponent(playerId)}.json${q}`;
+  _baseUrl() {
+    return this.config.databaseURL.trim().replace(/\/+$/, '');
   }
 
-  _stateUrl(roomCode) {
-    const base = this.config.databaseURL.trim().replace(/\/+$/, '');
-    const q = this.config.apiKey ? `?auth=${encodeURIComponent(this.config.apiKey.trim())}` : '';
-    return `${base}/monopoly3d/rooms/${encodeURIComponent(roomCode)}/state.json${q}`;
+  _authQuery() {
+    return this.config.apiKey ? `?auth=${encodeURIComponent(this.config.apiKey.trim())}` : '';
   }
 
   _playersUrl(roomCode) {
-    const base = this.config.databaseURL.trim().replace(/\/+$/, '');
-    const q = this.config.apiKey ? `?auth=${encodeURIComponent(this.config.apiKey.trim())}` : '';
-    return `${base}/monopoly3d/rooms/${encodeURIComponent(roomCode)}/players.json${q}`;
+    const q = this._authQuery();
+    return `${this._baseUrl()}/monopoly3d/rooms/${encodeURIComponent(roomCode)}/players.json${q}`;
   }
 
-  async connectRoom(roomCode, playerInfo, onRemoteState) {
+  _playerSlotUrl(roomCode, pid) {
+    const q = this._authQuery();
+    return `${this._baseUrl()}/monopoly3d/rooms/${encodeURIComponent(roomCode)}/players/${encodeURIComponent(pid)}.json${q}`;
+  }
+
+  _stateUrl(roomCode) {
+    const q = this._authQuery();
+    return `${this._baseUrl()}/monopoly3d/rooms/${encodeURIComponent(roomCode)}/state.json${q}`;
+  }
+
+  _normalizePlayersList(rawObj) {
+    if (!rawObj || typeof rawObj !== 'object') return [];
+    const list = Object.entries(rawObj)
+      .map(([pid, info]) => ({
+        netId: pid,
+        name: (info && info.name) || 'Игрок',
+        tokenId: (info && info.tokenId) || 'hat',
+        metalId: (info && info.metalId) || 'gold',
+        thumb: (info && info.thumb) || '',
+        joinedAt: (info && info.joinedAt) || 0
+      }))
+      .sort((a, b) => a.joinedAt - b.joinedAt)
+      .slice(0, 4);
+
+    return list.map((p, idx) => ({
+      ...p,
+      id: idx,
+      color: PLAYER_COLORS[idx % PLAYER_COLORS.length]
+    }));
+  }
+
+  async connectRoom(roomCode, playerInfo, onRemoteState, onPlayersChange) {
     this.disconnect();
     const code = (roomCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
     if (!code) {
@@ -4505,71 +4532,189 @@ class NetworkManager {
 
     this.roomCode = code;
     this._onRemoteState = onRemoteState || null;
+    this._onPlayersChange = onPlayersChange || null;
 
-    // 1. Если настроен реальный Firebase Realtime Database — работаем через него
+    // 1. Реальный Firebase Realtime Database
     if (this.hasValidFirebaseConfig()) {
       try {
         const checkRes = await fetch(this._playersUrl(code));
         if (!checkRes.ok) {
           return { ok: false, reason: `Firebase вернул статус ${checkRes.status}. Проверьте Database URL и правила доступа.` };
         }
-        const existingPlayers = await checkRes.json();
-        this.isHost = !existingPlayers || Object.keys(existingPlayers).length === 0;
-        this.playerId = this.isHost ? 'host' : 'p_' + Math.random().toString(36).slice(2, 7);
+        const existingObj = await checkRes.json();
+        const existingList = this._normalizePlayersList(existingObj);
 
-        await fetch(this._playerUrl(code, this.playerId), {
+        if (existingList.length >= 4) {
+          return { ok: false, reason: `Комната ${code} уже заполнена (макс. 4 игрока).` };
+        }
+
+        this.isHost = existingList.length === 0;
+        this.playerId = (this.isHost ? 'host_' : 'p_') + Math.random().toString(36).slice(2, 8);
+
+        const myEntry = {
+          name: playerInfo.name || 'Игрок',
+          tokenId: playerInfo.tokenId || 'hat',
+          metalId: playerInfo.metalId || 'gold',
+          thumb: playerInfo.thumb || '',
+          joinedAt: Date.now()
+        };
+
+        await fetch(this._playerSlotUrl(code, this.playerId), {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: playerInfo.name || 'Игрок',
-            tokenId: playerInfo.tokenId,
-            metalId: playerInfo.metalId,
-            joinedAt: Date.now()
-          })
+          body: JSON.stringify(myEntry)
         });
+
+        // Получаем актуальный список игроков с учётом только что добавленного
+        const afterRes = await fetch(this._playersUrl(code));
+        const afterObj = afterRes.ok ? await afterRes.json() : { [this.playerId]: myEntry };
+        this._roomPlayers = this._normalizePlayersList(afterObj);
+        this._lastPlayersHash = JSON.stringify(this._roomPlayers.map(p => p.netId));
+
+        // Если в комнате уже идёт партия — сразу подтягиваем текущее состояние
+        const stateRes = await fetch(this._stateUrl(code));
+        const initialState = stateRes.ok ? await stateRes.json() : null;
 
         this.connected = true;
         this.mode = 'firebase';
         this._startFirebasePolling();
+
         return {
           ok: true,
           mode: 'firebase',
           isHost: this.isHost,
-          msg: this.isHost ? `Комната ${code} создана (вы хост)` : `Вы вошли в комнату ${code}`
+          players: this._roomPlayers,
+          initialState: initialState?.payload || null,
+          msg: this.isHost
+            ? `Комната ${code} создана. Ожидаем игроков (${this._roomPlayers.length}/4)`
+            : `Вы вошли в комнату ${code} (игроков: ${this._roomPlayers.length}/4)`
         };
       } catch (err) {
         return { ok: false, reason: `Ошибка сети Firebase: ${err.message || 'нет соединения'}` };
       }
     }
 
-    // 2. Локальный BroadcastChannel / localStorage fallback (для проверки мультиплеера между вкладками одного браузера)
+    // 2. Резервный локальный канал между вкладками / окнами браузера (BroadcastChannel + localStorage)
+    this.playerId = 'tab_' + Math.random().toString(36).slice(2, 8);
+    const myEntry = {
+      name: playerInfo.name || 'Игрок',
+      tokenId: playerInfo.tokenId || 'hat',
+      metalId: playerInfo.metalId || 'gold',
+      thumb: playerInfo.thumb || '',
+      joinedAt: Date.now()
+    };
+
+    const rosterKey = `monopoly3d_roster_${code}`;
+    let currentRoster = {};
+    try {
+      const raw = localStorage.getItem(rosterKey);
+      if (raw) currentRoster = JSON.parse(raw) || {};
+    } catch {
+      currentRoster = {};
+    }
+    currentRoster[this.playerId] = myEntry;
+    try {
+      localStorage.setItem(rosterKey, JSON.stringify(currentRoster));
+    } catch {
+      // ignore
+    }
+
+    this._roomPlayers = this._normalizePlayersList(currentRoster);
+    this._lastPlayersHash = JSON.stringify(this._roomPlayers.map(p => p.netId));
+    this.isHost = this._roomPlayers[0]?.netId === this.playerId;
+
     if (typeof BroadcastChannel !== 'undefined') {
       this._channel = new BroadcastChannel(`monopoly3d_room_${code}`);
       this._channel.onmessage = (ev) => {
-        if (ev.data?.type === 'state' && ev.data.sender !== this.playerId && this._onRemoteState) {
+        if (!ev.data) return;
+        if (ev.data.type === 'join' || ev.data.type === 'roster') {
+          this._refreshLocalRoster(code);
+        } else if (ev.data.type === 'state' && ev.data.sender !== this.playerId && this._onRemoteState) {
           this._onRemoteState(ev.data.payload);
         }
       };
+      this._channel.postMessage({ type: 'join', sender: this.playerId, entry: myEntry });
     }
-    this.playerId = 'local_' + Math.random().toString(36).slice(2, 7);
-    this.isHost = true;
+
+    // Слушаем изменения localStorage из других вкладок
+    this._storageListener = (e) => {
+      if (e.key === rosterKey) {
+        this._refreshLocalRoster(code);
+      } else if (e.key === `monopoly3d_sync_${code}` && e.newValue && this._onRemoteState) {
+        try {
+          const env = JSON.parse(e.newValue);
+          if (env && env.sender !== this.playerId) this._onRemoteState(env.payload);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener('storage', this._storageListener);
+
+    // Забираем текущее состояние комнаты, если оно уже есть
+    let initialState = null;
+    try {
+      const rawSync = localStorage.getItem(`monopoly3d_sync_${code}`);
+      if (rawSync) {
+        const env = JSON.parse(rawSync);
+        if (env && env.payload) initialState = env.payload;
+      }
+    } catch {
+      // ignore
+    }
+
     this.connected = true;
     this.mode = 'broadcast';
     return {
       ok: true,
       mode: 'broadcast',
-      isHost: true,
-      msg: `Локальная онлайн-комната ${code} открыта (укажите Firebase URL для игры по сети)`
+      isHost: this.isHost,
+      players: this._roomPlayers,
+      initialState,
+      msg: `Комната ${code}: игроков в сети ${this._roomPlayers.length}/4`
     };
+  }
+
+  _refreshLocalRoster(code) {
+    const rosterKey = `monopoly3d_roster_${code}`;
+    try {
+      const raw = localStorage.getItem(rosterKey);
+      const obj = raw ? JSON.parse(raw) : {};
+      const list = this._normalizePlayersList(obj);
+      const hash = JSON.stringify(list.map(p => `${p.netId}:${p.name}`));
+      if (hash !== this._lastPlayersHash) {
+        this._lastPlayersHash = hash;
+        this._roomPlayers = list;
+        this.isHost = list[0]?.netId === this.playerId;
+        if (this._onPlayersChange) this._onPlayersChange(list);
+      }
+    } catch {
+      // ignore
+    }
   }
 
   _startFirebasePolling() {
     this._pollTimer = setInterval(async () => {
       if (!this.connected || this.mode !== 'firebase' || !this.roomCode) return;
       try {
-        const res = await fetch(this._stateUrl(this.roomCode));
-        if (!res.ok) return;
-        const data = await res.json();
+        // 1. Проверяем новых игроков в комнате
+        const pRes = await fetch(this._playersUrl(this.roomCode));
+        if (pRes.ok) {
+          const pObj = await pRes.json();
+          const list = this._normalizePlayersList(pObj);
+          const pHash = JSON.stringify(list.map(p => `${p.netId}:${p.name}`));
+          if (pHash !== this._lastPlayersHash) {
+            this._lastPlayersHash = pHash;
+            this._roomPlayers = list;
+            this.isHost = list[0]?.netId === this.playerId;
+            if (this._onPlayersChange) this._onPlayersChange(list);
+          }
+        }
+
+        // 2. Проверяем обновление игрового состояния
+        const sRes = await fetch(this._stateUrl(this.roomCode));
+        if (!sRes.ok) return;
+        const data = await sRes.json();
         if (!data || !data.updatedAt) return;
         const hash = `${data.updatedAt}_${data.sender || ''}`;
         if (hash !== this._lastStateHash) {
@@ -4581,7 +4726,7 @@ class NetworkManager {
       } catch {
         // transient network error ignored
       }
-    }, 1200);
+    }, 1100);
   }
 
   async syncState(game) {
@@ -4597,6 +4742,7 @@ class NetworkManager {
       logs: game.logs.slice(0, 25),
       players: game.players.map(p => ({
         id: p.id,
+        netId: p.netId || null,
         name: p.name,
         isBot: p.isBot,
         tokenId: p.tokenId,
@@ -4649,6 +4795,10 @@ class NetworkManager {
   }
 
   disconnect() {
+    const prevCode = this.roomCode;
+    const prevPid = this.playerId;
+    const prevMode = this.mode;
+
     this.connected = false;
     this.mode = 'offline';
     if (this._pollTimer) {
@@ -4659,19 +4809,42 @@ class NetworkManager {
       this._channel.close();
       this._channel = null;
     }
+    if (this._storageListener) {
+      window.removeEventListener('storage', this._storageListener);
+      this._storageListener = null;
+    }
+
+    // Удаляем свой слот игрока из комнаты при выходе
+    if (prevCode && prevPid) {
+      if (prevMode === 'broadcast') {
+        const rosterKey = `monopoly3d_roster_${prevCode}`;
+        try {
+          const raw = localStorage.getItem(rosterKey);
+          if (raw) {
+            const obj = JSON.parse(raw) || {};
+            delete obj[prevPid];
+            localStorage.setItem(rosterKey, JSON.stringify(obj));
+          }
+        } catch {
+          // ignore
+        }
+      } else if (prevMode === 'firebase' && this.hasValidFirebaseConfig()) {
+        fetch(this._playerSlotUrl(prevCode, prevPid), { method: 'DELETE' }).catch(() => {});
+      }
+    }
   }
 }
 
 // ==================== MODULE: game.js ====================
 // =========================================================
-// Пункт 4: Полные правила + синхронизация онлайн-комнат (v1.4)
+// Пункт 4.1: Полные правила + мультиплеерные комнаты (v1.5)
 // - Карты «Шанс» и «Общественная казна» (16 + 16, перемешивание)
 // - Тюрьма (дубли, 3 дубля подряд, выкуп 50, карта освобождения, 3 хода)
 // - Монополии, рента ж/д (25/50/100/200) и комм. служб (4x/10x), удвоение ренты
 // - Залог (ипотека 50%) и выкуп (+10%), равномерное строительство и продажа домов
 // - Аукционы при отказе от покупки, сделки с умной оценкой ботов, банкротство и победа
 // =========================================================
-
+import * as THREE from 'three';
 const BOT_NAMES = ['Виктор', 'Елена', 'Артур'];
 
 const CHANCE_CARDS = [
@@ -4719,6 +4892,8 @@ class GameEngine {
     this.ui = ui;
     this.network = null;
     this._syncHook = null;
+    this.onlineMode = false;
+    this.localPlayerIdx = 0;
 
     this.cityId = 'moscow';
     this.tiles = buildBoardTiles(this.cityId);
@@ -4761,7 +4936,7 @@ class GameEngine {
     return this.players.filter(p => !p.bankrupt);
   }
 
-  startNewMatch({ playerName, tokenId, metalId, cityId, botCount, startMoney, goBonus, thumbs, skipSync = false }) {
+  startNewMatch({ playerName, tokenId, metalId, cityId, botCount, startMoney, goBonus, thumbs }) {
     this.cityId = cityId;
     this.goBonus = Number(goBonus) || 200;
     this.tiles = buildBoardTiles(cityId).map(t => ({ ...t, mortgaged: false }));
@@ -4778,15 +4953,16 @@ class GameEngine {
     this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
     this.tiles.forEach(t => this.boardMgr.updateTileStructures(t, null));
 
-    const usedTokens = new Set([tokenId]);
-    const freeTokens = TOKENS.map(t => t.id).filter(id => !usedTokens.has(id));
+    const onlineRoster = Array.isArray(arguments[0].onlineRoster) ? arguments[0].onlineRoster : null;
+    this.onlineMode = Boolean(onlineRoster && onlineRoster.length > 0);
+    this.localPlayerIdx = 0;
 
-    const makePlayer = (id, name, isBot, tId, mId) => ({
-      id, name, isBot,
+    const makePlayer = (id, name, isBot, tId, mId, customThumb, netId = null) => ({
+      id, name, isBot, netId,
       tokenId: tId,
       metalId: mId,
-      thumb: thumbs[tId],
-      color: PLAYER_COLORS[id],
+      thumb: customThumb || thumbs[tId] || thumbs.hat,
+      color: PLAYER_COLORS[id % PLAYER_COLORS.length],
       money: Number(startMoney) || 1500,
       pos: 0,
       inJail: false,
@@ -4796,11 +4972,21 @@ class GameEngine {
       mesh: null
     });
 
-    this.players = [makePlayer(0, playerName || 'Игрок 1', false, tokenId, metalId)];
-    for (let i = 0; i < botCount; i++) {
-      const bToken = freeTokens[i % freeTokens.length];
-      const bMetal = METALS[(i + 2) % METALS.length].id;
-      this.players.push(makePlayer(i + 1, BOT_NAMES[i], true, bToken, bMetal));
+    if (this.onlineMode) {
+      const myNetId = this.network?.playerId || null;
+      this.players = onlineRoster.map((rp, idx) => {
+        if (myNetId && rp.netId === myNetId) this.localPlayerIdx = idx;
+        return makePlayer(idx, rp.name || `Игрок ${idx + 1}`, false, rp.tokenId || 'hat', rp.metalId || 'gold', rp.thumb, rp.netId);
+      });
+    } else {
+      const usedTokens = new Set([tokenId]);
+      const freeTokens = TOKENS.map(t => t.id).filter(id => !usedTokens.has(id));
+      this.players = [makePlayer(0, playerName || 'Игрок 1', false, tokenId, metalId, thumbs[tokenId], null)];
+      for (let i = 0; i < botCount; i++) {
+        const bToken = freeTokens[i % freeTokens.length];
+        const bMetal = METALS[(i + 2) % METALS.length].id;
+        this.players.push(makePlayer(i + 1, BOT_NAMES[i], true, bToken, bMetal, thumbs[bToken], null));
+      }
     }
 
     this.players.forEach(p => {
@@ -4815,7 +5001,7 @@ class GameEngine {
 
     this.addLog(`Партия началась! Город: ${CITIES[cityId].name}.`);
     this.ui.renderAll(this);
-    if (!skipSync && this._syncHook) this._syncHook();
+    if (this._syncHook) this._syncHook();
   }
 
   switchCityLive(cityId) {
@@ -5541,6 +5727,51 @@ class GameEngine {
     setTimeout(() => this._advanceTurn(), 700);
   }
 
+  syncOnlineRoster(rosterList) {
+    if (!this.onlineMode || !Array.isArray(rosterList) || !rosterList.length) return;
+    const myNetId = this.network?.playerId || null;
+    const prevCount = this.players.length;
+    const startMoney = this.players[0]?.money ?? 1500;
+
+    this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
+    this.localPlayerIdx = 0;
+
+    this.players = rosterList.map((rp, idx) => {
+      if (myNetId && rp.netId === myNetId) this.localPlayerIdx = idx;
+      const existing = this.players.find(ep => ep.netId && ep.netId === rp.netId);
+      const mesh = createTokenMesh(rp.tokenId || 'hat', rp.metalId || 'gold', 0.72);
+      this.tokensGroup.add(mesh);
+      return {
+        id: idx,
+        netId: rp.netId,
+        name: rp.name || `Игрок ${idx + 1}`,
+        isBot: false,
+        tokenId: rp.tokenId || 'hat',
+        metalId: rp.metalId || 'gold',
+        thumb: rp.thumb || existing?.thumb || '',
+        color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+        money: existing ? existing.money : startMoney,
+        pos: existing ? existing.pos : 0,
+        inJail: existing ? existing.inJail : false,
+        jailTurns: existing ? existing.jailTurns : 0,
+        jailFreeCards: existing ? existing.jailFreeCards : 0,
+        bankrupt: existing ? existing.bankrupt : false,
+        mesh
+      };
+    });
+
+    if (this.activeIdx >= this.players.length) this.activeIdx = 0;
+    this._layoutTokensOnTiles();
+    this._focusActivePlayer();
+    if (this.players.length > prevCount) {
+      const joined = this.players[this.players.length - 1];
+      this.addLog(`🌐 К комнате присоединился ${joined.name}!`);
+      this.ui.showToast(`Присоединился ${joined.name} (${this.players.length}/4)`);
+    }
+    this.ui.renderAll(this);
+    if (this.network?.isHost && this._syncHook) this._syncHook();
+  }
+
   setNetwork(network) {
     this.network = network;
     this._syncHook = () => {
@@ -5580,17 +5811,21 @@ class GameEngine {
     });
 
     // Перестраиваем или обновляем фишки игроков
+    const myNetId = this.network?.playerId || null;
+    this.localPlayerIdx = 0;
     this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
-    this.players = remote.players.map(rp => {
+    this.players = remote.players.map((rp, idx) => {
+      if (myNetId && rp.netId === myNetId) this.localPlayerIdx = idx;
       const mesh = createTokenMesh(rp.tokenId, rp.metalId, 0.72);
       mesh.visible = !rp.bankrupt;
       this.tokensGroup.add(mesh);
-      return { ...rp, mesh };
+      return { ...rp, id: idx, mesh };
     });
 
     this._layoutTokensOnTiles();
     this._focusActivePlayer();
     this.ui.renderAll(this);
+    if (this._syncHook) this._syncHook();
   }
 
   addLog(msg) {
@@ -5603,13 +5838,12 @@ class GameEngine {
 
 // ==================== MODULE: ui.js ====================
 // =========================================================
-// Пункт 4: Интерфейс полных правил + онлайн-настройки Firebase (v1.4)
+// Пункт 4.1: Цвета игроков в сделках + онлайн-управление (v1.5)
 // - Модалки Шанс/Казна, Аукциона и Победы
 // - Управление залогом, выкупом, строительством и продажей домов в карточке улицы
 // - Кнопки выхода из тюрьмы (штраф 50 / карта освобождения) в нижнем баре
 // - Интерактивная шторка «Сделка» (выбор соперника, улиц и доплаты)
 // =========================================================
-
 class UIController {
   constructor() {
     this.el = {
@@ -5873,7 +6107,7 @@ class UIController {
 
   renderActions(game) {
     const p = game.activePlayer;
-    const isHuman = p && !p.isBot && !p.bankrupt;
+    const isHuman = p && !p.isBot && !p.bankrupt && (!game.onlineMode || game.activeIdx === game.localPlayerIdx);
     const canBuy = isHuman && game.canBuyCurrent();
     const tile = p ? game.tiles[p.pos] : null;
 
@@ -5972,7 +6206,8 @@ class UIController {
   }
 
   _renderTradePanel(game) {
-    const me = game.players[0];
+    const meIdx = game.onlineMode ? (game.localPlayerIdx || 0) : 0;
+    const me = game.players[meIdx] || game.players[0];
     const others = game.alivePlayers.filter(p => p.id !== me.id);
     if (!others.length) {
       this.el.drawerBody.innerHTML = '<div class="log-item">Нет доступных соперников для сделки.</div>';
@@ -5981,24 +6216,46 @@ class UIController {
     const cur = game.currency;
     const targetId = this._tradeTargetId && others.some(o => o.id === this._tradeTargetId) ? this._tradeTargetId : others[0].id;
     this._tradeTargetId = targetId;
+    const partner = game.players[targetId] || others[0];
 
     const myTiles = game.tiles.filter(t => t.owner === me.id && t.houses === 0);
     const theirTiles = game.tiles.filter(t => t.owner === targetId && t.houses === 0);
 
+    const renderTileRow = (t) => {
+      const c = t.color || '#64748b';
+      return `<label style="display:flex;gap:7px;align-items:center;padding:5px 7px;border-radius:8px;background:rgba(255,255,255,0.04);border-left:3px solid ${c};cursor:pointer;">
+        <input type="checkbox" value="${t.index}" />
+        <span style="width:9px;height:9px;border-radius:50%;background:${c};flex-shrink:0;"></span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.name}</span>
+        <strong style="color:#facc15;">${cur}${t.price}</strong>
+      </label>`;
+    };
+
     const wrap = document.createElement('div');
     wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;font-size:12px;';
     wrap.innerHTML = `
+      <div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,0.04);border-left:4px solid ${me.color};">
+        <span style="width:10px;height:10px;border-radius:50%;background:${me.color};"></span>
+        <span>Вы: <strong style="color:${me.color}">${me.name}</strong></span>
+        <span style="margin-left:auto;color:#facc15;font-weight:700;">${cur}${me.money}</span>
+      </div>
       <label class="rule-row"><span>Партнёр</span>
-        <select id="tr-partner" class="mini-select">${others.map(o => `<option value="${o.id}" ${o.id === targetId ? 'selected' : ''}>${o.name} (${cur}${o.money})</option>`).join('')}</select>
+        <select id="tr-partner" class="mini-select" style="border-left:3px solid ${partner.color};">${others.map(o => `<option value="${o.id}" ${o.id === targetId ? 'selected' : ''}>${o.name} (${cur}${o.money})</option>`).join('')}</select>
       </label>
-      <div><strong>Вы отдаёте:</strong></div>
-      <div id="tr-my-list" style="display:flex;flex-direction:column;gap:4px;">
-        ${myTiles.length ? myTiles.map(t => `<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" value="${t.index}" /> ${t.name} (${cur}${t.price})</label>`).join('') : '<span style="color:#94a3b8">Нет свободных улиц</span>'}
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="width:9px;height:9px;border-radius:50%;background:${me.color};"></span>
+        <strong style="color:${me.color}">Вы отдаёте:</strong>
+      </div>
+      <div id="tr-my-list" style="display:flex;flex-direction:column;gap:5px;">
+        ${myTiles.length ? myTiles.map(renderTileRow).join('') : '<span style="color:#94a3b8">Нет свободных улиц</span>'}
       </div>
       <label class="rule-row"><span>Доплата (${cur})</span><input id="tr-offer-cash" class="mini-select" type="number" min="0" max="${me.money}" step="10" value="0" style="width:90px;" /></label>
-      <div><strong>Вы просите:</strong></div>
-      <div id="tr-their-list" style="display:flex;flex-direction:column;gap:4px;">
-        ${theirTiles.length ? theirTiles.map(t => `<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" value="${t.index}" /> ${t.name} (${cur}${t.price})</label>`).join('') : '<span style="color:#94a3b8">У соперника нет улиц</span>'}
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="width:9px;height:9px;border-radius:50%;background:${partner.color};"></span>
+        <strong style="color:${partner.color}">Вы просите у ${partner.name}:</strong>
+      </div>
+      <div id="tr-their-list" style="display:flex;flex-direction:column;gap:5px;">
+        ${theirTiles.length ? theirTiles.map(renderTileRow).join('') : '<span style="color:#94a3b8">У соперника нет улиц</span>'}
       </div>
       <label class="rule-row"><span>Запрос денег (${cur})</span><input id="tr-req-cash" class="mini-select" type="number" min="0" step="10" value="0" style="width:90px;" /></label>
       <button id="tr-send-btn" class="primary-cta" style="padding:9px;font-size:13px;">Предложить сделку</button>
@@ -6099,9 +6356,9 @@ class UIController {
 
 // ==================== MODULE: main.js ====================
 // =========================================================
-// Пункт 4: Точка входа — 3D-сцена, лобби, правила и онлайн-комнаты (v1.4)
+// Пункт 4.1: Точка входа — 3D-сцена, лобби, правила и онлайн-комнаты (v1.5)
 // =========================================================
-
+import * as THREE from 'three';
 const state = {
   inLobby: true,
   mode: 'bots', // 'bots' | 'online'
@@ -6121,7 +6378,6 @@ const game     = new GameEngine({ sceneMgr, boardMgr, cityEnv, ui });
 const network  = new NetworkManager();
 game.setNetwork(network);
 
-// Подставляем сохранённый конфиг Firebase в поля онлайн-панели
 const fbUrlInput = document.getElementById('fb-db-url-input');
 const fbKeyInput = document.getElementById('fb-api-key-input');
 const onlineStatusEl = document.getElementById('online-status-text');
@@ -6132,7 +6388,7 @@ function syncOnlineBadge() {
     onlineStatusEl.textContent = 'Firebase подключён';
     onlineStatusEl.style.color = '#4ade80';
   } else {
-    onlineStatusEl.textContent = 'Режим вкладок / оффлайн';
+    onlineStatusEl.textContent = 'Комнаты вкладок / оффлайн';
     onlineStatusEl.style.color = '#94a3b8';
   }
 }
@@ -6163,14 +6419,11 @@ document.getElementById('fb-save-cfg-btn')?.addEventListener('click', () => {
   }
 });
 
-// Начальная отрисовка доски в фоне лобби
 boardMgr.updateTexture(game.tiles, state.selectedCity);
 
-// 360°-подиум в лобби
 const podium = new TokenPodium(document.getElementById('podium-canvas'));
 window.addEventListener('resize', () => podium.resize());
 
-// Первый рендер превью и селекторов
 state.thumbs = renderTokenThumbnails(state.selectedMetal);
 const bindTokenGrid = () => {
   ui.renderLobbyTokens(state.thumbs, state.selectedToken, (id) => {
@@ -6209,7 +6462,6 @@ const selectTime = (timeId) => {
   ui.syncTimeButtons(timeId);
 };
 
-// Переключатели времени суток (лобби + HUD)
 document.querySelectorAll('[data-time]').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6217,7 +6469,6 @@ document.querySelectorAll('[data-time]').forEach(btn => {
   });
 });
 
-// Табы С ботами / Онлайн
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6230,13 +6481,11 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
-// Ползунок числа ботов
 const botRange = document.getElementById('bot-count-range');
 botRange.addEventListener('input', () => {
   document.getElementById('bot-count-val').textContent = botRange.value;
 });
 
-// Загрузка пользовательской .glb фишки
 document.getElementById('custom-token-input').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -6251,28 +6500,39 @@ document.getElementById('custom-token-input').addEventListener('change', async (
   }
 });
 
-// Старт игры (оффлайн с ботами или онлайн-комната)
+// Старт игры (оффлайн с ботами или онлайн-комната с живыми игроками)
 document.getElementById('start-game-btn').addEventListener('click', async () => {
   sound.playCash();
   const playerName = document.getElementById('player-name-input').value.trim() || 'Игрок 1';
   const startMoney = Number(document.getElementById('start-money-select').value);
   const goBonus = Number(document.getElementById('go-bonus-select').value);
 
-  let isJoiningGuest = false;
+  let onlineRoster = null;
+  let initialState = null;
+
   if (state.mode === 'online') {
     const roomCode = document.getElementById('room-code-input')?.value || '';
     const conn = await network.connectRoom(
       roomCode,
-      { name: playerName, tokenId: state.selectedToken, metalId: state.selectedMetal },
+      {
+        name: playerName,
+        tokenId: state.selectedToken,
+        metalId: state.selectedMetal,
+        thumb: state.thumbs[state.selectedToken] || ''
+      },
       (remotePayload) => {
         if (!state.inLobby) game.applyRemoteState(remotePayload);
+      },
+      (updatedRoster) => {
+        if (!state.inLobby) game.syncOnlineRoster(updatedRoster);
       }
     );
     if (!conn.ok) {
       ui.showToast(conn.reason);
       return;
     }
-    isJoiningGuest = !conn.isHost;
+    onlineRoster = conn.players;
+    initialState = conn.initialState;
     ui.showToast(conn.msg);
   } else {
     network.disconnect();
@@ -6282,20 +6542,24 @@ document.getElementById('start-game-btn').addEventListener('click', async () => 
   podium.setActive(false);
   ui.showGame();
   sceneMgr.resumeFollow();
+
   game.startNewMatch({
     playerName,
     tokenId: state.selectedToken,
     metalId: state.selectedMetal,
     cityId: state.selectedCity,
-    botCount: state.mode === 'online' ? 1 : Number(botRange.value),
+    botCount: state.mode === 'online' ? 0 : Number(botRange.value),
+    onlineRoster,
     startMoney,
     goBonus,
-    thumbs: state.thumbs,
-    skipSync: isJoiningGuest
+    thumbs: state.thumbs
   });
+
+  if (initialState && !network.isHost) {
+    game.applyRemoteState(initialState);
+  }
 });
 
-// Выход в лобби
 document.getElementById('exit-lobby-btn').addEventListener('click', () => {
   sound.playClick();
   network.disconnect();
@@ -6305,7 +6569,6 @@ document.getElementById('exit-lobby-btn').addEventListener('click', () => {
   setTimeout(() => podium.resize(), 50);
 });
 
-// Кнопки HUD
 document.getElementById('players-toggle-btn').addEventListener('click', () => {
   sound.playClick();
   document.getElementById('players-panel').classList.toggle('collapsed');
@@ -6320,7 +6583,6 @@ focusBtn.addEventListener('click', () => {
   sceneMgr.resumeFollow();
 });
 
-// Поповер «Вид»
 const viewPopover = document.getElementById('view-popover');
 document.getElementById('view-menu-btn').addEventListener('click', (e) => {
   e.stopPropagation();
@@ -6333,7 +6595,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Режимы камеры и дистанция слежения
 document.querySelectorAll('#cam-mode-btns .pop-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6358,14 +6619,12 @@ zoomRange.addEventListener('input', () => {
   sceneMgr.setFollowZoom(Number(zoomRange.value));
 });
 
-// Звук
 document.getElementById('sound-toggle-btn').addEventListener('click', () => {
   const on = sound.toggle();
   document.getElementById('sound-icon-on').classList.toggle('hidden', !on);
   document.getElementById('sound-icon-off').classList.toggle('hidden', on);
 });
 
-// Правые кнопки шторок
 document.querySelectorAll('.rail-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6377,18 +6636,16 @@ document.getElementById('tile-modal-close').addEventListener('click', () => {
   document.getElementById('tile-modal').classList.add('hidden');
 });
 
-// Кнопки нижнего дока + Пробел
 document.getElementById('btn-roll').addEventListener('click', () => game.rollTurn());
 document.getElementById('btn-buy').addEventListener('click', () => game.buyCurrentTile());
 document.getElementById('btn-end').addEventListener('click', () => game.endTurn());
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !state.inLobby && game.phase === 'idle' && !game.activePlayer?.isBot) {
+  if (e.code === 'Space' && !state.inLobby && game.phase === 'idle' && !game.activePlayer?.isBot && (!game.onlineMode || game.activeIdx === game.localPlayerIdx)) {
     e.preventDefault();
     game.rollTurn();
   }
 });
 
-// Клик по любой клетке 3D-доски (Raycaster)
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downPos = { x: 0, y: 0 };
@@ -6413,7 +6670,6 @@ sceneMgr.renderer.domElement.addEventListener('pointerup', (e) => {
   }
 });
 
-// Главный цикл рендеринга
 let prevTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
@@ -6425,6 +6681,6 @@ function animate(now) {
   sceneMgr.render();
 }
 requestAnimationFrame(animate);
-  </script>
+</script>
 </body>
 </html>
