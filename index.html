@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>МОНОПОЛИЯ 3D</title>
+  <title>МОНОПОЛИЯ 3D — Single File</title>
   <script type="importmap">
   {
     "imports": {
@@ -959,6 +959,52 @@ html, body {
   border-radius: 50%;
   flex-shrink: 0;
 }
+
+.room-ready-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.room-ready-summary {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ready-toggle-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.ready-toggle-btn.is-ready {
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  border-color: #22c55e;
+  color: #fff;
+}
+
+.ready-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+.ready-pill.ok {
+  background: rgba(34, 197, 94, 0.22);
+  color: #4ade80;
+}
   </style>
 </head>
 <body>
@@ -1034,9 +1080,8 @@ html, body {
             </div>
           </div>
 
-          <!-- Панель режима «Онлайн» (Создать комнату / Войти по коду + приглашение по ссылке) -->
+          <!-- Панель режима «Онлайн» (Сбор игроков, готовность и запуск хостом) -->
           <div id="mode-online-panel" class="mode-panel hidden">
-            <!-- Экран выбора действия: Создать комнату / Войти в комнату -->
             <div id="online-entry-view" class="online-box">
               <div class="online-split-btns">
                 <button id="btn-create-room" type="button" class="online-action-btn create">Создать комнату</button>
@@ -1049,7 +1094,6 @@ html, body {
               </div>
             </div>
 
-            <!-- Экран активной комнаты (когда комната создана или выполнен вход) -->
             <div id="online-room-view" class="online-room-card hidden">
               <div class="room-top-bar">
                 <div>
@@ -1063,12 +1107,17 @@ html, body {
                 </div>
               </div>
 
-              <div class="section-label" style="margin-top:8px;">Участники в комнате (<span id="room-members-count">1</span>/4)</div>
+              <div class="room-ready-bar">
+                <span id="room-ready-summary" class="room-ready-summary">Готовы: 0 / 1</span>
+                <button id="btn-toggle-ready" type="button" class="ready-toggle-btn">Я готов</button>
+              </div>
+
+              <div class="section-label" style="margin-top:8px;">Игроки в комнате (<span id="room-members-count">1</span>/4)</div>
               <div id="room-members-list" class="room-members-list"></div>
 
               <label class="rule-row" style="margin-top:8px;">
                 <span>Добить пустые места ботами</span>
-                <input id="online-fill-bots" type="checkbox" checked />
+                <input id="online-fill-bots" type="checkbox" />
               </label>
             </div>
           </div>
@@ -1219,7 +1268,13 @@ html, body {
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-// ===== config.js =====
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// ==================== MODULE: config.js ====================
 // =========================================================
 // Конфигурация игры: 5 городов, 40 клеток, фишки и металлы
 // =========================================================
@@ -1437,7 +1492,7 @@ function getTileTransform(index) {
   return { x: edge, z, w: CORNER_SIZE, d: STREET_WIDTH, rotY: Math.PI / 2, side: 'right' };
 }
 
-// ===== audio.js =====
+// ==================== MODULE: audio.js ====================
 // =========================================================
 // Синтезатор звуков на Web Audio API (без внешних mp3)
 // =========================================================
@@ -1532,7 +1587,7 @@ class SoundEngine {
 
 const sound = new SoundEngine();
 
-// ===== tokens.js =====
+// ==================== MODULE: tokens.js ====================
 // =========================================================
 // Пункт 2: Коллекционные 3D-фишки (v1.2)
 // - Скульптурная геометрия: LatheGeometry, ExtrudeGeometry, TubeGeometry, фаски и мелкие детали
@@ -1965,13 +2020,25 @@ function createTokenMesh(tokenId, metalId = 'silver', maxSpan = 0.72) {
   const wrapper = new THREE.Group();
   wrapper.add(inner);
 
+  inner.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(inner);
   const size = new THREE.Vector3();
   box.getSize(size);
 
-  const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+  if (!isFinite(size.x) || !isFinite(size.y) || !isFinite(size.z) || Math.max(size.x, size.y, size.z) < 0.01) {
+    // Запасная видимая фишка-конус, если геометрия вернула нулевой габарит
+    wrapper.remove(inner);
+    inner = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 0.65, 24), mat);
+    inner.position.y = 0.325;
+    inner.castShadow = true;
+    wrapper.add(inner);
+    return wrapper;
+  }
+
+  const maxDim = Math.max(size.x, size.y, size.z);
   const scale = maxSpan / maxDim;
   inner.scale.multiplyScalar(scale);
+  inner.updateMatrixWorld(true);
 
   const scaledBox = new THREE.Box3().setFromObject(inner);
   const scaledCenter = new THREE.Vector3();
@@ -2145,7 +2212,7 @@ class TokenPodium {
   }
 }
 
-// ===== board.js =====
+// ==================== MODULE: board.js ====================
 // =========================================================
 // Классическая HD-доска 2048x2048, 3D-дома, отели и 3D-кубики
 // =========================================================
@@ -2845,261 +2912,7 @@ class BoardManager {
   }
 }
 
-// ===== scene.js =====
-// =========================================================
-// 3D-сцена, небо (День/Закат/Ночь) и умная следящая камера
-// =========================================================
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-const TIME_PRESETS = {
-  day: {
-    skyTop: 0x3b82f6, skyBottom: 0xdbeafe, fog: 0xcbdcf0,
-    sunColor: 0xfff8eb, sunInt: 2.0, sunPos: [26, 38, 22],
-    hemiSky: 0xdbeafe, hemiGround: 0x334155, hemiInt: 0.85,
-    spotInt: 0.9, stars: 0
-  },
-  sunset: {
-    skyTop: 0x312e81, skyBottom: 0xfb923c, fog: 0xd98a6c,
-    sunColor: 0xffb067, sunInt: 1.85, sunPos: [-34, 16, 20],
-    hemiSky: 0xfdba74, hemiGround: 0x1e293b, hemiInt: 0.72,
-    spotInt: 1.5, stars: 0.35
-  },
-  night: {
-    skyTop: 0x050816, skyBottom: 0x172554, fog: 0x0c1428,
-    sunColor: 0x93c5fd, sunInt: 0.65, sunPos: [-22, 32, -18],
-    hemiSky: 0x1e3a8a, hemiGround: 0x0f172a, hemiInt: 0.55,
-    spotInt: 2.6, stars: 1.0
-  }
-};
-
-class SceneManager {
-  constructor(container) {
-    this.container = container;
-
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
-    container.appendChild(this.renderer.domElement);
-
-    this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0xcbdcf0, 0.0085);
-
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-
-    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 220);
-    this.camera.position.set(16, 18, 22);
-
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.07;
-    this.controls.maxPolarAngle = Math.PI / 2 - 0.14; // Не опускаться ниже горизонта
-    this.controls.minDistance = 8;
-    this.controls.maxDistance = 48;
-
-    // Состояние умной камеры
-    this.camMode = 'follow';     // 'follow' | 'overview' | 'top'
-    this.followPaused = false;
-    this.followZoom = 1.0;       // 0.72..1.35
-    this.focusPhase = 'idle';    // 'idle' | 'dice' | 'move'
-    this.followTargetPos = new THREE.Vector3(8.67, 0, 8.67);
-    this._desiredCamPos = new THREE.Vector3(16, 18, 22);
-    this._desiredLookAt = new THREE.Vector3(4, 0, 4);
-
-    // Если игрок сам крутит камеру — мягко ставим авто-следование на паузу
-    this.controls.addEventListener('start', () => {
-      if (this.camMode === 'follow' && this.focusPhase === 'idle') {
-        this.followPaused = true;
-        if (this.onFollowStateChange) this.onFollowStateChange(false);
-      }
-    });
-
-    this._buildSkyAndLights();
-    this.setTimeOfDay('day');
-
-    window.addEventListener('resize', () => this.onResize());
-  }
-
-  _buildSkyAndLights() {
-    // Шейдерный небесный купол
-    this.skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        uTop: { value: new THREE.Color(0x3b82f6) },
-        uBottom: { value: new THREE.Color(0xdbeafe) }
-      },
-      vertexShader: `
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uTop;
-        uniform vec3 uBottom;
-        varying vec3 vWorldPos;
-        void main() {
-          float h = normalize(vWorldPos).y;
-          float t = pow(clamp(h, 0.0, 1.0), 0.55);
-          gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
-        }
-      `
-    });
-    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 24, 16), this.skyMat));
-
-    // Звёзды (видны вечером и ночью)
-    const starPts = [];
-    for (let i = 0; i < 450; i++) {
-      const r = 115;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(0.15 + Math.random() * 0.85);
-      starPts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
-    this.starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, transparent: true, opacity: 0 });
-    this.scene.add(new THREE.Points(starGeo, this.starMat));
-
-    // Основной направленный свет
-    this.sunLight = new THREE.DirectionalLight(0xfff8eb, 2.0);
-    this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(2048, 2048);
-    this.sunLight.shadow.camera.near = 5;
-    this.sunLight.shadow.camera.far = 95;
-    const d = 24;
-    this.sunLight.shadow.camera.left = -d;
-    this.sunLight.shadow.camera.right = d;
-    this.sunLight.shadow.camera.top = d;
-    this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.0005;
-    this.scene.add(this.sunLight);
-
-    this.hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.85);
-    this.scene.add(this.hemiLight);
-
-    // Тёплый софит прямо над игровой доской (чтобы доска всегда отлично читалась ночью)
-    this.boardSpot = new THREE.SpotLight(0xfff4d6, 1.2, 55, Math.PI / 3.4, 0.45, 1.2);
-    this.boardSpot.position.set(0, 26, 0);
-    this.scene.add(this.boardSpot);
-  }
-
-  setTimeOfDay(timeId) {
-    const p = TIME_PRESETS[timeId] || TIME_PRESETS.day;
-    this.timeOfDay = timeId;
-    this.skyMat.uniforms.uTop.value.setHex(p.skyTop);
-    this.skyMat.uniforms.uBottom.value.setHex(p.skyBottom);
-    this.scene.fog.color.setHex(p.fog);
-    this.sunLight.color.setHex(p.sunColor);
-    this.sunLight.intensity = p.sunInt;
-    this.sunLight.position.set(...p.sunPos);
-    this.hemiLight.color.setHex(p.hemiSky);
-    this.hemiLight.groundColor.setHex(p.hemiGround);
-    this.hemiLight.intensity = p.hemiInt;
-    this.boardSpot.intensity = p.spotInt;
-    this.starMat.opacity = p.stars;
-  }
-
-  setCameraMode(mode) {
-    this.camMode = mode;
-    this.followPaused = false;
-    if (this.onFollowStateChange) this.onFollowStateChange(mode === 'follow');
-  }
-
-  resumeFollow() {
-    this.camMode = 'follow';
-    this.followPaused = false;
-    if (this.onFollowStateChange) this.onFollowStateChange(true);
-  }
-
-  setFollowZoom(val) {
-    this.followZoom = THREE.MathUtils.clamp(val, 0.72, 1.35);
-  }
-
-  setFollowTarget(vec3) {
-    this.followTargetPos.copy(vec3);
-  }
-
-  setFocusPhase(phase) {
-    this.focusPhase = phase;
-    if (phase !== 'idle') this.followPaused = false;
-  }
-
-  updateCamera(dt, inLobby) {
-    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-    // На вертикальном смартфоне автоматически отъезжаем дальше, чтобы видеть и фишку, и кубики
-    const portraitBoost = aspect < 0.85 ? (1 + (0.85 - aspect) * 0.72) : 1.0;
-
-    if (inLobby) {
-      const t = performance.now() * 0.00018;
-      this.camera.position.set(Math.cos(t) * 28, 17, Math.sin(t) * 28);
-      this.controls.target.set(0, 0, 0);
-      this.controls.update();
-      return;
-    }
-
-    if (this.camMode === 'overview') {
-      this._desiredLookAt.set(0, 0, 0);
-      const dist = 24 * portraitBoost;
-      this._desiredCamPos.set(0, dist * 0.88, dist * 0.92);
-    } else if (this.camMode === 'top') {
-      this._desiredLookAt.set(0, 0, 0);
-      this._desiredCamPos.set(0, 29 * portraitBoost, 0.01);
-    } else if (this.camMode === 'follow' && !this.followPaused) {
-      const tx = this.followTargetPos.x;
-      const tz = this.followTargetPos.z;
-      const dir = new THREE.Vector3(tx, 0, tz);
-      if (dir.lengthSq() < 0.01) dir.set(1, 0, 1);
-      dir.normalize();
-
-      if (this.focusPhase === 'dice') {
-        // Фокус на центр доски, чтобы отлично видеть бросок и точки на кубиках
-        this._desiredLookAt.set(tx * 0.18, 0.2, tz * 0.18);
-        const d = 14.5 * portraitBoost * this.followZoom;
-        this._desiredCamPos.set(dir.x * d, 14.2 * portraitBoost * this.followZoom, dir.z * d);
-      } else {
-        // Баланс 55% фишка / 45% центр доски — в кадре видны И фишка, И кубики!
-        this._desiredLookAt.set(tx * 0.55, 0.25, tz * 0.55);
-        const outDist = 11.2 * portraitBoost * this.followZoom;
-        const height  = 11.8 * portraitBoost * this.followZoom;
-        this._desiredCamPos.set(
-          tx + dir.x * outDist,
-          height,
-          tz + dir.z * outDist
-        );
-      }
-    }
-
-    if (!this.followPaused || this.camMode !== 'follow') {
-      const k = 1 - Math.exp(-4.8 * dt);
-      this.camera.position.lerp(this._desiredCamPos, k);
-      this.controls.target.lerp(this._desiredLookAt, k);
-    }
-
-    this.controls.update();
-  }
-
-  onResize() {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-  }
-
-  render() {
-    this.renderer.render(this.scene, this.camera);
-  }
-}
-
-// ===== city.js =====
+// ==================== MODULE: city.js ====================
 // =========================================================
 // Пункт 1: Городское окружение вокруг доски (v1.1)
 // - Строгое зонирование: доска -> площадь -> кольцевая дорога -> тротуар -> 2 ряда зданий -> 4 достопримечательности
@@ -4586,7 +4399,259 @@ class CityEnvironment {
   }
 }
 
-// ===== game.js =====
+// ==================== MODULE: scene.js ====================
+// =========================================================
+// 3D-сцена, небо (День/Закат/Ночь) и умная следящая камера
+// =========================================================
+import * as THREE from 'three';
+
+const TIME_PRESETS = {
+  day: {
+    skyTop: 0x3b82f6, skyBottom: 0xdbeafe, fog: 0xcbdcf0,
+    sunColor: 0xfff8eb, sunInt: 2.0, sunPos: [26, 38, 22],
+    hemiSky: 0xdbeafe, hemiGround: 0x334155, hemiInt: 0.85,
+    spotInt: 0.9, stars: 0
+  },
+  sunset: {
+    skyTop: 0x312e81, skyBottom: 0xfb923c, fog: 0xd98a6c,
+    sunColor: 0xffb067, sunInt: 1.85, sunPos: [-34, 16, 20],
+    hemiSky: 0xfdba74, hemiGround: 0x1e293b, hemiInt: 0.72,
+    spotInt: 1.5, stars: 0.35
+  },
+  night: {
+    skyTop: 0x050816, skyBottom: 0x172554, fog: 0x0c1428,
+    sunColor: 0x93c5fd, sunInt: 0.65, sunPos: [-22, 32, -18],
+    hemiSky: 0x1e3a8a, hemiGround: 0x0f172a, hemiInt: 0.55,
+    spotInt: 2.6, stars: 1.0
+  }
+};
+
+class SceneManager {
+  constructor(container) {
+    this.container = container;
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+    container.appendChild(this.renderer.domElement);
+
+    this.scene = new THREE.Scene();
+    this.scene.fog = new THREE.FogExp2(0xcbdcf0, 0.0085);
+
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
+    this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 220);
+    this.camera.position.set(16, 18, 22);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.07;
+    this.controls.maxPolarAngle = Math.PI / 2 - 0.14; // Не опускаться ниже горизонта
+    this.controls.minDistance = 8;
+    this.controls.maxDistance = 48;
+
+    // Состояние умной камеры
+    this.camMode = 'follow';     // 'follow' | 'overview' | 'top'
+    this.followPaused = false;
+    this.followZoom = 1.0;       // 0.72..1.35
+    this.focusPhase = 'idle';    // 'idle' | 'dice' | 'move'
+    this.followTargetPos = new THREE.Vector3(8.67, 0, 8.67);
+    this._desiredCamPos = new THREE.Vector3(16, 18, 22);
+    this._desiredLookAt = new THREE.Vector3(4, 0, 4);
+
+    // Если игрок сам крутит камеру — мягко ставим авто-следование на паузу
+    this.controls.addEventListener('start', () => {
+      if (this.camMode === 'follow' && this.focusPhase === 'idle') {
+        this.followPaused = true;
+        if (this.onFollowStateChange) this.onFollowStateChange(false);
+      }
+    });
+
+    this._buildSkyAndLights();
+    this.setTimeOfDay('day');
+
+    window.addEventListener('resize', () => this.onResize());
+  }
+
+  _buildSkyAndLights() {
+    // Шейдерный небесный купол
+    this.skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        uTop: { value: new THREE.Color(0x3b82f6) },
+        uBottom: { value: new THREE.Color(0xdbeafe) }
+      },
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTop;
+        uniform vec3 uBottom;
+        varying vec3 vWorldPos;
+        void main() {
+          float h = normalize(vWorldPos).y;
+          float t = pow(clamp(h, 0.0, 1.0), 0.55);
+          gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
+        }
+      `
+    });
+    this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 24, 16), this.skyMat));
+
+    // Звёзды (видны вечером и ночью)
+    const starPts = [];
+    for (let i = 0; i < 450; i++) {
+      const r = 115;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(0.15 + Math.random() * 0.85);
+      starPts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
+    this.starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7, transparent: true, opacity: 0 });
+    this.scene.add(new THREE.Points(starGeo, this.starMat));
+
+    // Основной направленный свет
+    this.sunLight = new THREE.DirectionalLight(0xfff8eb, 2.0);
+    this.sunLight.castShadow = true;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.camera.near = 5;
+    this.sunLight.shadow.camera.far = 95;
+    const d = 24;
+    this.sunLight.shadow.camera.left = -d;
+    this.sunLight.shadow.camera.right = d;
+    this.sunLight.shadow.camera.top = d;
+    this.sunLight.shadow.camera.bottom = -d;
+    this.sunLight.shadow.bias = -0.0005;
+    this.scene.add(this.sunLight);
+
+    this.hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.85);
+    this.scene.add(this.hemiLight);
+
+    // Тёплый софит прямо над игровой доской (чтобы доска всегда отлично читалась ночью)
+    this.boardSpot = new THREE.SpotLight(0xfff4d6, 1.2, 55, Math.PI / 3.4, 0.45, 1.2);
+    this.boardSpot.position.set(0, 26, 0);
+    this.scene.add(this.boardSpot);
+  }
+
+  setTimeOfDay(timeId) {
+    const p = TIME_PRESETS[timeId] || TIME_PRESETS.day;
+    this.timeOfDay = timeId;
+    this.skyMat.uniforms.uTop.value.setHex(p.skyTop);
+    this.skyMat.uniforms.uBottom.value.setHex(p.skyBottom);
+    this.scene.fog.color.setHex(p.fog);
+    this.sunLight.color.setHex(p.sunColor);
+    this.sunLight.intensity = p.sunInt;
+    this.sunLight.position.set(...p.sunPos);
+    this.hemiLight.color.setHex(p.hemiSky);
+    this.hemiLight.groundColor.setHex(p.hemiGround);
+    this.hemiLight.intensity = p.hemiInt;
+    this.boardSpot.intensity = p.spotInt;
+    this.starMat.opacity = p.stars;
+  }
+
+  setCameraMode(mode) {
+    this.camMode = mode;
+    this.followPaused = false;
+    if (this.onFollowStateChange) this.onFollowStateChange(mode === 'follow');
+  }
+
+  resumeFollow() {
+    this.camMode = 'follow';
+    this.followPaused = false;
+    if (this.onFollowStateChange) this.onFollowStateChange(true);
+  }
+
+  setFollowZoom(val) {
+    this.followZoom = THREE.MathUtils.clamp(val, 0.72, 1.35);
+  }
+
+  setFollowTarget(vec3) {
+    this.followTargetPos.copy(vec3);
+  }
+
+  setFocusPhase(phase) {
+    this.focusPhase = phase;
+    if (phase !== 'idle') this.followPaused = false;
+  }
+
+  updateCamera(dt, inLobby) {
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    // На вертикальном смартфоне автоматически отъезжаем дальше, чтобы видеть и фишку, и кубики
+    const portraitBoost = aspect < 0.85 ? (1 + (0.85 - aspect) * 0.72) : 1.0;
+
+    if (inLobby) {
+      const t = performance.now() * 0.00018;
+      this.camera.position.set(Math.cos(t) * 28, 17, Math.sin(t) * 28);
+      this.controls.target.set(0, 0, 0);
+      this.controls.update();
+      return;
+    }
+
+    if (this.camMode === 'overview') {
+      this._desiredLookAt.set(0, 0, 0);
+      const dist = 24 * portraitBoost;
+      this._desiredCamPos.set(0, dist * 0.88, dist * 0.92);
+    } else if (this.camMode === 'top') {
+      this._desiredLookAt.set(0, 0, 0);
+      this._desiredCamPos.set(0, 29 * portraitBoost, 0.01);
+    } else if (this.camMode === 'follow' && !this.followPaused) {
+      const tx = this.followTargetPos.x;
+      const tz = this.followTargetPos.z;
+      const dir = new THREE.Vector3(tx, 0, tz);
+      if (dir.lengthSq() < 0.01) dir.set(1, 0, 1);
+      dir.normalize();
+
+      if (this.focusPhase === 'dice') {
+        // Фокус на центр доски, чтобы отлично видеть бросок и точки на кубиках
+        this._desiredLookAt.set(tx * 0.18, 0.2, tz * 0.18);
+        const d = 14.5 * portraitBoost * this.followZoom;
+        this._desiredCamPos.set(dir.x * d, 14.2 * portraitBoost * this.followZoom, dir.z * d);
+      } else {
+        // Баланс 55% фишка / 45% центр доски — в кадре видны И фишка, И кубики!
+        this._desiredLookAt.set(tx * 0.55, 0.25, tz * 0.55);
+        const outDist = 11.2 * portraitBoost * this.followZoom;
+        const height  = 11.8 * portraitBoost * this.followZoom;
+        this._desiredCamPos.set(
+          tx + dir.x * outDist,
+          height,
+          tz + dir.z * outDist
+        );
+      }
+    }
+
+    if (!this.followPaused || this.camMode !== 'follow') {
+      const k = 1 - Math.exp(-4.8 * dt);
+      this.camera.position.lerp(this._desiredCamPos, k);
+      this.controls.target.lerp(this._desiredLookAt, k);
+    }
+
+    this.controls.update();
+  }
+
+  onResize() {
+    this.camera.aspect = window.innerWidth / window.innerHeight;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  render() {
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+// ==================== MODULE: game.js ====================
 // =========================================================
 // Игровой движок (v1.5):
 // - Полные правила Монополии (Шанс/Казна, тюрьма, залоги, аукционы, сделки, банкротство)
@@ -4816,7 +4881,13 @@ class GameEngine {
     }
 
     this.players.forEach(p => {
-      p.mesh = createTokenMesh(p.tokenId, p.metalId, 0.72);
+      const tId = TOKENS.some(t => t.id === p.tokenId) ? p.tokenId : 'hat';
+      const mId = METALS.some(m => m.id === p.metalId) ? p.metalId : 'gold';
+      p.tokenId = tId;
+      p.metalId = mId;
+      p.mesh = createTokenMesh(tId, mId, 0.72);
+      p.mesh.visible = true;
+      p.mesh.traverse(obj => { obj.frustumCulled = false; });
       this.tokensGroup.add(p.mesh);
     });
 
@@ -4898,12 +4969,15 @@ class GameEngine {
     });
 
     this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
-    this.players = remote.players.map(rp => {
-      const mesh = createTokenMesh(rp.tokenId, rp.metalId, 0.72);
+    this.players = remote.players.map((rp, idx) => {
+      const tId = TOKENS.some(t => t.id === rp.tokenId) ? rp.tokenId : TOKENS[idx % TOKENS.length].id;
+      const mId = METALS.some(m => m.id === rp.metalId) ? rp.metalId : 'gold';
+      const mesh = createTokenMesh(tId, mId, 0.72);
       mesh.visible = !rp.bankrupt;
+      mesh.traverse(obj => { obj.frustumCulled = false; });
       this.tokensGroup.add(mesh);
-      const thumb = rp.thumb || (thumbsMap && thumbsMap[rp.tokenId]) || '';
-      return { ...rp, thumb, mesh };
+      const thumb = rp.thumb || (thumbsMap && thumbsMap[tId]) || '';
+      return { ...rp, tokenId: tId, metalId: mId, thumb, mesh };
     });
 
     this._layoutTokensOnTiles();
@@ -5642,7 +5716,7 @@ class GameEngine {
   }
 }
 
-// ===== ui.js =====
+// ==================== MODULE: ui.js ====================
 // =========================================================
 // Интерфейс (v1.5):
 // - Лобби, HUD, выдвижные шторки, модалки событий и аукциона
@@ -6171,16 +6245,18 @@ class UIController {
   }
 }
 
-// ===== network.js =====
+// ==================== MODULE: network.js ====================
 // =========================================================
-// Онлайн-комнаты по коду и ссылке-приглашению
-// - Создание комнаты с уникальным 4-символьным кодом (или вход по коду / ссылке ?room=XXXX)
-// - Лобби комнаты: список подключённых участников в реальном времени, добавление ботов при нехватке игроков
-// - Синхронизация состояния партии через BroadcastChannel + localStorage (работает во всех вкладках)
+// Онлайн-комнаты v1.7:
+// - Сбор игроков в комнате по коду или ссылке (?room=XXXX)
+// - У каждого участника есть статус готовности (`ready`: true/false)
+// - Хост видит готовность всех игроков и может запустить матч только когда все готовы
+//   (и при необходимости подключён минимум 1 друг либо включено добитие ботами)
 // =========================================================
 
-const ROOM_PREFIX = 'm3d_room_v15_';
-const CLIENT_KEY = 'm3d_client_id_v15';
+const PEERJS_ESM_URL = 'https://esm.sh/peerjs@1.5.4?bundle';
+const ROOM_PREFIX = 'm3d_room_v17_';
+const CLIENT_KEY = 'm3d_client_id_v17';
 
 function getClientId() {
   try {
@@ -6204,6 +6280,16 @@ function generateRoomCode() {
   return code;
 }
 
+let PeerClassPromise = null;
+async function loadPeerClass() {
+  if (!PeerClassPromise) {
+    PeerClassPromise = import(PEERJS_ESM_URL)
+      .then(mod => mod.Peer || mod.default?.Peer || mod.default)
+      .catch(() => null);
+  }
+  return PeerClassPromise;
+}
+
 class NetworkManager {
   constructor() {
     this.clientId = getClientId();
@@ -6211,15 +6297,29 @@ class NetworkManager {
     this.isHost = false;
     this.inRoom = false;
     this.started = false;
-    this.members = []; // [{ clientId, name, tokenId, metalId, isHost, joinedAt }]
+    this.members = []; // [{ clientId, name, tokenId, metalId, isHost, ready, joinedAt, lastSeen }]
     this.roomSettings = null;
+    this.transportMode = 'none';
+
+    this._peer = null;
+    this._hostConn = null;
+    this._clientConns = new Map();
     this._channel = null;
-    this._heartbeatTimer = null;
     this._storageListener = null;
+    this._heartbeatTimer = null;
+
     this._onMembersChange = null;
     this._onGameStart = null;
     this._onRemoteState = null;
     this._lastSyncAt = 0;
+  }
+
+  get me() {
+    return this.members.find(m => m.clientId === this.clientId) || null;
+  }
+
+  areAllReady() {
+    return this.members.length > 0 && this.members.every(m => Boolean(m.ready));
   }
 
   getInviteLink(code = this.roomCode) {
@@ -6230,17 +6330,20 @@ class NetworkManager {
     return url.toString();
   }
 
+  _hostPeerId(code) {
+    return `m3d-v17-host-${code.toLowerCase()}`;
+  }
+
   _storageKey(code = this.roomCode) {
     return `${ROOM_PREFIX}${code}`;
   }
 
-  _readRoom(code = this.roomCode) {
+  _readLocalRoom(code = this.roomCode) {
     if (!code) return null;
     try {
       const raw = localStorage.getItem(this._storageKey(code));
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      // Очищаем «зависших» участников, не подававших сигнал более 25 сек
       const now = Date.now();
       if (Array.isArray(parsed.members)) {
         parsed.members = parsed.members.filter(m => now - (m.lastSeen || m.joinedAt || now) < 25000);
@@ -6251,19 +6354,17 @@ class NetworkManager {
     }
   }
 
-  _writeRoom(data, code = this.roomCode) {
+  _writeLocalRoom(data, code = this.roomCode) {
     if (!code) return;
     try {
       localStorage.setItem(this._storageKey(code), JSON.stringify(data));
-    } catch {
-      // ignore quota errors
-    }
+    } catch { /* ignore */ }
     if (this._channel) {
       this._channel.postMessage({ type: 'room_update', roomCode: code, sender: this.clientId, data });
     }
   }
 
-  _bindTransport(code) {
+  _bindLocalTransport(code) {
     if (this._channel) {
       this._channel.close();
       this._channel = null;
@@ -6273,25 +6374,14 @@ class NetworkManager {
       this._channel.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || msg.roomCode !== this.roomCode || msg.sender === this.clientId) return;
-        if (msg.type === 'room_update') {
-          this._handleRoomData(msg.data);
-        } else if (msg.type === 'game_state' && this._onRemoteState) {
-          this._onRemoteState(msg.payload);
-        }
+        if (msg.type === 'room_update') this._applyRoomData(msg.data);
+        else if (msg.type === 'game_state' && this._onRemoteState) this._onRemoteState(msg.payload);
       };
     }
-
-    if (this._storageListener) {
-      window.removeEventListener('storage', this._storageListener);
-    }
+    if (this._storageListener) window.removeEventListener('storage', this._storageListener);
     this._storageListener = (ev) => {
       if (ev.key === this._storageKey(this.roomCode) && ev.newValue) {
-        try {
-          const data = JSON.parse(ev.newValue);
-          this._handleRoomData(data);
-        } catch {
-          // ignore
-        }
+        try { this._applyRoomData(JSON.parse(ev.newValue)); } catch { /* ignore */ }
       } else if (ev.key === `${this._storageKey(this.roomCode)}_state` && ev.newValue) {
         try {
           const env = JSON.parse(ev.newValue);
@@ -6299,49 +6389,54 @@ class NetworkManager {
             this._lastSyncAt = env.updatedAt;
             this._onRemoteState(env.payload);
           }
-        } catch {
-          // ignore
-        }
+        } catch { /* ignore */ }
       }
     };
     window.addEventListener('storage', this._storageListener);
   }
 
-  _handleRoomData(data) {
+  _applyRoomData(data) {
     if (!data) return;
     const prevStarted = this.started;
     this.members = Array.isArray(data.members) ? data.members : [];
     this.roomSettings = data.settings || this.roomSettings;
     this.started = Boolean(data.started);
 
-    const me = this.members.find(m => m.clientId === this.clientId);
+    const me = this.me;
     if (me) this.isHost = Boolean(me.isHost);
 
-    if (this._onMembersChange) {
-      this._onMembersChange(this.members, this.roomSettings);
-    }
+    if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
     if (!prevStarted && this.started && data.initialState && this._onGameStart) {
       this._onGameStart(data.initialState);
     }
   }
 
-  _startHeartbeat() {
-    if (this._heartbeatTimer) clearInterval(this._heartbeatTimer);
-    this._heartbeatTimer = setInterval(() => {
-      if (!this.inRoom || !this.roomCode) return;
-      const room = this._readRoom(this.roomCode);
-      if (!room || !Array.isArray(room.members)) return;
-      const me = room.members.find(m => m.clientId === this.clientId);
-      if (me) {
-        me.lastSeen = Date.now();
-        this._writeRoom(room, this.roomCode);
-        this.members = room.members;
-        if (this._onMembersChange) this._onMembersChange(this.members, room.settings);
+  _broadcastP2P(msg, exceptClientId = null) {
+    if (this.isHost) {
+      for (const [cid, conn] of this._clientConns.entries()) {
+        if (cid !== exceptClientId && conn && conn.open) {
+          try { conn.send(msg); } catch { /* ignore */ }
+        }
       }
-    }, 3500);
+    } else if (this._hostConn && this._hostConn.open) {
+      try { this._hostConn.send(msg); } catch { /* ignore */ }
+    }
   }
 
-  createRoom(playerInfo, settings, callbacks = {}) {
+  _pushRoomSnapshotToAll(initialState = null) {
+    const snapshot = {
+      code: this.roomCode,
+      createdAt: Date.now(),
+      started: this.started,
+      settings: this.roomSettings,
+      members: this.members,
+      initialState
+    };
+    this._writeLocalRoom(snapshot, this.roomCode);
+    this._broadcastP2P({ type: 'room_update', roomCode: this.roomCode, sender: this.clientId, data: snapshot });
+  }
+
+  async createRoom(playerInfo, settings, callbacks = {}) {
     this.leaveRoom();
     const code = generateRoomCode();
     this.roomCode = code;
@@ -6353,181 +6448,409 @@ class NetworkManager {
     this._onRemoteState = callbacks.onRemoteState || null;
 
     const now = Date.now();
-    const member = {
+    this.members = [{
       clientId: this.clientId,
       name: (playerInfo.name || 'Игрок 1').trim(),
       tokenId: playerInfo.tokenId,
       metalId: playerInfo.metalId,
       isHost: true,
+      ready: false,
       joinedAt: now,
       lastSeen: now
-    };
-    this.members = [member];
+    }];
     this.roomSettings = settings;
 
-    this._bindTransport(code);
-    this._writeRoom({
-      code,
-      createdAt: now,
-      started: false,
-      settings,
-      members: this.members,
-      initialState: null
+    this._bindLocalTransport(code);
+    this._writeLocalRoom({
+      code, createdAt: now, started: false, settings, members: this.members, initialState: null
     }, code);
-    this._startHeartbeat();
 
-    // Добавляем ?room=CODE в адресную строку для удобного копирования ссылки
+    const Peer = await loadPeerClass();
+    if (Peer) {
+      try {
+        await new Promise((resolve) => {
+          const peer = new Peer(this._hostPeerId(code), { debug: 0 });
+          this._peer = peer;
+          const timer = setTimeout(() => resolve(), 3500);
+
+          peer.on('open', () => {
+            clearTimeout(timer);
+            this.transportMode = 'webrtc';
+            resolve();
+          });
+
+          peer.on('error', () => {
+            clearTimeout(timer);
+            if (this.transportMode === 'none') this.transportMode = 'local';
+            resolve();
+          });
+
+          peer.on('connection', (conn) => {
+            this._handleIncomingClientConnection(conn);
+          });
+        });
+      } catch {
+        this.transportMode = 'local';
+      }
+    } else {
+      this.transportMode = 'local';
+    }
+
     try {
       const url = new URL(window.location.href);
       url.searchParams.set('room', code);
       window.history.replaceState({}, '', url.toString());
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
 
     if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
-    return { ok: true, code, inviteLink: this.getInviteLink(code) };
+    return {
+      ok: true,
+      code,
+      mode: this.transportMode,
+      inviteLink: this.getInviteLink(code)
+    };
   }
 
-  joinRoom(rawCode, playerInfo, callbacks = {}) {
+  _handleIncomingClientConnection(conn) {
+    conn.on('data', (msg) => {
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'hello') {
+        const incoming = msg.member;
+        if (!incoming || !incoming.clientId) return;
+
+        if (this.started || this.members.length >= 4) {
+          try {
+            conn.send({
+              type: 'join_rejected',
+              reason: this.started ? 'Партия в комнате уже началась' : 'Комната заполнена (максимум 4 игрока)'
+            });
+          } catch { /* ignore */ }
+          return;
+        }
+
+        const taken = new Set(this.members.filter(m => m.clientId !== incoming.clientId).map(m => m.tokenId));
+        const allTokens = ['hat', 'car', 'ship', 'dog', 'cat', 'thimble', 'boot', 'wheelbarrow'];
+        const finalToken = taken.has(incoming.tokenId)
+          ? (allTokens.find(t => !taken.has(t)) || incoming.tokenId)
+          : incoming.tokenId;
+
+        const memberObj = {
+          clientId: incoming.clientId,
+          name: (incoming.name || `Игрок ${this.members.length + 1}`).trim(),
+          tokenId: finalToken,
+          metalId: incoming.metalId || 'silver',
+          isHost: false,
+          ready: false,
+          joinedAt: Date.now(),
+          lastSeen: Date.now()
+        };
+
+        const existingIdx = this.members.findIndex(m => m.clientId === memberObj.clientId);
+        if (existingIdx >= 0) this.members[existingIdx] = memberObj;
+        else this.members.push(memberObj);
+
+        this._clientConns.set(memberObj.clientId, conn);
+
+        try {
+          conn.send({
+            type: 'welcome',
+            assignedTokenId: finalToken,
+            data: {
+              code: this.roomCode,
+              started: this.started,
+              settings: this.roomSettings,
+              members: this.members,
+              initialState: null
+            }
+          });
+        } catch { /* ignore */ }
+
+        if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
+        this._pushRoomSnapshotToAll(null);
+      } else if (msg.type === 'profile_update') {
+        const m = this.members.find(x => x.clientId === msg.clientId);
+        if (m) {
+          if (msg.name) m.name = msg.name.trim();
+          if (msg.tokenId) m.tokenId = msg.tokenId;
+          if (msg.metalId) m.metalId = msg.metalId;
+          if (typeof msg.ready === 'boolean') m.ready = msg.ready;
+          m.lastSeen = Date.now();
+          if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
+          this._pushRoomSnapshotToAll(null);
+        }
+      } else if (msg.type === 'game_state') {
+        this._broadcastP2P(msg, msg.sender);
+        if (this._onRemoteState) this._onRemoteState(msg.payload);
+      } else if (msg.type === 'bye') {
+        this._removeMember(msg.clientId);
+      }
+    });
+
+    conn.on('close', () => {
+      for (const [cid, c] of this._clientConns.entries()) {
+        if (c === conn) {
+          this._clientConns.delete(cid);
+          if (!this.started) this._removeMember(cid);
+        }
+      }
+    });
+  }
+
+  _removeMember(clientId) {
+    const before = this.members.length;
+    this.members = this.members.filter(m => m.clientId !== clientId);
+    if (this.members.length !== before) {
+      if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
+      this._pushRoomSnapshotToAll(null);
+    }
+  }
+
+  async joinRoom(rawCode, playerInfo, callbacks = {}) {
     const code = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (code.length < 3) {
-      return { ok: false, reason: 'Введите корректный код комнаты (4 символа)' };
-    }
-
-    const existing = this._readRoom(code);
-    if (!existing || !Array.isArray(existing.members) || existing.members.length === 0) {
-      return { ok: false, reason: `Комната ${code} не найдена. Проверьте код или создайте новую.` };
-    }
-    if (existing.started) {
-      return { ok: false, reason: `В комнате ${code} партия уже началась.` };
-    }
-    const alreadyIn = existing.members.some(m => m.clientId === this.clientId);
-    if (!alreadyIn && existing.members.length >= 4) {
-      return { ok: false, reason: `Комната ${code} заполнена (максимум 4 игрока).` };
+      return { ok: false, reason: 'Введите 4-значный код комнаты' };
     }
 
     this.leaveRoom();
     this.roomCode = code;
+    this.isHost = false;
     this.inRoom = true;
     this.started = false;
     this._onMembersChange = callbacks.onMembersChange || null;
     this._onGameStart = callbacks.onGameStart || null;
     this._onRemoteState = callbacks.onRemoteState || null;
 
-    const now = Date.now();
-    // Подбираем свободную фишку, если выбранная уже занята другим игроком в комнате
+    const Peer = await loadPeerClass();
+    if (Peer) {
+      const p2pResult = await new Promise((resolve) => {
+        let settled = false;
+        const finish = (val) => {
+          if (!settled) { settled = true; resolve(val); }
+        };
+
+        try {
+          const peer = new Peer(undefined, { debug: 0 });
+          this._peer = peer;
+          const timeout = setTimeout(() => {
+            try { peer.destroy(); } catch { /* ignore */ }
+            this._peer = null;
+            finish({ ok: false, fallback: true });
+          }, 5000);
+
+          peer.on('open', () => {
+            const conn = peer.connect(this._hostPeerId(code), { reliable: true });
+            this._hostConn = conn;
+
+            conn.on('open', () => {
+              conn.send({
+                type: 'hello',
+                member: {
+                  clientId: this.clientId,
+                  name: (playerInfo.name || 'Игрок 2').trim(),
+                  tokenId: playerInfo.tokenId,
+                  metalId: playerInfo.metalId
+                }
+              });
+            });
+
+            conn.on('data', (msg) => {
+              if (!msg || typeof msg !== 'object') return;
+              if (msg.type === 'welcome') {
+                clearTimeout(timeout);
+                this.transportMode = 'webrtc';
+                this._applyRoomData(msg.data);
+                finish({
+                  ok: true,
+                  code,
+                  mode: 'webrtc',
+                  tokenId: msg.assignedTokenId || playerInfo.tokenId,
+                  settings: msg.data?.settings
+                });
+              } else if (msg.type === 'join_rejected') {
+                clearTimeout(timeout);
+                finish({ ok: false, reason: msg.reason || 'Вход отклонён хостом' });
+              } else if (msg.type === 'room_update') {
+                this._applyRoomData(msg.data);
+              } else if (msg.type === 'game_state' && this._onRemoteState) {
+                this._onRemoteState(msg.payload);
+              }
+            });
+
+            conn.on('close', () => {
+              if (!settled) {
+                clearTimeout(timeout);
+                finish({ ok: false, fallback: true });
+              }
+            });
+          });
+
+          peer.on('error', () => {
+            clearTimeout(timeout);
+            finish({ ok: false, fallback: true });
+          });
+        } catch {
+          finish({ ok: false, fallback: true });
+        }
+      });
+
+      if (p2pResult.ok) return p2pResult;
+      if (p2pResult.reason) {
+        this.inRoom = false;
+        this.roomCode = null;
+        return p2pResult;
+      }
+    }
+
+    const existing = this._readLocalRoom(code);
+    if (!existing || !Array.isArray(existing.members) || existing.members.length === 0) {
+      this.inRoom = false;
+      this.roomCode = null;
+      return {
+        ok: false,
+        reason: `Комната ${code} не найдена. Убедитесь, что создатель комнаты не закрыл вкладку с лобби.`
+      };
+    }
+    if (existing.started) {
+      this.inRoom = false;
+      this.roomCode = null;
+      return { ok: false, reason: `В комнате ${code} партия уже началась.` };
+    }
+    if (existing.members.length >= 4 && !existing.members.some(m => m.clientId === this.clientId)) {
+      this.inRoom = false;
+      this.roomCode = null;
+      return { ok: false, reason: `Комната ${code} заполнена (максимум 4 игрока).` };
+    }
+
     const takenTokens = new Set(existing.members.filter(m => m.clientId !== this.clientId).map(m => m.tokenId));
     const allTokens = ['hat', 'car', 'ship', 'dog', 'cat', 'thimble', 'boot', 'wheelbarrow'];
     const finalToken = takenTokens.has(playerInfo.tokenId)
       ? (allTokens.find(t => !takenTokens.has(t)) || playerInfo.tokenId)
       : playerInfo.tokenId;
 
-    const idx = existing.members.findIndex(m => m.clientId === this.clientId);
+    const now = Date.now();
     const memberObj = {
       clientId: this.clientId,
       name: (playerInfo.name || `Игрок ${existing.members.length + 1}`).trim(),
       tokenId: finalToken,
       metalId: playerInfo.metalId,
-      isHost: idx === 0,
+      isHost: false,
+      ready: false,
       joinedAt: now,
       lastSeen: now
     };
+    const idx = existing.members.findIndex(m => m.clientId === this.clientId);
     if (idx >= 0) existing.members[idx] = memberObj;
     else existing.members.push(memberObj);
 
-    this.isHost = memberObj.isHost;
+    this.transportMode = 'local';
     this.members = existing.members;
     this.roomSettings = existing.settings;
-
-    this._bindTransport(code);
-    this._writeRoom(existing, code);
-    this._startHeartbeat();
-
+    this._bindLocalTransport(code);
+    this._writeLocalRoom(existing, code);
     if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
-    return { ok: true, code, tokenId: finalToken, settings: this.roomSettings };
+
+    return { ok: true, code, mode: 'local', tokenId: finalToken, settings: this.roomSettings };
   }
 
   updateMyProfile(playerInfo) {
     if (!this.inRoom || !this.roomCode) return;
-    const room = this._readRoom(this.roomCode);
-    if (!room || !Array.isArray(room.members)) return;
-    const me = room.members.find(m => m.clientId === this.clientId);
-    if (!me) return;
-    if (playerInfo.name) me.name = playerInfo.name.trim();
-    if (playerInfo.tokenId) me.tokenId = playerInfo.tokenId;
-    if (playerInfo.metalId) me.metalId = playerInfo.metalId;
-    me.lastSeen = Date.now();
-    this.members = room.members;
-    this._writeRoom(room, this.roomCode);
-    if (this._onMembersChange) this._onMembersChange(this.members, room.settings);
+    if (this.isHost) {
+      const me = this.me;
+      if (me) {
+        if (playerInfo.name) me.name = playerInfo.name.trim();
+        if (playerInfo.tokenId) me.tokenId = playerInfo.tokenId;
+        if (playerInfo.metalId) me.metalId = playerInfo.metalId;
+        if (typeof playerInfo.ready === 'boolean') me.ready = playerInfo.ready;
+        me.lastSeen = Date.now();
+        if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
+        this._pushRoomSnapshotToAll(null);
+      }
+    } else if (this.transportMode === 'webrtc' && this._hostConn?.open) {
+      const me = this.me;
+      if (me && typeof playerInfo.ready === 'boolean') me.ready = playerInfo.ready;
+      this._hostConn.send({
+        type: 'profile_update',
+        clientId: this.clientId,
+        name: playerInfo.name,
+        tokenId: playerInfo.tokenId,
+        metalId: playerInfo.metalId,
+        ready: playerInfo.ready
+      });
+      if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
+    } else {
+      const room = this._readLocalRoom(this.roomCode);
+      if (!room) return;
+      const me = room.members.find(m => m.clientId === this.clientId);
+      if (me) {
+        if (playerInfo.name) me.name = playerInfo.name.trim();
+        if (playerInfo.tokenId) me.tokenId = playerInfo.tokenId;
+        if (playerInfo.metalId) me.metalId = playerInfo.metalId;
+        if (typeof playerInfo.ready === 'boolean') me.ready = playerInfo.ready;
+        me.lastSeen = Date.now();
+        this._writeLocalRoom(room, this.roomCode);
+      }
+    }
   }
 
   broadcastMatchStart(initialState) {
     if (!this.inRoom || !this.roomCode) return;
-    const room = this._readRoom(this.roomCode) || { code: this.roomCode, members: this.members };
-    room.started = true;
-    room.initialState = initialState;
     this.started = true;
-    this._writeRoom(room, this.roomCode);
+    this._pushRoomSnapshotToAll(initialState);
   }
 
   syncState(game) {
     if (!this.inRoom || !this.roomCode || !game) return;
     const payload = game.serializeState();
     const env = {
+      type: 'game_state',
+      roomCode: this.roomCode,
       sender: this.clientId,
       updatedAt: Date.now(),
       payload
     };
     this._lastSyncAt = env.updatedAt;
-    if (this._channel) {
-      this._channel.postMessage({ type: 'game_state', roomCode: this.roomCode, ...env });
-    }
+    this._broadcastP2P(env);
+    if (this._channel) this._channel.postMessage(env);
     try {
       localStorage.setItem(`${this._storageKey(this.roomCode)}_state`, JSON.stringify(env));
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
   }
 
   leaveRoom() {
     if (this.inRoom && this.roomCode) {
-      const room = this._readRoom(this.roomCode);
+      if (!this.isHost && this._hostConn?.open) {
+        try { this._hostConn.send({ type: 'bye', clientId: this.clientId }); } catch { /* ignore */ }
+      }
+      const room = this._readLocalRoom(this.roomCode);
       if (room && Array.isArray(room.members)) {
         room.members = room.members.filter(m => m.clientId !== this.clientId);
-        if (room.members.length > 0) {
-          room.members[0].isHost = true;
-          this._writeRoom(room, this.roomCode);
-        } else {
-          try { localStorage.removeItem(this._storageKey(this.roomCode)); } catch {}
-        }
+        if (room.members.length > 0) this._writeLocalRoom(room, this.roomCode);
+        else { try { localStorage.removeItem(this._storageKey(this.roomCode)); } catch {} }
       }
     }
-    if (this._heartbeatTimer) {
-      clearInterval(this._heartbeatTimer);
-      this._heartbeatTimer = null;
-    }
-    if (this._channel) {
-      this._channel.close();
-      this._channel = null;
-    }
-    if (this._storageListener) {
-      window.removeEventListener('storage', this._storageListener);
-      this._storageListener = null;
-    }
+    if (this._heartbeatTimer) { clearInterval(this._heartbeatTimer); this._heartbeatTimer = null; }
+    if (this._channel) { this._channel.close(); this._channel = null; }
+    if (this._storageListener) { window.removeEventListener('storage', this._storageListener); this._storageListener = null; }
+    if (this._hostConn) { try { this._hostConn.close(); } catch {} this._hostConn = null; }
+    for (const c of this._clientConns.values()) { try { c.close(); } catch {} }
+    this._clientConns.clear();
+    if (this._peer) { try { this._peer.destroy(); } catch {} this._peer = null; }
+
     this.inRoom = false;
     this.started = false;
     this.roomCode = null;
     this.isHost = false;
     this.members = [];
+    this.transportMode = 'none';
   }
 }
 
-// ===== main.js =====
+// ==================== MODULE: main.js ====================
 // =========================================================
-// Точка входа (v1.5):
-// - 3D-сцена, подиум, выбор уровней ботов и онлайн-комнаты по коду / ссылке ?room=XXXX
+// Точка входа (v1.7):
+// - Сбор игроков в комнате, отметка готовности («Я готов»)
+// - Хост может запустить матч только после того, как все готовы
 // =========================================================
 import * as THREE from 'three';
 
@@ -6542,7 +6865,6 @@ const state = {
   thumbs: {}
 };
 
-// Инициализация модулей
 const sceneMgr = new SceneManager(document.getElementById('scene-container'));
 const boardMgr = new BoardManager(sceneMgr.scene);
 const cityEnv  = new CityEnvironment(sceneMgr.scene);
@@ -6553,11 +6875,9 @@ game.setNetwork(network);
 
 boardMgr.updateTexture(game.tiles, state.selectedCity);
 
-// 360°-подиум в лобби
 const podium = new TokenPodium(document.getElementById('podium-canvas'));
 window.addEventListener('resize', () => podium.resize());
 
-// Первый рендер превью и селекторов
 state.thumbs = renderTokenThumbnails(state.selectedMetal);
 const bindTokenGrid = () => {
   ui.renderLobbyTokens(state.thumbs, state.selectedToken, (id) => {
@@ -6609,7 +6929,6 @@ document.querySelectorAll('[data-time]').forEach(btn => {
   });
 });
 
-// Выбор уровня сложности ботов
 document.querySelectorAll('[data-bot-level]').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6620,8 +6939,54 @@ document.querySelectorAll('[data-bot-level]').forEach(btn => {
   });
 });
 
-// Переключение табов С ботами / Онлайн
 const startBtn = document.getElementById('start-game-btn');
+const readyBtn = document.getElementById('btn-toggle-ready');
+const readySummaryEl = document.getElementById('room-ready-summary');
+const fillBotsCb = document.getElementById('online-fill-bots');
+
+function syncReadyAndStartUI() {
+  if (state.mode === 'bots') {
+    startBtn.disabled = false;
+    startBtn.textContent = 'Начать игру';
+    return;
+  }
+
+  if (!network.inRoom) {
+    startBtn.disabled = true;
+    startBtn.textContent = 'Создайте или войдите в комнату';
+    return;
+  }
+
+  const me = network.me;
+  const isReady = Boolean(me && me.ready);
+  readyBtn.classList.toggle('is-ready', isReady);
+  readyBtn.textContent = isReady ? '✓ Готов' : 'Я готов';
+
+  const readyCount = network.members.filter(m => m.ready).length;
+  const totalCount = network.members.length;
+  readySummaryEl.textContent = `Готовы: ${readyCount} / ${totalCount}`;
+
+  const allReady = network.areAllReady();
+  const enoughPlayers = totalCount >= 2 || Boolean(fillBotsCb && fillBotsCb.checked);
+
+  if (!network.isHost) {
+    startBtn.disabled = true;
+    startBtn.textContent = allReady ? 'Ожидание запуска хостом…' : 'Ждём готовности всех игроков…';
+    return;
+  }
+
+  if (!enoughPlayers) {
+    startBtn.disabled = true;
+    startBtn.textContent = 'Ждём игроков (или включите ботов)';
+  } else if (!allReady) {
+    startBtn.disabled = true;
+    startBtn.textContent = `Ждём готовности (${readyCount}/${totalCount})`;
+  } else {
+    startBtn.disabled = false;
+    startBtn.textContent = 'Начать игру (все готовы)';
+  }
+}
+
 function switchLobbyMode(mode) {
   state.mode = mode;
   document.querySelectorAll('.tab-btn').forEach(b => {
@@ -6630,7 +6995,7 @@ function switchLobbyMode(mode) {
   const isBots = mode === 'bots';
   document.getElementById('mode-bots-panel').classList.toggle('hidden', !isBots);
   document.getElementById('mode-online-panel').classList.toggle('hidden', isBots);
-  syncStartButtonState();
+  syncReadyAndStartUI();
 }
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -6640,18 +7005,29 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
-// Ползунок числа ботов
 const botRange = document.getElementById('bot-count-range');
 botRange.addEventListener('input', () => {
   document.getElementById('bot-count-val').textContent = botRange.value;
 });
 
-// Изменение имени игрока (сразу обновляется в комнате, если открыта)
+fillBotsCb.addEventListener('change', () => {
+  sound.playClick();
+  syncReadyAndStartUI();
+});
+
 const nameInput = document.getElementById('player-name-input');
 nameInput.addEventListener('input', () => {
   if (network.inRoom) {
     network.updateMyProfile({ name: nameInput.value.trim() || 'Игрок' });
   }
+});
+
+readyBtn.addEventListener('click', () => {
+  if (!network.inRoom) return;
+  sound.playClick();
+  const nextReady = !Boolean(network.me && network.me.ready);
+  network.updateMyProfile({ ready: nextReady });
+  syncReadyAndStartUI();
 });
 
 // ==================== ОНЛАЙН-КОМНАТЫ ПО КОДУ И ССЫЛКЕ ====================
@@ -6662,24 +7038,6 @@ const roomCodeInput   = document.getElementById('room-code-input');
 const activeCodeBadge = document.getElementById('active-room-code');
 const membersListEl   = document.getElementById('room-members-list');
 const membersCountEl  = document.getElementById('room-members-count');
-
-function syncStartButtonState() {
-  if (state.mode === 'bots') {
-    startBtn.disabled = false;
-    startBtn.textContent = 'Начать игру';
-    return;
-  }
-  if (!network.inRoom) {
-    startBtn.disabled = true;
-    startBtn.textContent = 'Создайте или войдите в комнату';
-  } else if (network.isHost) {
-    startBtn.disabled = false;
-    startBtn.textContent = 'Запустить матч';
-  } else {
-    startBtn.disabled = true;
-    startBtn.textContent = 'Ожидание хоста…';
-  }
-}
 
 function renderRoomMembers(members) {
   if (!membersListEl) return;
@@ -6697,24 +7055,27 @@ function renderRoomMembers(members) {
         <span class="trade-color-dot" style="background:${color}"></span>
         <span>${m.name}${isMe ? ' (вы)' : ''}</span>
       </span>
-      <span style="color:#94a3b8;font-size:11px;">${tokenObj ? tokenObj.name : ''} · ${m.isHost ? 'Хост' : 'Игрок'}</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;">
+        <span style="color:#94a3b8;font-size:11px;">${tokenObj ? tokenObj.name : ''} · ${m.isHost ? 'Хост' : 'Игрок'}</span>
+        <span class="ready-pill ${m.ready ? 'ok' : ''}">${m.ready ? 'Готов' : 'Не готов'}</span>
+      </span>
     `;
     membersListEl.appendChild(row);
   });
-  syncStartButtonState();
+  syncReadyAndStartUI();
 }
 
 function showActiveRoomCard(code) {
   onlineEntryView.classList.add('hidden');
   onlineRoomView.classList.remove('hidden');
   activeCodeBadge.textContent = code;
-  syncStartButtonState();
+  syncReadyAndStartUI();
 }
 
 function showOnlineEntryCard() {
   onlineRoomView.classList.add('hidden');
   onlineEntryView.classList.remove('hidden');
-  syncStartButtonState();
+  syncReadyAndStartUI();
 }
 
 const roomCallbacks = {
@@ -6731,7 +7092,7 @@ const roomCallbacks = {
     ui.showGame();
     sceneMgr.resumeFollow();
     game.applyRemoteState(initialState, state.thumbs);
-    ui.showToast(`Хост запустил игру в комнате ${network.roomCode}!`);
+    ui.showToast(`Все готовы — матч начался в комнате ${network.roomCode}!`);
   },
   onRemoteState: (remotePayload) => {
     if (!state.inLobby) {
@@ -6740,24 +7101,32 @@ const roomCallbacks = {
   }
 };
 
-document.getElementById('btn-create-room').addEventListener('click', () => {
+const createRoomBtn = document.getElementById('btn-create-room');
+createRoomBtn.addEventListener('click', async () => {
   sound.playClick();
-  const res = network.createRoom(
-    {
-      name: nameInput.value.trim() || 'Игрок 1',
-      tokenId: state.selectedToken,
-      metalId: state.selectedMetal
-    },
-    {
-      cityId: state.selectedCity,
-      startMoney: Number(document.getElementById('start-money-select').value),
-      goBonus: Number(document.getElementById('go-bonus-select').value)
-    },
-    roomCallbacks
-  );
-  if (res.ok) {
-    showActiveRoomCard(res.code);
-    ui.showToast(`Комната ${res.code} создана! Скопируйте код или ссылку для друзей.`);
+  createRoomBtn.disabled = true;
+  createRoomBtn.textContent = 'Создание…';
+  try {
+    const res = await network.createRoom(
+      {
+        name: nameInput.value.trim() || 'Игрок 1',
+        tokenId: state.selectedToken,
+        metalId: state.selectedMetal
+      },
+      {
+        cityId: state.selectedCity,
+        startMoney: Number(document.getElementById('start-money-select').value),
+        goBonus: Number(document.getElementById('go-bonus-select').value)
+      },
+      roomCallbacks
+    );
+    if (res.ok) {
+      showActiveRoomCard(res.code);
+      ui.showToast(`Комната ${res.code} создана! Поделитесь кодом или ссылкой.`);
+    }
+  } finally {
+    createRoomBtn.disabled = false;
+    createRoomBtn.textContent = 'Создать комнату';
   }
 });
 
@@ -6769,27 +7138,39 @@ document.getElementById('btn-show-join').addEventListener('click', () => {
   }
 });
 
-function joinByCode(code) {
-  const res = network.joinRoom(
-    code,
-    {
-      name: nameInput.value.trim() || 'Игрок',
-      tokenId: state.selectedToken,
-      metalId: state.selectedMetal
-    },
-    roomCallbacks
-  );
-  if (!res.ok) {
-    ui.showToast(res.reason);
-    return;
+const joinRoomBtn = document.getElementById('btn-join-room');
+async function joinByCode(code) {
+  if (joinRoomBtn) {
+    joinRoomBtn.disabled = true;
+    joinRoomBtn.textContent = 'Вход…';
   }
-  if (res.tokenId && res.tokenId !== state.selectedToken) {
-    state.selectedToken = res.tokenId;
-    podium.setToken(state.selectedToken, state.selectedMetal);
-    bindTokenGrid();
+  try {
+    const res = await network.joinRoom(
+      code,
+      {
+        name: nameInput.value.trim() || 'Игрок',
+        tokenId: state.selectedToken,
+        metalId: state.selectedMetal
+      },
+      roomCallbacks
+    );
+    if (!res.ok) {
+      ui.showToast(res.reason);
+      return;
+    }
+    if (res.tokenId && res.tokenId !== state.selectedToken) {
+      state.selectedToken = res.tokenId;
+      podium.setToken(state.selectedToken, state.selectedMetal);
+      bindTokenGrid();
+    }
+    showActiveRoomCard(res.code);
+    ui.showToast(`Вы вошли в комнату ${res.code}. Нажмите «Я готов»!`);
+  } finally {
+    if (joinRoomBtn) {
+      joinRoomBtn.disabled = false;
+      joinRoomBtn.textContent = 'Войти';
+    }
   }
-  showActiveRoomCard(res.code);
-  ui.showToast(`Вы вошли в комнату ${res.code}`);
 }
 
 document.getElementById('btn-join-room').addEventListener('click', () => {
@@ -6830,14 +7211,12 @@ document.getElementById('btn-leave-room').addEventListener('click', () => {
   ui.showToast('Вы вышли из комнаты');
 });
 
-// Автоматическое открытие входа по пригласительной ссылке ?room=XXXX
 const urlParams = new URLSearchParams(window.location.search);
-const invitedRoom = urlParams.get('room');
+const invitedRoom = urlParams.get("room");
 if (invitedRoom) {
   switchLobbyMode('online');
   onlineJoinForm.classList.remove('hidden');
   roomCodeInput.value = invitedRoom.toUpperCase();
-  // Если имя по умолчанию — меняем на «Игрок 2», чтобы не дублировать хоста
   if (nameInput.value === 'Игрок 1') {
     nameInput.value = 'Игрок 2';
   }
@@ -6859,11 +7238,22 @@ document.getElementById('custom-token-input').addEventListener('change', async (
   }
 });
 
-// Старт игры
+// Старт игры (в онлайне — только хост и только когда все готовы)
 startBtn.addEventListener('click', () => {
-  if (state.mode === 'online' && (!network.inRoom || !network.isHost)) return;
-  sound.playCash();
+  if (state.mode === 'online') {
+    if (!network.inRoom || !network.isHost) return;
+    if (!network.areAllReady()) {
+      ui.showToast('Дождитесь готовности всех игроков в комнате');
+      return;
+    }
+    const botsNeeded = fillBotsCb?.checked ? Math.max(0, 4 - network.members.length) : 0;
+    if (network.members.length + botsNeeded < 2) {
+      ui.showToast('Нужен минимум 2 игрока (пригласите друга или включите ботов)');
+      return;
+    }
+  }
 
+  sound.playCash();
   const playerName = nameInput.value.trim() || 'Игрок 1';
   const startMoney = Number(document.getElementById('start-money-select').value);
   const goBonus = Number(document.getElementById('go-bonus-select').value);
@@ -6874,8 +7264,7 @@ startBtn.addEventListener('click', () => {
   sceneMgr.resumeFollow();
 
   if (state.mode === 'online') {
-    const fillBots = document.getElementById('online-fill-bots')?.checked;
-    const botsNeeded = fillBots ? Math.max(0, 4 - network.members.length) : 0;
+    const botsNeeded = fillBotsCb?.checked ? Math.max(0, 4 - network.members.length) : 0;
     game.startNewMatch({
       playerName,
       tokenId: state.selectedToken,
@@ -6933,7 +7322,6 @@ focusBtn.addEventListener('click', () => {
   sceneMgr.resumeFollow();
 });
 
-// Поповер «Вид»
 const viewPopover = document.getElementById('view-popover');
 document.getElementById('view-menu-btn').addEventListener('click', (e) => {
   e.stopPropagation();
@@ -6946,7 +7334,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Режимы камеры и дистанция слежения
 document.querySelectorAll('#cam-mode-btns .pop-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6971,14 +7358,12 @@ zoomRange.addEventListener('input', () => {
   sceneMgr.setFollowZoom(Number(zoomRange.value));
 });
 
-// Звук
 document.getElementById('sound-toggle-btn').addEventListener('click', () => {
   const on = sound.toggle();
   document.getElementById('sound-icon-on').classList.toggle('hidden', !on);
   document.getElementById('sound-icon-off').classList.toggle('hidden', on);
 });
 
-// Правые кнопки шторок
 document.querySelectorAll('.rail-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6990,7 +7375,6 @@ document.getElementById('tile-modal-close').addEventListener('click', () => {
   document.getElementById('tile-modal').classList.add('hidden');
 });
 
-// Кнопки нижнего дока + Пробел
 document.getElementById('btn-roll').addEventListener('click', () => {
   if (game.isLocalTurn()) game.rollTurn();
 });
@@ -7007,7 +7391,6 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Клик по любой клетке 3D-доски (Raycaster)
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downPos = { x: 0, y: 0 };
@@ -7032,7 +7415,6 @@ sceneMgr.renderer.domElement.addEventListener('pointerup', (e) => {
   }
 });
 
-// Главный цикл рендеринга
 let prevTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
