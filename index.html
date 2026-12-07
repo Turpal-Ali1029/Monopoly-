@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>МОНОПОЛИЯ 3D</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
   <style>
 /* =========================================================
    МОНОПОЛИЯ 3D — Чистый адаптивный интерфейс (ПК + смартфоны)
@@ -825,18 +833,136 @@ html, body {
   .btn-action { height: 42px; padding: 0 18px; font-size: 13px; }
 }
 
-</style>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-    }
-  }
-  </script>
+/* ===================== ОНЛАЙН-КОМНАТА И ЦВЕТА В ОБМЕНЕ ===================== */
+.online-split-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.online-action-btn {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.online-action-btn.create {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #fff;
+}
+.online-action-btn.join {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.online-action-btn:hover { filter: brightness(1.08); }
+
+.online-join-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.code-input {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.online-room-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.room-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.room-caption {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.room-code-badge {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #38bdf8;
+}
+
+.room-share-btns {
+  display: flex;
+  gap: 5px;
+}
+
+.danger-chip {
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+.room-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.room-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+.trade-partner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-weight: 700;
+}
+
+.trade-tile-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 4px solid #64748b;
+  cursor: pointer;
+}
+.trade-tile-row:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.trade-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+  </style>
 </head>
 <body>
-  <!-- 3D СЦЕНА (ВСЕГДА НА ЗАДНЕМ ПЛАНЕ) -->
+<!-- 3D СЦЕНА (ВСЕГДА НА ЗАДНЕМ ПЛАНЕ) -->
   <div id="scene-container"></div>
 
   <!-- ================= ЛОББИ ================= -->
@@ -897,13 +1023,53 @@ html, body {
               <div class="section-label">Соперники (боты): <strong id="bot-count-val">3</strong></div>
               <input id="bot-count-range" class="range-input" type="range" min="1" max="3" value="3" />
             </div>
+
+            <div class="field-group">
+              <div class="section-label">Уровень ботов</div>
+              <div class="time-chips" id="bot-level-chips">
+                <button class="chip-btn" data-bot-level="easy">Новичок</button>
+                <button class="chip-btn active" data-bot-level="normal">Опытный</button>
+                <button class="chip-btn" data-bot-level="hard">Магнат</button>
+              </div>
+            </div>
           </div>
 
-          <!-- Панель режима «Онлайн» -->
+          <!-- Панель режима «Онлайн» (Создать комнату / Войти по коду + приглашение по ссылке) -->
           <div id="mode-online-panel" class="mode-panel hidden">
-            <div class="online-box">
-              <input id="room-code-input" class="text-input" type="text" maxlength="8" placeholder="Код комнаты (напр. A1B2)" />
-              <div class="online-note">Подключение комнат Firebase активируется на этапе «Онлайн».</div>
+            <!-- Экран выбора действия: Создать комнату / Войти в комнату -->
+            <div id="online-entry-view" class="online-box">
+              <div class="online-split-btns">
+                <button id="btn-create-room" type="button" class="online-action-btn create">Создать комнату</button>
+                <button id="btn-show-join" type="button" class="online-action-btn join">Войти в комнату</button>
+              </div>
+
+              <div id="online-join-form" class="online-join-form hidden">
+                <input id="room-code-input" class="text-input code-input" type="text" maxlength="6" placeholder="КОД КОМНАТЫ" />
+                <button id="btn-join-room" type="button" class="online-action-btn create">Войти</button>
+              </div>
+            </div>
+
+            <!-- Экран активной комнаты (когда комната создана или выполнен вход) -->
+            <div id="online-room-view" class="online-room-card hidden">
+              <div class="room-top-bar">
+                <div>
+                  <span class="room-caption">Код комнаты</span>
+                  <div class="room-code-badge" id="active-room-code">A1B2</div>
+                </div>
+                <div class="room-share-btns">
+                  <button id="btn-copy-code" type="button" class="chip-btn">Код</button>
+                  <button id="btn-copy-link" type="button" class="chip-btn active">Ссылка</button>
+                  <button id="btn-leave-room" type="button" class="chip-btn danger-chip" title="Покинуть комнату">✕</button>
+                </div>
+              </div>
+
+              <div class="section-label" style="margin-top:8px;">Участники в комнате (<span id="room-members-count">1</span>/4)</div>
+              <div id="room-members-list" class="room-members-list"></div>
+
+              <label class="rule-row" style="margin-top:8px;">
+                <span>Добить пустые места ботами</span>
+                <input id="online-fill-bots" type="checkbox" checked />
+              </label>
             </div>
           </div>
 
@@ -937,7 +1103,6 @@ html, body {
 
   <!-- ================= ИГРОВОЙ HUD ================= -->
   <div id="hud" class="hud hidden">
-    <!-- Единая верхняя строка 48px без наложений -->
     <header class="hud-top">
       <button id="players-toggle-btn" class="top-pill active-player-pill" title="Список игроков">
         <span class="player-dot" id="hud-active-dot"></span>
@@ -1003,10 +1168,8 @@ html, body {
       </div>
     </header>
 
-    <!-- Выпадающий список игроков слева -->
     <aside id="players-panel" class="players-panel collapsed"></aside>
 
-    <!-- Правая компактная колонка кнопок -->
     <div class="hud-right-rail">
       <button class="rail-btn" data-drawer="assets" title="Имущество">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
@@ -1023,7 +1186,6 @@ html, body {
       </button>
     </div>
 
-    <!-- Выдвижная правая шторка -->
     <aside id="side-drawer" class="side-drawer hidden">
       <div class="drawer-head">
         <h3 id="drawer-title">Активы</h3>
@@ -1032,7 +1194,6 @@ html, body {
       <div id="drawer-body" class="drawer-body"></div>
     </aside>
 
-    <!-- Модалка осмотра улицы (клик по клетке на 3D-доске) -->
     <div id="tile-modal" class="tile-modal hidden">
       <div class="deed-card">
         <button id="tile-modal-close" class="deed-close">✕</button>
@@ -1045,7 +1206,6 @@ html, body {
       </div>
     </div>
 
-    <!-- Компактный контекстный нижний док (без захламления) -->
     <div class="hud-bottom">
       <div id="status-chip" class="status-chip hidden"></div>
       <div id="action-bar" class="action-bar">
@@ -1056,17 +1216,10 @@ html, body {
     </div>
   </div>
 
-  <!-- ТОСТ-УВЕДОМЛЕНИЕ -->
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-
-// ==================== config.js ====================
+// ===== config.js =====
 // =========================================================
 // Конфигурация игры: 5 городов, 40 клеток, фишки и металлы
 // =========================================================
@@ -1284,7 +1437,7 @@ function getTileTransform(index) {
   return { x: edge, z, w: CORNER_SIZE, d: STREET_WIDTH, rotY: Math.PI / 2, side: 'right' };
 }
 
-// ==================== audio.js ====================
+// ===== audio.js =====
 // =========================================================
 // Синтезатор звуков на Web Audio API (без внешних mp3)
 // =========================================================
@@ -1379,7 +1532,7 @@ class SoundEngine {
 
 const sound = new SoundEngine();
 
-// ==================== tokens.js ====================
+// ===== tokens.js =====
 // =========================================================
 // Пункт 2: Коллекционные 3D-фишки (v1.2)
 // - Скульптурная геометрия: LatheGeometry, ExtrudeGeometry, TubeGeometry, фаски и мелкие детали
@@ -1387,6 +1540,7 @@ const sound = new SoundEngine();
 // - Премиальный 360°-подиум в лобби с мягкими тенями, 3-точечным студийным светом и поддержкой .glb
 // - Жёсткая нормализация по Box3 (maxSpan = 0.72 на доске — фишки не вылезают на соседние клетки)
 // =========================================================
+import * as THREE from 'three';
 
 let dimpleBumpTex = null;
 let brushedRoughTex = null;
@@ -1991,10 +2145,11 @@ class TokenPodium {
   }
 }
 
-// ==================== board.js ====================
+// ===== board.js =====
 // =========================================================
 // Классическая HD-доска 2048x2048, 3D-дома, отели и 3D-кубики
 // =========================================================
+import * as THREE from 'three';
 
 const TEX_SIZE = 2048;
 
@@ -2690,10 +2845,13 @@ class BoardManager {
   }
 }
 
-// ==================== scene.js ====================
+// ===== scene.js =====
 // =========================================================
 // 3D-сцена, небо (День/Закат/Ночь) и умная следящая камера
 // =========================================================
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const TIME_PRESETS = {
   day: {
@@ -2941,7 +3099,7 @@ class SceneManager {
   }
 }
 
-// ==================== city.js ====================
+// ===== city.js =====
 // =========================================================
 // Пункт 1: Городское окружение вокруг доски (v1.1)
 // - Строгое зонирование: доска -> площадь -> кольцевая дорога -> тротуар -> 2 ряда зданий -> 4 достопримечательности
@@ -2949,6 +3107,7 @@ class SceneManager {
 // - Асинхронный загрузчик CC0 .glb-моделей (здания и деревья) с жёсткой фильтрацией и ограничением высоты
 // - 5 уникальных столиц (Москва, Лондон, Нью-Йорк, Париж, Токио) со своими памятниками и атмосферой
 // =========================================================
+import * as THREE from 'three';
 
 // Константы зонирования (доска: -10..+10)
 const GROUND_Y = -0.50;
@@ -4427,492 +4586,43 @@ class CityEnvironment {
   }
 }
 
-// ==================== network.js ====================
+// ===== game.js =====
 // =========================================================
-// Пункт 4: Онлайн-комнаты, приглашения по ссылке и синхронизация (v1.5)
-// - Сначала создаётся комната (хост) или подключается существующая по коду / ссылке (?room=CODE)
-// - Показывает список подключённых игроков в комнате в реальном времени
-// - Поддерживает Firebase Realtime Database и локальный обмен между вкладками (BroadcastChannel + localStorage)
+// Игровой движок (v1.5):
+// - Полные правила Монополии (Шанс/Казна, тюрьма, залоги, аукционы, сделки, банкротство)
+// - 3 уровня сложности ботов: Новичок (easy), Опытный (normal), Магнат (hard)
+// - Поддержка онлайн-комнат (реальные игроки комнаты + опциональные боты)
 // =========================================================
-
-const STORAGE_CFG_KEY = 'monopoly3d_firebase_cfg_v1';
-
-class NetworkManager {
-  constructor() {
-    this.connected = false;
-    this.mode = 'offline'; // 'firebase' | 'broadcast' | 'offline'
-    this.roomCode = null;
-    this.playerId = null;
-    this.isHost = false;
-    this.playersInRoom = [];
-    this.config = this.loadSavedConfig();
-
-    this._pollTimer = null;
-    this._lastStateHash = '';
-    this._lastPlayersHash = '';
-    this._onRemoteState = null;
-    this._onRoomPlayersChange = null;
-    this._channel = null;
-    this._storageListener = null;
-  }
-
-  loadSavedConfig() {
-    try {
-      const raw = localStorage.getItem(STORAGE_CFG_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  saveConfig(cfg) {
-    this.config = cfg;
-    try {
-      if (cfg) localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
-      else localStorage.removeItem(STORAGE_CFG_KEY);
-    } catch {
-      // ignore storage quota errors
-    }
-  }
-
-  hasValidFirebaseConfig(cfg = this.config) {
-    return Boolean(
-      cfg &&
-      cfg.databaseURL &&
-      /^https:\/\/.+\.firebaseio\.com|^https:\/\/.+firebasedatabase\.app/i.test(cfg.databaseURL.trim())
-    );
-  }
-
-  normalizeCode(code) {
-    return (code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10);
-  }
-
-  generateCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let out = '';
-    for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
-    return out;
-  }
-
-  buildInviteLink(code) {
-    const clean = this.normalizeCode(code);
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', clean);
-      return url.toString();
-    } catch {
-      return `?room=${encodeURIComponent(clean)}`;
-    }
-  }
-
-  _baseUrl() {
-    return this.config.databaseURL.trim().replace(/\/+$/, '');
-  }
-
-  _authQuery() {
-    return this.config.apiKey ? `?auth=${encodeURIComponent(this.config.apiKey.trim())}` : '';
-  }
-
-  _roomMetaUrl(code) {
-    const q = this._authQuery();
-    return `${this._baseUrl()}/monopoly3d/rooms/${encodeURIComponent(code)}.json${q}`;
-  }
-
-  _stateUrl(code) {
-    const q = this._authQuery();
-    return `${this._baseUrl()}/monopoly3d/rooms/${encodeURIComponent(code)}/state.json${q}`;
-  }
-
-  _playersUrl(code) {
-    const q = this._authQuery();
-    return `${this._baseUrl()}/monopoly3d/rooms/${encodeURIComponent(code)}/players.json${q}`;
-  }
-
-  _playerSlotUrl(code, pid) {
-    const q = this._authQuery();
-    return `${this._baseUrl()}/monopoly3d/rooms/${encodeURIComponent(code)}/players/${encodeURIComponent(pid)}.json${q}`;
-  }
-
-  async createRoom(customCode, playerInfo, callbacks = {}) {
-    this.disconnect();
-    const code = this.normalizeCode(customCode) || this.generateCode();
-    this.roomCode = code;
-    this._onRemoteState = callbacks.onRemoteState || null;
-    this._onRoomPlayersChange = callbacks.onPlayersChange || null;
-    this.isHost = true;
-    this.playerId = 'host_' + Math.random().toString(36).slice(2, 7);
-
-    const meEntry = {
-      id: this.playerId,
-      name: playerInfo.name || 'Хост',
-      tokenId: playerInfo.tokenId,
-      metalId: playerInfo.metalId,
-      thumb: playerInfo.thumb || '',
-      isHost: true,
-      joinedAt: Date.now()
-    };
-
-    if (this.hasValidFirebaseConfig()) {
-      try {
-        const check = await fetch(this._roomMetaUrl(code));
-        if (!check.ok) {
-          return { ok: false, reason: `Firebase вернул статус ${check.status}. Проверьте Database URL и правила доступа.` };
-        }
-        const existing = await check.json();
-        if (existing && existing.players && Object.keys(existing.players).length > 0 && !customCode) {
-          // Сгенерированный код занят — попробуем ещё раз
-          return this.createRoom(null, playerInfo, callbacks);
-        }
-
-        const roomData = {
-          createdAt: Date.now(),
-          hostId: this.playerId,
-          players: { [this.playerId]: meEntry },
-          state: null
-        };
-        const putRes = await fetch(this._roomMetaUrl(code), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(roomData)
-        });
-        if (!putRes.ok) {
-          return { ok: false, reason: `Не удалось создать комнату в Firebase (статус ${putRes.status}).` };
-        }
-
-        this.connected = true;
-        this.mode = 'firebase';
-        this.playersInRoom = [meEntry];
-        if (this._onRoomPlayersChange) this._onRoomPlayersChange(this.playersInRoom);
-        this._startPolling();
-        return {
-          ok: true,
-          code,
-          mode: 'firebase',
-          isHost: true,
-          inviteUrl: this.buildInviteLink(code),
-          msg: `Комната ${code} создана (Firebase)`
-        };
-      } catch (err) {
-        return { ok: false, reason: `Ошибка сети Firebase: ${err.message || 'нет соединения'}` };
-      }
-    }
-
-    // Резервный режим между вкладками одного браузера
-    this._setupLocalRoomBus(code);
-    const localRoom = {
-      code,
-      hostId: this.playerId,
-      players: { [this.playerId]: meEntry },
-      state: null
-    };
-    this._writeLocalRoom(code, localRoom);
-    this._broadcastMsg({ type: 'room_update', code, room: localRoom });
-
-    this.connected = true;
-    this.mode = 'broadcast';
-    this.playersInRoom = [meEntry];
-    if (this._onRoomPlayersChange) this._onRoomPlayersChange(this.playersInRoom);
-    return {
-      ok: true,
-      code,
-      mode: 'broadcast',
-      isHost: true,
-      inviteUrl: this.buildInviteLink(code),
-      msg: `Комната ${code} создана (режим вкладок)`
-    };
-  }
-
-  async joinRoom(rawCode, playerInfo, callbacks = {}) {
-    this.disconnect();
-    const code = this.normalizeCode(rawCode);
-    if (!code) {
-      return { ok: false, reason: 'Введите код комнаты (например, K7M2P)' };
-    }
-
-    this.roomCode = code;
-    this._onRemoteState = callbacks.onRemoteState || null;
-    this._onRoomPlayersChange = callbacks.onPlayersChange || null;
-    this.isHost = false;
-    this.playerId = 'p_' + Math.random().toString(36).slice(2, 7);
-
-    const meEntry = {
-      id: this.playerId,
-      name: playerInfo.name || 'Игрок',
-      tokenId: playerInfo.tokenId,
-      metalId: playerInfo.metalId,
-      thumb: playerInfo.thumb || '',
-      isHost: false,
-      joinedAt: Date.now()
-    };
-
-    if (this.hasValidFirebaseConfig()) {
-      try {
-        const res = await fetch(this._roomMetaUrl(code));
-        if (!res.ok) {
-          return { ok: false, reason: `Firebase вернул статус ${res.status}. Проверьте Database URL и правила.` };
-        }
-        const roomData = await res.json();
-        if (!roomData || !roomData.players) {
-          return { ok: false, reason: `Комната ${code} не найдена. Проверьте код или создайте новую комнату.` };
-        }
-
-        const currentCount = Object.keys(roomData.players).length;
-        if (currentCount >= 4) {
-          return { ok: false, reason: 'В комнате уже максимум игроков (4/4).' };
-        }
-
-        await fetch(this._playerSlotUrl(code, this.playerId), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(meEntry)
-        });
-
-        this.connected = true;
-        this.mode = 'firebase';
-        const merged = Object.values({ ...roomData.players, [this.playerId]: meEntry });
-        this.playersInRoom = merged;
-        if (this._onRoomPlayersChange) this._onRoomPlayersChange(this.playersInRoom);
-        if (roomData.state && roomData.state.payload && this._onRemoteState) {
-          this._onRemoteState(roomData.state.payload);
-        }
-        this._startPolling();
-        return {
-          ok: true,
-          code,
-          mode: 'firebase',
-          isHost: false,
-          inviteUrl: this.buildInviteLink(code),
-          msg: `Вы вошли в комнату ${code}`
-        };
-      } catch (err) {
-        return { ok: false, reason: `Ошибка подключения к Firebase: ${err.message || 'нет соединения'}` };
-      }
-    }
-
-    // Подключение к локальной комнате (между вкладками браузера)
-    this._setupLocalRoomBus(code);
-    const roomData = this._readLocalRoom(code);
-    if (!roomData) {
-      return { ok: false, reason: `Комната ${code} не найдена в текущей сессии. Создайте её или укажите Firebase URL.` };
-    }
-    const playersObj = roomData.players || {};
-    if (Object.keys(playersObj).length >= 4) {
-      return { ok: false, reason: 'В комнате уже максимум игроков (4/4).' };
-    }
-    playersObj[this.playerId] = meEntry;
-    roomData.players = playersObj;
-    this._writeLocalRoom(code, roomData);
-    this._broadcastMsg({ type: 'room_update', code, room: roomData });
-
-    this.connected = true;
-    this.mode = 'broadcast';
-    this.playersInRoom = Object.values(playersObj);
-    if (this._onRoomPlayersChange) this._onRoomPlayersChange(this.playersInRoom);
-    if (roomData.state && roomData.state.payload && this._onRemoteState) {
-      this._onRemoteState(roomData.state.payload);
-    }
-    return {
-      ok: true,
-      code,
-      mode: 'broadcast',
-      isHost: false,
-      inviteUrl: this.buildInviteLink(code),
-      msg: `Вы вошли в комнату ${code}`
-    };
-  }
-
-  _readLocalRoom(code) {
-    try {
-      const raw = localStorage.getItem(`monopoly3d_room_${code}`);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  _writeLocalRoom(code, data) {
-    try {
-      localStorage.setItem(`monopoly3d_room_${code}`, JSON.stringify(data));
-    } catch {
-      // ignore
-    }
-  }
-
-  _broadcastMsg(msg) {
-    if (this._channel) this._channel.postMessage(msg);
-  }
-
-  _handleLocalRoomSnapshot(roomData) {
-    if (!roomData) return;
-    if (roomData.players) {
-      const list = Object.values(roomData.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-      const hash = JSON.stringify(list.map(x => [x.id, x.name, x.tokenId, x.metalId]));
-      if (hash !== this._lastPlayersHash) {
-        this._lastPlayersHash = hash;
-        this.playersInRoom = list;
-        if (this._onRoomPlayersChange) this._onRoomPlayersChange(this.playersInRoom);
-      }
-    }
-    if (roomData.state && roomData.state.updatedAt) {
-      const sHash = `${roomData.state.updatedAt}_${roomData.state.sender || ''}`;
-      if (sHash !== this._lastStateHash) {
-        this._lastStateHash = sHash;
-        if (roomData.state.sender !== this.playerId && this._onRemoteState) {
-          this._onRemoteState(roomData.state.payload);
-        }
-      }
-    }
-  }
-
-  _setupLocalRoomBus(code) {
-    if (typeof BroadcastChannel !== 'undefined') {
-      this._channel = new BroadcastChannel(`monopoly3d_bus_${code}`);
-      this._channel.onmessage = (ev) => {
-        if (!ev.data || ev.data.code !== code) return;
-        if (ev.data.type === 'room_update' || ev.data.type === 'state_update') {
-          this._handleLocalRoomSnapshot(ev.data.room || this._readLocalRoom(code));
-        }
-      };
-    }
-    this._storageListener = (ev) => {
-      if (ev.key === `monopoly3d_room_${code}` && ev.newValue) {
-        try {
-          this._handleLocalRoomSnapshot(JSON.parse(ev.newValue));
-        } catch {
-          // ignore
-        }
-      }
-    };
-    window.addEventListener('storage', this._storageListener);
-  }
-
-  _startPolling() {
-    this._pollTimer = setInterval(async () => {
-      if (!this.connected || this.mode !== 'firebase' || !this.roomCode) return;
-      try {
-        const res = await fetch(this._roomMetaUrl(this.roomCode));
-        if (!res.ok) return;
-        const roomData = await res.json();
-        if (!roomData) return;
-
-        if (roomData.players) {
-          const list = Object.values(roomData.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-          const pHash = JSON.stringify(list.map(x => [x.id, x.name, x.tokenId, x.metalId]));
-          if (pHash !== this._lastPlayersHash) {
-            this._lastPlayersHash = pHash;
-            this.playersInRoom = list;
-            if (this._onRoomPlayersChange) this._onRoomPlayersChange(this.playersInRoom);
-          }
-        }
-
-        if (roomData.state && roomData.state.updatedAt) {
-          const sHash = `${roomData.state.updatedAt}_${roomData.state.sender || ''}`;
-          if (sHash !== this._lastStateHash) {
-            this._lastStateHash = sHash;
-            if (roomData.state.sender !== this.playerId && this._onRemoteState) {
-              this._onRemoteState(roomData.state.payload);
-            }
-          }
-        }
-      } catch {
-        // transient network error ignored
-      }
-    }, 1100);
-  }
-
-  async syncState(game) {
-    if (!this.connected || !this.roomCode || !game) return;
-    const payload = {
-      cityId: game.cityId,
-      activeIdx: game.activeIdx,
-      phase: game.phase,
-      lastDice: game.lastDice,
-      doublesCount: game.doublesCount,
-      extraTurn: game.extraTurn,
-      goBonus: game.goBonus,
-      logs: game.logs.slice(0, 25),
-      players: game.players.map(p => ({
-        id: p.id,
-        name: p.name,
-        isBot: p.isBot,
-        tokenId: p.tokenId,
-        metalId: p.metalId,
-        thumb: p.thumb,
-        color: p.color,
-        money: p.money,
-        pos: p.pos,
-        inJail: p.inJail,
-        jailTurns: p.jailTurns,
-        jailFreeCards: p.jailFreeCards,
-        bankrupt: p.bankrupt
-      })),
-      tiles: game.tiles.map(t => ({
-        index: t.index,
-        owner: t.owner,
-        houses: t.houses,
-        mortgaged: t.mortgaged
-      }))
-    };
-
-    const envelope = {
-      sender: this.playerId,
-      updatedAt: Date.now(),
-      payload
-    };
-    this._lastStateHash = `${envelope.updatedAt}_${envelope.sender}`;
-
-    if (this.mode === 'broadcast') {
-      const roomData = this._readLocalRoom(this.roomCode) || { code: this.roomCode, players: {} };
-      roomData.state = envelope;
-      this._writeLocalRoom(this.roomCode, roomData);
-      this._broadcastMsg({ type: 'state_update', code: this.roomCode, room: roomData });
-      return;
-    }
-
-    if (this.mode === 'firebase') {
-      try {
-        await fetch(this._stateUrl(this.roomCode), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(envelope)
-        });
-      } catch {
-        // ignore transient network error
-      }
-    }
-  }
-
-  disconnect() {
-    this.connected = false;
-    this.mode = 'offline';
-    this.playersInRoom = [];
-    this._lastPlayersHash = '';
-    if (this._pollTimer) {
-      clearInterval(this._pollTimer);
-      this._pollTimer = null;
-    }
-    if (this._channel) {
-      this._channel.close();
-      this._channel = null;
-    }
-    if (this._storageListener) {
-      window.removeEventListener('storage', this._storageListener);
-      this._storageListener = null;
-    }
-  }
-}
-
-// ==================== game.js ====================
-// =========================================================
-// Пункт 4: Полные правила, уровни ботов и онлайн-комнаты (v1.5)
-// - Карты «Шанс» и «Общественная казна» (16 + 16, перемешивание)
-// - Тюрьма (дубли, 3 дубля подряд, выкуп 50, карта освобождения, 3 хода)
-// - Монополии, рента ж/д (25/50/100/200) и комм. служб (4x/10x), удвоение ренты
-// - Залог (ипотека 50%) и выкуп (+10%), равномерное строительство и продажа домов
-// - Аукционы при отказе от покупки, сделки с умной оценкой ботов, банкротство и победа
-// =========================================================
+import * as THREE from 'three';
 
 const BOT_NAMES = ['Виктор', 'Елена', 'Артур'];
+
+const BOT_PROFILES = {
+  easy: {
+    label: 'Новичок',
+    buyReserve: 340,
+    buyProb: 0.68,
+    auctionCapMult: 0.85,
+    buildReserve: 550,
+    tradeMinRatio: 0.78
+  },
+  normal: {
+    label: 'Опытный',
+    buyReserve: 160,
+    buyProb: 0.92,
+    auctionCapMult: 1.12,
+    buildReserve: 340,
+    tradeMinRatio: 0.96
+  },
+  hard: {
+    label: 'Магнат',
+    buyReserve: 60,
+    buyProb: 1.0,
+    auctionCapMult: 1.35,
+    buildReserve: 180,
+    tradeMinRatio: 1.15
+  }
+};
 
 const CHANCE_CARDS = [
   { text: 'Отправляйтесь на СТАРТ и получите бонус за проход.', action: 'goto', target: 0 },
@@ -4964,13 +4674,14 @@ class GameEngine {
     this.tiles = buildBoardTiles(this.cityId);
     this.players = [];
     this.activeIdx = 0;
+    this.localClientId = null;
+    this.botLevel = 'normal';
     this.phase = 'idle'; // 'idle' | 'rolling' | 'moving' | 'action' | 'auction' | 'gameover'
     this.lastDice = [1, 1];
     this.doublesCount = 0;
     this.extraTurn = false;
     this.logs = [];
     this.goBonus = 200;
-    this.botDifficulty = 'normal'; // 'easy' | 'normal' | 'hard'
     this.chanceDeck = shuffle(CHANCE_CARDS);
     this.chestDeck = shuffle(CHEST_CARDS);
     this.auction = null;
@@ -4979,7 +4690,6 @@ class GameEngine {
     this.tokensGroup = new THREE.Group();
     this.sceneMgr.scene.add(this.tokensGroup);
 
-    // Кольцо подсветки строго внутри клетки
     this.activeRing = new THREE.Mesh(
       new THREE.RingGeometry(0.30, 0.37, 32),
       new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
@@ -5002,10 +4712,48 @@ class GameEngine {
     return this.players.filter(p => !p.bankrupt);
   }
 
-  startOnlineMatch({ playerName, tokenId, metalId, cityId, roomPlayers, startMoney, goBonus, thumbs, isHost }) {
+  get localPlayer() {
+    if (this.localClientId) {
+      const found = this.players.find(p => p.clientId === this.localClientId);
+      if (found) return found;
+    }
+    return this.players[0] || null;
+  }
+
+  isLocalTurn() {
+    const p = this.activePlayer;
+    if (!p || p.isBot || p.bankrupt) return false;
+    if (this.network && this.network.inRoom && p.clientId) {
+      return p.clientId === this.network.clientId;
+    }
+    return true;
+  }
+
+  setNetwork(network) {
+    this.network = network;
+    this.localClientId = network ? network.clientId : null;
+    this._syncHook = () => {
+      if (this.network && this.network.inRoom) {
+        this.network.syncState(this);
+      }
+    };
+  }
+
+  startNewMatch({
+    playerName,
+    tokenId,
+    metalId,
+    cityId,
+    botCount = 3,
+    botLevel = 'normal',
+    startMoney = 1500,
+    goBonus = 200,
+    thumbs = {},
+    roomMembers = null
+  }) {
     this.cityId = cityId;
+    this.botLevel = BOT_PROFILES[botLevel] ? botLevel : 'normal';
     this.goBonus = Number(goBonus) || 200;
-    this.botDifficulty = botDifficulty || 'normal';
     this.tiles = buildBoardTiles(cityId).map(t => ({ ...t, mortgaged: false }));
     this.boardMgr.updateTexture(this.tiles, cityId);
     this.cityEnv.buildCity(cityId);
@@ -5020,26 +4768,21 @@ class GameEngine {
     this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
     this.tiles.forEach(t => this.boardMgr.updateTileStructures(t, null));
 
-    const list = Array.isArray(roomPlayers) && roomPlayers.length ? roomPlayers : [{
-      id: 'local_1',
-      name: playerName || 'Игрок 1',
-      tokenId,
-      metalId,
-      thumb: thumbs[tokenId]
-    }];
+    const usedTokens = new Set();
+    const allTokenIds = TOKENS.map(t => t.id);
 
-    this.players = list.slice(0, 4).map((rp, idx) => {
-      const tId = rp.tokenId || tokenId;
-      const mId = rp.metalId || metalId;
+    const makePlayer = (id, name, isBot, tId, mId, clientId = null, level = this.botLevel) => {
+      usedTokens.add(tId);
       return {
-        id: idx,
-        remoteId: rp.id || null,
-        name: rp.name || `Игрок ${idx + 1}`,
-        isBot: false,
+        id,
+        clientId,
+        name,
+        isBot,
+        botLevel: isBot ? level : null,
         tokenId: tId,
         metalId: mId,
-        thumb: rp.thumb || thumbs[tId] || thumbs[tokenId],
-        color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+        thumb: thumbs[tId] || '',
+        color: PLAYER_COLORS[id % PLAYER_COLORS.length],
         money: Number(startMoney) || 1500,
         pos: 0,
         inJail: false,
@@ -5048,63 +4791,28 @@ class GameEngine {
         bankrupt: false,
         mesh: null
       };
-    });
+    };
 
-    this.players.forEach(p => {
-      p.mesh = createTokenMesh(p.tokenId, p.metalId, 0.72);
-      this.tokensGroup.add(p.mesh);
-    });
+    this.players = [];
 
-    this.activeIdx = 0;
-    this.phase = 'idle';
-    this._layoutTokensOnTiles();
-    this._focusActivePlayer();
+    if (Array.isArray(roomMembers) && roomMembers.length > 0) {
+      roomMembers.slice(0, 4).forEach((m, idx) => {
+        const chosenToken = usedTokens.has(m.tokenId)
+          ? (allTokenIds.find(id => !usedTokens.has(id)) || m.tokenId)
+          : m.tokenId;
+        this.players.push(makePlayer(idx, m.name || `Игрок ${idx + 1}`, false, chosenToken, m.metalId || 'gold', m.clientId));
+      });
+    } else {
+      this.players.push(makePlayer(0, playerName || 'Игрок 1', false, tokenId, metalId, this.localClientId));
+    }
 
-    this.addLog(`Онлайн-партия началась (${this.players.length} чел.)! Город: ${CITIES[cityId].name}.`);
-    this.ui.renderAll(this);
-    if (this._syncHook && isHost) this._syncHook();
-  }
-
-  startNewMatch({ playerName, tokenId, metalId, cityId, botCount, botDifficulty, startMoney, goBonus, thumbs }) {
-    this.cityId = cityId;
-    this.goBonus = Number(goBonus) || 200;
-    this.tiles = buildBoardTiles(cityId).map(t => ({ ...t, mortgaged: false }));
-    this.boardMgr.updateTexture(this.tiles, cityId);
-    this.cityEnv.buildCity(cityId);
-    this.logs = [];
-    this.chanceDeck = shuffle(CHANCE_CARDS);
-    this.chestDeck = shuffle(CHEST_CARDS);
-    this.auction = null;
-    this.winner = null;
-    this.doublesCount = 0;
-    this.extraTurn = false;
-
-    this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
-    this.tiles.forEach(t => this.boardMgr.updateTileStructures(t, null));
-
-    const usedTokens = new Set([tokenId]);
-    const freeTokens = TOKENS.map(t => t.id).filter(id => !usedTokens.has(id));
-
-    const makePlayer = (id, name, isBot, tId, mId) => ({
-      id, name, isBot,
-      tokenId: tId,
-      metalId: mId,
-      thumb: thumbs[tId],
-      color: PLAYER_COLORS[id],
-      money: Number(startMoney) || 1500,
-      pos: 0,
-      inJail: false,
-      jailTurns: 0,
-      jailFreeCards: 0,
-      bankrupt: false,
-      mesh: null
-    });
-
-    this.players = [makePlayer(0, playerName || 'Игрок 1', false, tokenId, metalId)];
-    for (let i = 0; i < botCount; i++) {
+    const freeTokens = allTokenIds.filter(id => !usedTokens.has(id));
+    const botsToAdd = Math.max(0, Math.min(4 - this.players.length, Number(botCount) || 0));
+    for (let i = 0; i < botsToAdd; i++) {
       const bToken = freeTokens[i % freeTokens.length];
       const bMetal = METALS[(i + 2) % METALS.length].id;
-      this.players.push(makePlayer(i + 1, BOT_NAMES[i], true, bToken, bMetal));
+      const nextId = this.players.length;
+      this.players.push(makePlayer(nextId, BOT_NAMES[i % BOT_NAMES.length], true, bToken, bMetal, null, this.botLevel));
     }
 
     this.players.forEach(p => {
@@ -5117,9 +4825,90 @@ class GameEngine {
     this._layoutTokensOnTiles();
     this._focusActivePlayer();
 
-    this.addLog(`Партия началась! Город: ${CITIES[cityId].name}.`);
+    const lvlLabel = BOT_PROFILES[this.botLevel].label;
+    this.addLog(`Партия началась! Город: ${CITIES[cityId].name}${botsToAdd > 0 ? ` · Боты: ${lvlLabel}` : ''}.`);
     this.ui.renderAll(this);
     if (this._syncHook) this._syncHook();
+  }
+
+  serializeState() {
+    return {
+      cityId: this.cityId,
+      botLevel: this.botLevel,
+      activeIdx: this.activeIdx,
+      phase: this.phase,
+      lastDice: this.lastDice,
+      doublesCount: this.doublesCount,
+      extraTurn: this.extraTurn,
+      goBonus: this.goBonus,
+      logs: this.logs.slice(0, 30),
+      players: this.players.map(p => ({
+        id: p.id,
+        clientId: p.clientId,
+        name: p.name,
+        isBot: p.isBot,
+        botLevel: p.botLevel,
+        tokenId: p.tokenId,
+        metalId: p.metalId,
+        thumb: p.thumb,
+        color: p.color,
+        money: p.money,
+        pos: p.pos,
+        inJail: p.inJail,
+        jailTurns: p.jailTurns,
+        jailFreeCards: p.jailFreeCards,
+        bankrupt: p.bankrupt
+      })),
+      tiles: this.tiles.map(t => ({
+        index: t.index,
+        owner: t.owner,
+        houses: t.houses,
+        mortgaged: t.mortgaged
+      }))
+    };
+  }
+
+  applyRemoteState(remote, thumbsMap = null) {
+    if (!remote || !Array.isArray(remote.players) || !Array.isArray(remote.tiles)) return;
+    if (remote.cityId && remote.cityId !== this.cityId) {
+      this.cityId = remote.cityId;
+      const fresh = buildBoardTiles(this.cityId);
+      this.tiles.forEach((t, i) => { t.name = fresh[i].name; });
+      this.boardMgr.updateTexture(this.tiles, this.cityId);
+      this.cityEnv.buildCity(this.cityId);
+    }
+
+    this.botLevel = remote.botLevel || this.botLevel;
+    this.activeIdx = remote.activeIdx ?? 0;
+    this.phase = remote.phase || 'idle';
+    this.lastDice = remote.lastDice || [1, 1];
+    this.doublesCount = remote.doublesCount ?? 0;
+    this.extraTurn = Boolean(remote.extraTurn);
+    this.goBonus = remote.goBonus ?? 200;
+    if (Array.isArray(remote.logs)) this.logs = remote.logs.slice();
+
+    remote.tiles.forEach(rt => {
+      const tile = this.tiles[rt.index];
+      if (!tile) return;
+      tile.owner = rt.owner ?? null;
+      tile.houses = rt.houses ?? 0;
+      tile.mortgaged = Boolean(rt.mortgaged);
+      const ownerColor = tile.owner !== null && remote.players[tile.owner] ? remote.players[tile.owner].color : null;
+      this.boardMgr.updateTileStructures(tile, ownerColor);
+    });
+
+    this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
+    this.players = remote.players.map(rp => {
+      const mesh = createTokenMesh(rp.tokenId, rp.metalId, 0.72);
+      mesh.visible = !rp.bankrupt;
+      this.tokensGroup.add(mesh);
+      const thumb = rp.thumb || (thumbsMap && thumbsMap[rp.tokenId]) || '';
+      return { ...rp, thumb, mesh };
+    });
+
+    this._layoutTokensOnTiles();
+    this._focusActivePlayer();
+    this.ui.renderAll(this);
   }
 
   switchCityLive(cityId) {
@@ -5133,7 +4922,6 @@ class GameEngine {
     if (this._syncHook) this._syncHook();
   }
 
-  // -------------------- Позиционирование фишек --------------------
   _getSlotPos(tileIndex, slotIdx, totalOnTile) {
     const tr = getTileTransform(tileIndex);
     const spread = totalOnTile <= 1 ? 0 : 0.36;
@@ -5222,7 +5010,6 @@ class GameEngine {
     if (!this.ownsFullGroup(playerId, tile.group)) return false;
     const groupTiles = this.getGroupTiles(tile.group);
     if (groupTiles.some(t => t.mortgaged)) return false;
-    // Правило равномерной застройки: нельзя строить, если на другой улице группы меньше домов
     const minH = Math.min(...groupTiles.map(t => t.houses));
     if (tile.houses > minH) return false;
     const p = this.players[playerId];
@@ -5311,7 +5098,6 @@ class GameEngine {
     return true;
   }
 
-  // -------------------- Тюрьма --------------------
   payJailFine() {
     const p = this.activePlayer;
     if (!p || !p.inJail || this.phase !== 'idle' || p.money < 50) return;
@@ -5347,7 +5133,6 @@ class GameEngine {
     this.addLog(`${p.name} отправляется в тюрьму!`);
   }
 
-  // -------------------- Ход и бросок кубиков --------------------
   async rollTurn() {
     if (this.phase !== 'idle') return;
     const p = this.activePlayer;
@@ -5368,7 +5153,6 @@ class GameEngine {
     this.ui.setStatusChip(`${p.name}: ${d1} + ${d2} = ${steps}${isDouble ? ' (ДУБЛЬ!)' : ''}`);
     await new Promise(r => setTimeout(r, 650));
 
-    // Логика выхода из тюрьмы
     if (p.inJail) {
       if (isDouble) {
         p.inJail = false;
@@ -5386,7 +5170,7 @@ class GameEngine {
           this.sceneMgr.setFocusPhase('idle');
           this.phase = 'action';
           this.ui.renderAll(this);
-    if (this._syncHook) this._syncHook();
+          if (this._syncHook) this._syncHook();
           if (p.isBot) setTimeout(() => this.endTurn(), 750);
           return;
         }
@@ -5399,7 +5183,7 @@ class GameEngine {
         this.sceneMgr.setFocusPhase('idle');
         this.phase = 'action';
         this.ui.renderAll(this);
-    if (this._syncHook) this._syncHook();
+        if (this._syncHook) this._syncHook();
         if (p.isBot) setTimeout(() => this.endTurn(), 800);
         return;
       }
@@ -5489,7 +5273,6 @@ class GameEngine {
     }
   }
 
-  // -------------------- Карты Шанс и Общественная казна --------------------
   async _drawCard(p, deckType) {
     const deck = deckType === 'chance' ? this.chanceDeck : this.chestDeck;
     if (!deck.length) {
@@ -5500,8 +5283,7 @@ class GameEngine {
     const title = deckType === 'chance' ? 'ШАНС' : 'ОБЩЕСТВЕННАЯ КАЗНА';
     this.addLog(`${p.name} тянет карту (${title}): ${card.text}`);
 
-    // Показываем красивую карточку игроку (для ботов — короткий тост)
-    if (!p.isBot) {
+    if (!p.isBot && this.isLocalTurn()) {
       await this.ui.showCardModal(title, card.text, deckType === 'chance' ? '#f97316' : '#0284c7');
     } else {
       this.ui.showToast(`${title}: ${card.text}`);
@@ -5550,7 +5332,6 @@ class GameEngine {
     }
   }
 
-  // -------------------- Оплата, ликвидация и банкротство --------------------
   _chargePlayer(payer, amount, creditor, reason) {
     if (payer.bankrupt) return;
     payer.money -= amount;
@@ -5558,7 +5339,6 @@ class GameEngine {
     sound.playCash();
     this.addLog(`${payer.name} заплатил ${this.currency}${amount}${creditor ? ` игроку ${creditor.name}` : ''} (${reason}).`);
 
-    // Если ушли в минус — пробуем автоматически продать дома / заложить активы
     if (payer.money < 0) {
       this._tryAutoLiquidate(payer);
     }
@@ -5568,7 +5348,6 @@ class GameEngine {
   }
 
   _tryAutoLiquidate(p) {
-    // 1. Продаём дома
     let changed = true;
     while (p.money < 0 && changed) {
       changed = false;
@@ -5584,7 +5363,6 @@ class GameEngine {
         }
       }
     }
-    // 2. Закладываем улицы
     const unmortgaged = this.tiles.filter(t => t.owner === p.id && !t.mortgaged && t.price).sort((a, b) => a.price - b.price);
     for (const t of unmortgaged) {
       if (p.money >= 0) break;
@@ -5616,14 +5394,13 @@ class GameEngine {
       this.phase = 'gameover';
       this.winner = alive[0] || null;
       this.ui.renderAll(this);
-    if (this._syncHook) this._syncHook();
+      if (this._syncHook) this._syncHook();
       if (this.winner) {
         this.ui.showVictoryModal(this.winner, this.currency);
       }
     }
   }
 
-  // -------------------- Покупка и Аукцион --------------------
   canBuyCurrent() {
     const p = this.activePlayer;
     if (!p || this.phase !== 'action') return false;
@@ -5677,10 +5454,11 @@ class GameEngine {
     this.ui.openAuctionModal(this);
 
     if (bidder.isBot) {
+      const prof = BOT_PROFILES[bidder.botLevel || this.botLevel] || BOT_PROFILES.normal;
       setTimeout(() => {
         if (!this.auction) return;
         const tile = this.tiles[a.tileIndex];
-        const maxWilling = Math.min(bidder.money - 120, Math.floor(tile.price * 1.15));
+        const maxWilling = Math.min(bidder.money - prof.buyReserve, Math.floor(tile.price * prof.auctionCapMult));
         const nextBid = a.highestBidder === null ? a.highestBid : a.highestBid + 20;
         if (nextBid <= maxWilling) {
           this.placeAuctionBid(bidder.id, nextBid);
@@ -5734,7 +5512,6 @@ class GameEngine {
     }
   }
 
-  // -------------------- Сделки (Обмен улицами и деньгами) --------------------
   proposeTrade({ fromId, toId, offerTileIds, requestTileIds, offerCash, requestCash }) {
     const from = this.players[fromId];
     const to = this.players[toId];
@@ -5744,14 +5521,21 @@ class GameEngine {
     const offerVal = offerTileIds.reduce((s, id) => s + (this.tiles[id].price || 0), 0) + offerCash;
     const reqVal   = requestTileIds.reduce((s, id) => s + (this.tiles[id].price || 0), 0) + requestCash;
 
-    // Умная оценка ботом: бот требует хотя бы справедливую цену (или больше, если у игрока собирается монополия)
     if (to.isBot) {
-      if (offerVal < reqVal * 0.95) {
-        return { ok: false, msg: `${to.name} отклонил сделку: предложение слишком невыгодно.` };
+      const prof = BOT_PROFILES[to.botLevel || this.botLevel] || BOT_PROFILES.normal;
+      // Магнат оценивает выше, если сделка даёт игроку монополию
+      const givesMonopoly = requestTileIds.some(id => {
+        const g = this.tiles[id].group;
+        if (!g || g === 'rail' || g === 'util') return false;
+        const gTiles = this.getGroupTiles(g);
+        return gTiles.every(gt => gt.owner === from.id || requestTileIds.includes(gt.index));
+      });
+      const ratio = prof.tradeMinRatio + (givesMonopoly && to.botLevel === 'hard' ? 0.25 : 0);
+      if (offerVal < reqVal * ratio) {
+        return { ok: false, msg: `${to.name} (${prof.label}) отклонил сделку: нужно более выгодное предложение.` };
       }
     }
 
-    // Применяем обмен
     from.money = from.money - offerCash + requestCash;
     to.money   = to.money   + offerCash - requestCash;
     offerTileIds.forEach(id => {
@@ -5770,10 +5554,8 @@ class GameEngine {
     return { ok: true, msg: 'Сделка успешно завершена!' };
   }
 
-  // -------------------- Завершение хода и умный ИИ ботов --------------------
   endTurn() {
     if (this.phase !== 'action') return;
-    // Если текущая клетка свободна и игрок не купил её — запускаем аукцион!
     if (this.canBuyCurrent() && !this.activePlayer.isBot) {
       this.startAuctionForCurrent();
       return;
@@ -5788,12 +5570,11 @@ class GameEngine {
       this.phase = 'idle';
       this.addLog(`${this.activePlayer.name} ходит ещё раз за дубль!`);
       this.ui.renderAll(this);
-    if (this._syncHook) this._syncHook();
+      if (this._syncHook) this._syncHook();
       if (this.activePlayer.isBot) setTimeout(() => this.rollTurn(), 700);
       return;
     }
 
-    // Ищем следующего не-банкрота
     for (let i = 1; i <= this.players.length; i++) {
       const next = (this.activeIdx + i) % this.players.length;
       if (!this.players[next].bankrupt) {
@@ -5815,98 +5596,42 @@ class GameEngine {
   }
 
   _runBotPreRoll(bot) {
+    const prof = BOT_PROFILES[bot.botLevel || this.botLevel] || BOT_PROFILES.normal;
     if (bot.inJail) {
       if (bot.jailFreeCards > 0) this.useJailFreeCard();
-      else if (bot.money >= 250) this.payJailFine();
+      else if (bot.money >= prof.buyReserve + 50) this.payJailFine();
     }
     this.rollTurn();
   }
 
   _runBotTurn(bot, tile) {
-    const diff = this.botDifficulty || 'normal';
-    const reserveCash = diff === 'hard' ? 80 : (diff === 'easy' ? 320 : 160);
-    const buildReserve = diff === 'hard' ? 180 : (diff === 'easy' ? 600 : 350);
+    const prof = BOT_PROFILES[bot.botLevel || this.botLevel] || BOT_PROFILES.normal;
 
-    // 1. Покупка или аукцион
     if (this.canBuyCurrent()) {
-      const canAfford = diff === 'hard'
-        ? bot.money >= tile.price + reserveCash
-        : (diff === 'easy' ? bot.money - tile.price >= reserveCash && Math.random() > 0.35 : bot.money - tile.price >= reserveCash);
-      if (canAfford) {
+      const wantsBuy = bot.money - tile.price >= prof.buyReserve && Math.random() <= prof.buyProb;
+      if (wantsBuy) {
         this.buyCurrentTile();
-      } else if (diff !== 'easy') {
+      } else {
         this.startAuctionForCurrent();
         return;
       }
     }
-    // 2. Выкуп залогов при достаточном капитале
-    if (bot.money > reserveCash + 250) {
+
+    if (bot.money > prof.buildReserve + 120) {
       const mTile = this.tiles.find(t => t.owner === bot.id && t.mortgaged && this.canUnmortgage(t, bot.id));
       if (mTile) this.unmortgageTile(mTile.index);
     }
-    // 3. Строительство домов на монополиях
-    if (bot.money > buildReserve) {
+
+    // Магнат строит сразу несколько домов при наличии средств, Опытный — по 1 за ход
+    const maxBuilds = (bot.botLevel || this.botLevel) === 'hard' ? 3 : 1;
+    for (let b = 0; b < maxBuilds; b++) {
+      if (bot.money <= prof.buildReserve) break;
       const buildable = this.tiles.filter(t => this.canBuildOn(t, bot.id));
-      if (buildable.length) {
-        // Сложный бот выбирает клетку с максимальной следующей рентой
-        buildable.sort((a, b) => (b.rent?.[b.houses + 1] || 0) - (a.rent?.[a.houses + 1] || 0));
-        this.buildHouseOnTile(buildable[0].index);
-      }
+      if (!buildable.length) break;
+      this.buildHouseOnTile(buildable[0].index);
     }
+
     setTimeout(() => this._advanceTurn(), 700);
-  }
-
-  setNetwork(network) {
-    this.network = network;
-    this._syncHook = () => {
-      if (this.network && this.network.connected) {
-        this.network.syncState(this);
-      }
-    };
-  }
-
-  applyRemoteState(remote) {
-    if (!remote || !Array.isArray(remote.players) || !Array.isArray(remote.tiles)) return;
-    if (remote.cityId && remote.cityId !== this.cityId) {
-      this.cityId = remote.cityId;
-      const fresh = buildBoardTiles(this.cityId);
-      this.tiles.forEach((t, i) => { t.name = fresh[i].name; });
-      this.boardMgr.updateTexture(this.tiles, this.cityId);
-      this.cityEnv.buildCity(this.cityId);
-    }
-
-    this.activeIdx = remote.activeIdx ?? 0;
-    this.phase = remote.phase || 'idle';
-    this.lastDice = remote.lastDice || [1, 1];
-    this.doublesCount = remote.doublesCount ?? 0;
-    this.extraTurn = Boolean(remote.extraTurn);
-    this.goBonus = remote.goBonus ?? 200;
-    if (Array.isArray(remote.logs)) this.logs = remote.logs.slice();
-
-    // Обновляем клетки и 3D-дома
-    remote.tiles.forEach(rt => {
-      const tile = this.tiles[rt.index];
-      if (!tile) return;
-      tile.owner = rt.owner ?? null;
-      tile.houses = rt.houses ?? 0;
-      tile.mortgaged = Boolean(rt.mortgaged);
-      const ownerColor = tile.owner !== null && remote.players[tile.owner] ? remote.players[tile.owner].color : null;
-      this.boardMgr.updateTileStructures(tile, ownerColor);
-    });
-
-    // Перестраиваем или обновляем фишки игроков
-    this.players.forEach(p => { if (p.mesh) this.tokensGroup.remove(p.mesh); });
-    this.players = remote.players.map(rp => {
-      const mesh = createTokenMesh(rp.tokenId, rp.metalId, 0.72);
-      mesh.visible = !rp.bankrupt;
-      this.tokensGroup.add(mesh);
-      return { ...rp, mesh };
-    });
-
-    this._layoutTokensOnTiles();
-    this._focusActivePlayer();
-    this.ui.renderAll(this);
-    if (this._syncHook) this._syncHook();
   }
 
   addLog(msg) {
@@ -5917,14 +5642,19 @@ class GameEngine {
   }
 }
 
-// ==================== ui.js ====================
+// ===== ui.js =====
 // =========================================================
-// Пункт 4: Полные правила, уровни ботов, цвета в обмене и онлайн-комнаты (v1.5)
-// - Модалки Шанс/Казна, Аукциона и Победы
-// - Управление залогом, выкупом, строительством и продажей домов в карточке улицы
-// - Кнопки выхода из тюрьмы (штраф 50 / карта освобождения) в нижнем баре
-// - Интерактивная шторка «Сделка» (выбор соперника, улиц и доплаты)
+// Интерфейс (v1.5):
+// - Лобби, HUD, выдвижные шторки, модалки событий и аукциона
+// - Во вкладке «Сделка (обмен)» отображаются цвета игроков и цветовые полосы улиц
+// - Блокировка кнопок хода, если в онлайне сейчас ход другого игрока
 // =========================================================
+
+const BOT_LEVEL_LABELS = {
+  easy: 'Новичок',
+  normal: 'Опытный',
+  hard: 'Магнат'
+};
 
 class UIController {
   constructor() {
@@ -5965,7 +5695,6 @@ class UIController {
   }
 
   _injectDynamicModals() {
-    // Динамические модалки (Шанс/Казна, Аукцион, Победа), чтобы не требовать ручной правки HTML
     const wrap = document.createElement('div');
     wrap.innerHTML = `
       <div id="event-modal" class="tile-modal hidden">
@@ -5997,60 +5726,6 @@ class UIController {
     this.el.aucTitle = document.getElementById('auc-title');
     this.el.aucBody = document.getElementById('auc-body');
     this.el.aucActions = document.getElementById('auc-actions');
-    this._setupOnlineLobbyPanel();
-  }
-
-  _setupOnlineLobbyPanel() {
-    const botsPanel = document.getElementById('mode-bots-panel');
-    if (botsPanel && !document.getElementById('bot-difficulty-select')) {
-      const row = document.createElement('div');
-      row.className = 'field-group';
-      row.innerHTML = `
-        <div class="section-label">Уровень ботов</div>
-        <select id="bot-difficulty-select" class="mini-select" style="width:100%;padding:8px 10px;font-size:13px;">
-          <option value="easy">Лёгкий (осторожный ИИ)</option>
-          <option value="normal" selected>Средний (сбалансированный ИИ)</option>
-          <option value="hard">Сложный (агрессивный монополист)</option>
-        </select>
-      `;
-      botsPanel.appendChild(row);
-    }
-
-    const panel = document.getElementById('mode-online-panel');
-    if (!panel) return;
-    panel.innerHTML = `
-      <div class="online-box" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="pop-grid-3" style="grid-template-columns:1fr 1fr;gap:6px;">
-          <button id="online-action-create" type="button" class="pop-btn active">Создать комнату</button>
-          <button id="online-action-join" type="button" class="pop-btn">Войти в комнату</button>
-        </div>
-
-        <div style="display:flex;gap:6px;">
-          <input id="room-code-input" class="text-input" type="text" maxlength="10" placeholder="Код комнаты (напр. K7M2P)" style="flex:1;text-transform:uppercase;" />
-          <button id="online-connect-btn" type="button" class="chip-btn active" style="white-space:nowrap;">Создать</button>
-        </div>
-
-        <div id="room-invite-box" class="hidden" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;">
-            <span>Код: <strong id="room-active-code" style="color:#facc15;letter-spacing:1px;">—</strong></span>
-            <button id="copy-invite-btn" type="button" class="chip-btn" style="padding:4px 9px;font-size:11px;">Копировать ссылку</button>
-          </div>
-          <div id="room-players-list" style="display:flex;flex-wrap:wrap;gap:5px;font-size:11px;color:#cbd5e1;"></div>
-        </div>
-
-        <details style="font-size:12px;color:#94a3b8;">
-          <summary style="cursor:pointer;">Настройки Firebase (для игры по сети)</summary>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
-            <input id="fb-db-url-input" class="text-input" type="url" placeholder="Firebase Realtime DB URL (https://...firebaseio.com)" style="font-size:12px;padding:7px 9px;" />
-            <input id="fb-api-key-input" class="text-input" type="text" placeholder="Web API Key (необязательно)" style="font-size:12px;padding:7px 9px;" />
-            <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;">
-              <button id="fb-save-cfg-btn" type="button" class="chip-btn">Сохранить конфиг</button>
-              <span id="online-status-text" class="online-note" style="margin:0;">Режим вкладок</span>
-            </div>
-          </div>
-        </details>
-      </div>
-    `;
   }
 
   showCardModal(title, text, headerColor) {
@@ -6093,7 +5768,10 @@ class UIController {
     `;
 
     this.el.aucActions.innerHTML = '';
-    if (curBidder && !curBidder.isBot) {
+    const canLocalBid = curBidder && !curBidder.isBot &&
+      (!game.network?.inRoom || !curBidder.clientId || curBidder.clientId === game.network.clientId);
+
+    if (canLocalBid) {
       const nextBid = a.highestBidder === null ? a.highestBid : a.highestBid + 20;
       const b1 = document.createElement('button');
       b1.className = 'deed-btn';
@@ -6108,7 +5786,7 @@ class UIController {
 
       this.el.aucActions.append(b1, b2);
     } else {
-      this.el.aucActions.innerHTML = '<div style="width:100%;text-align:center;font-size:12px;color:#475569;">Бот обдумывает ставку…</div>';
+      this.el.aucActions.innerHTML = '<div style="width:100%;text-align:center;font-size:12px;color:#475569;">Ожидание ставки соперника…</div>';
     }
     this.el.auctionModal.classList.remove('hidden');
   }
@@ -6204,7 +5882,8 @@ class UIController {
       card.className = `player-card ${idx === game.activeIdx ? 'active' : ''}`;
       card.style.borderLeftColor = pl.color;
       if (pl.bankrupt) card.style.opacity = '0.45';
-      const tag = pl.bankrupt ? ' · Банкрот' : (pl.inJail ? ' · Тюрьма' : (pl.isBot ? ' · ИИ' : ''));
+      const botTag = pl.isBot ? ` · ${BOT_LEVEL_LABELS[pl.botLevel] || 'ИИ'}` : '';
+      const tag = pl.bankrupt ? ' · Банкрот' : (pl.inJail ? ' · Тюрьма' : botTag);
       card.innerHTML = `
         <img src="${pl.thumb || ''}" alt="" />
         <div class="pc-info">
@@ -6226,15 +5905,13 @@ class UIController {
 
   renderActions(game) {
     const p = game.activePlayer;
-    const isHuman = p && !p.isBot && !p.bankrupt;
-    const canBuy = isHuman && game.canBuyCurrent();
+    const isMyTurn = game.isLocalTurn();
+    const canBuy = isMyTurn && game.canBuyCurrent();
     const tile = p ? game.tiles[p.pos] : null;
 
-    // Убираем временные кнопки тюрьмы перед перерисовкой
     this.el.actionBar.querySelectorAll('.btn-jail-tmp').forEach(b => b.remove());
 
-    // Если игрок в тюрьме перед броском — добавляем компактную кнопку выкупа/карты
-    if (isHuman && game.phase === 'idle' && p.inJail) {
+    if (isMyTurn && game.phase === 'idle' && p.inJail) {
       if (p.jailFreeCards > 0) {
         const b = document.createElement('button');
         b.className = 'btn-action btn-buy btn-jail-tmp';
@@ -6251,8 +5928,10 @@ class UIController {
     }
 
     this.el.btnRoll.classList.toggle('hidden', game.phase !== 'idle');
-    this.el.btnRoll.disabled = !isHuman;
-    this.el.btnRoll.textContent = (p && p.inJail) ? 'Бросить (дубль)' : 'Бросить кубики';
+    this.el.btnRoll.disabled = !isMyTurn;
+    this.el.btnRoll.textContent = !isMyTurn && p
+      ? `Ход: ${p.name}`
+      : ((p && p.inJail) ? 'Бросить (дубль)' : 'Бросить кубики');
 
     this.el.btnBuy.classList.toggle('hidden', !canBuy);
     if (canBuy && tile) {
@@ -6260,7 +5939,7 @@ class UIController {
       this.el.btnBuy.disabled = p.money < tile.price;
     }
 
-    this.el.btnEnd.classList.toggle('hidden', game.phase !== 'action' || !isHuman);
+    this.el.btnEnd.classList.toggle('hidden', game.phase !== 'action' || !isMyTurn);
     if (canBuy) {
       this.el.btnEnd.textContent = 'На аукцион';
     } else {
@@ -6303,7 +5982,10 @@ class UIController {
         row.innerHTML = `
           <div>
             <div class="prop-name">${t.name}</div>
-            <div class="prop-sub">${owner.name} · ${status}</div>
+            <div class="prop-sub" style="display:flex;align-items:center;gap:5px;">
+              <span class="trade-color-dot" style="background:${owner.color}"></span>
+              <span>${owner.name} · ${status}</span>
+            </div>
           </div>
           <strong>${cur}${t.price}</strong>
         `;
@@ -6325,42 +6007,70 @@ class UIController {
   }
 
   _renderTradePanel(game) {
-    const me = game.players[0];
+    const me = game.localPlayer || game.players[0];
     const others = game.alivePlayers.filter(p => p.id !== me.id);
     if (!others.length) {
       this.el.drawerBody.innerHTML = '<div class="log-item">Нет доступных соперников для сделки.</div>';
       return;
     }
     const cur = game.currency;
-    const targetId = this._tradeTargetId && others.some(o => o.id === this._tradeTargetId) ? this._tradeTargetId : others[0].id;
-    this._tradeTargetId = targetId;
+    const target = others.find(o => o.id === this._tradeTargetId) || others[0];
+    this._tradeTargetId = target.id;
 
     const myTiles = game.tiles.filter(t => t.owner === me.id && t.houses === 0);
-    const theirTiles = game.tiles.filter(t => t.owner === targetId && t.houses === 0);
+    const theirTiles = game.tiles.filter(t => t.owner === target.id && t.houses === 0);
 
-    const partner = game.players.find(pl => pl.id === targetId) || others[0];
-    const dotHtml = (color) => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0;"></span>`;
+    const renderTileCheckboxes = (list) => {
+      if (!list.length) return '<span style="color:#94a3b8">Нет доступных улиц</span>';
+      return list.map(t => `
+        <label class="trade-tile-row" style="border-left-color:${t.color || '#64748b'}">
+          <input type="checkbox" value="${t.index}" />
+          <span style="flex:1">${t.name}</span>
+          <strong>${cur}${t.price}</strong>
+        </label>
+      `).join('');
+    };
+
     const wrap = document.createElement('div');
     wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;font-size:12px;';
     wrap.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,0.04);">
-        <span style="display:inline-flex;align-items:center;gap:6px;">${dotHtml(me.color)}<strong>${me.name}</strong></span>
-        <span style="opacity:0.5;">⇄</span>
-        <span style="display:inline-flex;align-items:center;gap:6px;">${dotHtml(partner.color)}<strong>${partner.name}</strong></span>
+      <div class="rule-row">
+        <span class="trade-partner-badge" style="border-left:4px solid ${me.color}">
+          <span class="trade-color-dot" style="background:${me.color}"></span>
+          <span>${me.name}</span>
+        </span>
+        <span style="opacity:0.6">⇄</span>
+        <span class="trade-partner-badge" style="border-left:4px solid ${target.color}">
+          <span class="trade-color-dot" style="background:${target.color}"></span>
+          <span>${target.name}</span>
+        </span>
       </div>
-      <label class="rule-row"><span>Партнёр</span>
-        <select id="tr-partner" class="mini-select">${others.map(o => `<option value="${o.id}" ${o.id === targetId ? 'selected' : ''}>${o.name} (${cur}${o.money})</option>`).join('')}</select>
+
+      <label class="rule-row">
+        <span>Выбор игрока</span>
+        <select id="tr-partner" class="mini-select" style="border-left:4px solid ${target.color};padding-left:8px;">
+          ${others.map(o => `<option value="${o.id}" ${o.id === target.id ? 'selected' : ''}>● ${o.name} (${cur}${o.money})</option>`).join('')}
+        </select>
       </label>
-      <div style="display:flex;align-items:center;gap:6px;">${dotHtml(me.color)}<strong>Вы отдаёте (${me.name}):</strong></div>
+
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="trade-color-dot" style="background:${me.color}"></span>
+        <strong>Вы отдаёте (${me.name}):</strong>
+      </div>
       <div id="tr-my-list" style="display:flex;flex-direction:column;gap:4px;">
-        ${myTiles.length ? myTiles.map(t => `<label style="display:flex;gap:6px;align-items:center;border-left:3px solid ${t.color || '#64748b'};padding-left:6px;"><input type="checkbox" value="${t.index}" /> ${t.name} (${cur}${t.price})</label>`).join('') : '<span style="color:#94a3b8">Нет свободных улиц</span>'}
+        ${renderTileCheckboxes(myTiles)}
       </div>
       <label class="rule-row"><span>Доплата (${cur})</span><input id="tr-offer-cash" class="mini-select" type="number" min="0" max="${me.money}" step="10" value="0" style="width:90px;" /></label>
-      <div style="display:flex;align-items:center;gap:6px;">${dotHtml(partner.color)}<strong>Вы просите (${partner.name}):</strong></div>
-      <div id="tr-their-list" style="display:flex;flex-direction:column;gap:4px;">
-        ${theirTiles.length ? theirTiles.map(t => `<label style="display:flex;gap:6px;align-items:center;border-left:3px solid ${t.color || '#64748b'};padding-left:6px;"><input type="checkbox" value="${t.index}" /> ${t.name} (${cur}${t.price})</label>`).join('') : '<span style="color:#94a3b8">У соперника нет улиц</span>'}
+
+      <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+        <span class="trade-color-dot" style="background:${target.color}"></span>
+        <strong>Вы просите (${target.name}):</strong>
       </div>
-      <label class="rule-row"><span>Запрос денег (${cur})</span><input id="tr-req-cash" class="mini-select" type="number" min="0" step="10" value="0" style="width:90px;" /></label>
+      <div id="tr-their-list" style="display:flex;flex-direction:column;gap:4px;">
+        ${renderTileCheckboxes(theirTiles)}
+      </div>
+      <label class="rule-row"><span>Запрос денег (${cur})</span><input id="tr-req-cash" class="mini-select" type="number" min="0" max="${target.money}" step="10" value="0" style="width:90px;" /></label>
+
       <button id="tr-send-btn" class="primary-cta" style="padding:9px;font-size:13px;">Предложить сделку</button>
     `;
     this.el.drawerBody.appendChild(wrap);
@@ -6378,7 +6088,7 @@ class UIController {
         this.showToast('Выберите улицы или сумму для обмена');
         return;
       }
-      const res = game.proposeTrade({ fromId: me.id, toId: targetId, offerTileIds, requestTileIds, offerCash, requestCash });
+      const res = game.proposeTrade({ fromId: me.id, toId: target.id, offerTileIds, requestTileIds, offerCash, requestCash });
       this.showToast(res.msg);
       if (res.ok) this.renderDrawerContent('trade', game);
     };
@@ -6390,8 +6100,12 @@ class UIController {
     this.el.deedHeader.style.background = tile.color || '#334155';
     this.el.deedTitle.textContent = tile.name + (tile.mortgaged ? ' (ЗАЛОГ)' : '');
 
-    const ownerName = tile.owner !== null ? game.players[tile.owner].name : 'Свободна (Банк)';
-    let html = `<div class="deed-row"><span>Владелец</span><strong>${ownerName}</strong></div>`;
+    const ownerObj = tile.owner !== null ? game.players[tile.owner] : null;
+    const ownerHtml = ownerObj
+      ? `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="trade-color-dot" style="background:${ownerObj.color}"></span>${ownerObj.name}</span>`
+      : 'Свободна (Банк)';
+
+    let html = `<div class="deed-row"><span>Владелец</span><strong>${ownerHtml}</strong></div>`;
     if (tile.price) html += `<div class="deed-row"><span>Стоимость</span><strong>${cur}${tile.price}</strong></div>`;
     if (tile.rent) {
       html += `<div class="deed-row"><span>Базовая рента</span><strong>${cur}${tile.rent[0]}</strong></div>`;
@@ -6409,7 +6123,7 @@ class UIController {
     this.el.deedActions.innerHTML = '';
     this.el.deedActions.style.flexWrap = 'wrap';
 
-    const isOwnerTurn = p && !p.isBot && tile.owner === p.id;
+    const isOwnerTurn = game.isLocalTurn() && p && tile.owner === p.id;
     if (isOwnerTurn && game.canBuildOn(tile, p.id)) {
       const btn = document.createElement('button');
       btn.className = 'deed-btn';
@@ -6457,19 +6171,374 @@ class UIController {
   }
 }
 
-// ==================== main.js ====================
+// ===== network.js =====
 // =========================================================
-// Пункт 4: Точка входа — 3D-сцена, лобби, правила и онлайн-комнаты (v1.5)
+// Онлайн-комнаты по коду и ссылке-приглашению
+// - Создание комнаты с уникальным 4-символьным кодом (или вход по коду / ссылке ?room=XXXX)
+// - Лобби комнаты: список подключённых участников в реальном времени, добавление ботов при нехватке игроков
+// - Синхронизация состояния партии через BroadcastChannel + localStorage (работает во всех вкладках)
 // =========================================================
+
+const ROOM_PREFIX = 'm3d_room_v15_';
+const CLIENT_KEY = 'm3d_client_id_v15';
+
+function getClientId() {
+  try {
+    let id = sessionStorage.getItem(CLIENT_KEY);
+    if (!id) {
+      id = 'u_' + Math.random().toString(36).slice(2, 9);
+      sessionStorage.setItem(CLIENT_KEY, id);
+    }
+    return id;
+  } catch {
+    return 'u_' + Math.random().toString(36).slice(2, 9);
+  }
+}
+
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+class NetworkManager {
+  constructor() {
+    this.clientId = getClientId();
+    this.roomCode = null;
+    this.isHost = false;
+    this.inRoom = false;
+    this.started = false;
+    this.members = []; // [{ clientId, name, tokenId, metalId, isHost, joinedAt }]
+    this.roomSettings = null;
+    this._channel = null;
+    this._heartbeatTimer = null;
+    this._storageListener = null;
+    this._onMembersChange = null;
+    this._onGameStart = null;
+    this._onRemoteState = null;
+    this._lastSyncAt = 0;
+  }
+
+  getInviteLink(code = this.roomCode) {
+    const clean = (code || '').trim().toUpperCase();
+    const url = new URL(window.location.href);
+    if (clean) url.searchParams.set('room', clean);
+    else url.searchParams.delete('room');
+    return url.toString();
+  }
+
+  _storageKey(code = this.roomCode) {
+    return `${ROOM_PREFIX}${code}`;
+  }
+
+  _readRoom(code = this.roomCode) {
+    if (!code) return null;
+    try {
+      const raw = localStorage.getItem(this._storageKey(code));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      // Очищаем «зависших» участников, не подававших сигнал более 25 сек
+      const now = Date.now();
+      if (Array.isArray(parsed.members)) {
+        parsed.members = parsed.members.filter(m => now - (m.lastSeen || m.joinedAt || now) < 25000);
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  _writeRoom(data, code = this.roomCode) {
+    if (!code) return;
+    try {
+      localStorage.setItem(this._storageKey(code), JSON.stringify(data));
+    } catch {
+      // ignore quota errors
+    }
+    if (this._channel) {
+      this._channel.postMessage({ type: 'room_update', roomCode: code, sender: this.clientId, data });
+    }
+  }
+
+  _bindTransport(code) {
+    if (this._channel) {
+      this._channel.close();
+      this._channel = null;
+    }
+    if (typeof BroadcastChannel !== 'undefined') {
+      this._channel = new BroadcastChannel(`m3d_bc_${code}`);
+      this._channel.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.roomCode !== this.roomCode || msg.sender === this.clientId) return;
+        if (msg.type === 'room_update') {
+          this._handleRoomData(msg.data);
+        } else if (msg.type === 'game_state' && this._onRemoteState) {
+          this._onRemoteState(msg.payload);
+        }
+      };
+    }
+
+    if (this._storageListener) {
+      window.removeEventListener('storage', this._storageListener);
+    }
+    this._storageListener = (ev) => {
+      if (ev.key === this._storageKey(this.roomCode) && ev.newValue) {
+        try {
+          const data = JSON.parse(ev.newValue);
+          this._handleRoomData(data);
+        } catch {
+          // ignore
+        }
+      } else if (ev.key === `${this._storageKey(this.roomCode)}_state` && ev.newValue) {
+        try {
+          const env = JSON.parse(ev.newValue);
+          if (env.sender !== this.clientId && env.updatedAt > this._lastSyncAt && this._onRemoteState) {
+            this._lastSyncAt = env.updatedAt;
+            this._onRemoteState(env.payload);
+          }
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener('storage', this._storageListener);
+  }
+
+  _handleRoomData(data) {
+    if (!data) return;
+    const prevStarted = this.started;
+    this.members = Array.isArray(data.members) ? data.members : [];
+    this.roomSettings = data.settings || this.roomSettings;
+    this.started = Boolean(data.started);
+
+    const me = this.members.find(m => m.clientId === this.clientId);
+    if (me) this.isHost = Boolean(me.isHost);
+
+    if (this._onMembersChange) {
+      this._onMembersChange(this.members, this.roomSettings);
+    }
+    if (!prevStarted && this.started && data.initialState && this._onGameStart) {
+      this._onGameStart(data.initialState);
+    }
+  }
+
+  _startHeartbeat() {
+    if (this._heartbeatTimer) clearInterval(this._heartbeatTimer);
+    this._heartbeatTimer = setInterval(() => {
+      if (!this.inRoom || !this.roomCode) return;
+      const room = this._readRoom(this.roomCode);
+      if (!room || !Array.isArray(room.members)) return;
+      const me = room.members.find(m => m.clientId === this.clientId);
+      if (me) {
+        me.lastSeen = Date.now();
+        this._writeRoom(room, this.roomCode);
+        this.members = room.members;
+        if (this._onMembersChange) this._onMembersChange(this.members, room.settings);
+      }
+    }, 3500);
+  }
+
+  createRoom(playerInfo, settings, callbacks = {}) {
+    this.leaveRoom();
+    const code = generateRoomCode();
+    this.roomCode = code;
+    this.isHost = true;
+    this.inRoom = true;
+    this.started = false;
+    this._onMembersChange = callbacks.onMembersChange || null;
+    this._onGameStart = callbacks.onGameStart || null;
+    this._onRemoteState = callbacks.onRemoteState || null;
+
+    const now = Date.now();
+    const member = {
+      clientId: this.clientId,
+      name: (playerInfo.name || 'Игрок 1').trim(),
+      tokenId: playerInfo.tokenId,
+      metalId: playerInfo.metalId,
+      isHost: true,
+      joinedAt: now,
+      lastSeen: now
+    };
+    this.members = [member];
+    this.roomSettings = settings;
+
+    this._bindTransport(code);
+    this._writeRoom({
+      code,
+      createdAt: now,
+      started: false,
+      settings,
+      members: this.members,
+      initialState: null
+    }, code);
+    this._startHeartbeat();
+
+    // Добавляем ?room=CODE в адресную строку для удобного копирования ссылки
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', code);
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore
+    }
+
+    if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
+    return { ok: true, code, inviteLink: this.getInviteLink(code) };
+  }
+
+  joinRoom(rawCode, playerInfo, callbacks = {}) {
+    const code = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 3) {
+      return { ok: false, reason: 'Введите корректный код комнаты (4 символа)' };
+    }
+
+    const existing = this._readRoom(code);
+    if (!existing || !Array.isArray(existing.members) || existing.members.length === 0) {
+      return { ok: false, reason: `Комната ${code} не найдена. Проверьте код или создайте новую.` };
+    }
+    if (existing.started) {
+      return { ok: false, reason: `В комнате ${code} партия уже началась.` };
+    }
+    const alreadyIn = existing.members.some(m => m.clientId === this.clientId);
+    if (!alreadyIn && existing.members.length >= 4) {
+      return { ok: false, reason: `Комната ${code} заполнена (максимум 4 игрока).` };
+    }
+
+    this.leaveRoom();
+    this.roomCode = code;
+    this.inRoom = true;
+    this.started = false;
+    this._onMembersChange = callbacks.onMembersChange || null;
+    this._onGameStart = callbacks.onGameStart || null;
+    this._onRemoteState = callbacks.onRemoteState || null;
+
+    const now = Date.now();
+    // Подбираем свободную фишку, если выбранная уже занята другим игроком в комнате
+    const takenTokens = new Set(existing.members.filter(m => m.clientId !== this.clientId).map(m => m.tokenId));
+    const allTokens = ['hat', 'car', 'ship', 'dog', 'cat', 'thimble', 'boot', 'wheelbarrow'];
+    const finalToken = takenTokens.has(playerInfo.tokenId)
+      ? (allTokens.find(t => !takenTokens.has(t)) || playerInfo.tokenId)
+      : playerInfo.tokenId;
+
+    const idx = existing.members.findIndex(m => m.clientId === this.clientId);
+    const memberObj = {
+      clientId: this.clientId,
+      name: (playerInfo.name || `Игрок ${existing.members.length + 1}`).trim(),
+      tokenId: finalToken,
+      metalId: playerInfo.metalId,
+      isHost: idx === 0,
+      joinedAt: now,
+      lastSeen: now
+    };
+    if (idx >= 0) existing.members[idx] = memberObj;
+    else existing.members.push(memberObj);
+
+    this.isHost = memberObj.isHost;
+    this.members = existing.members;
+    this.roomSettings = existing.settings;
+
+    this._bindTransport(code);
+    this._writeRoom(existing, code);
+    this._startHeartbeat();
+
+    if (this._onMembersChange) this._onMembersChange(this.members, this.roomSettings);
+    return { ok: true, code, tokenId: finalToken, settings: this.roomSettings };
+  }
+
+  updateMyProfile(playerInfo) {
+    if (!this.inRoom || !this.roomCode) return;
+    const room = this._readRoom(this.roomCode);
+    if (!room || !Array.isArray(room.members)) return;
+    const me = room.members.find(m => m.clientId === this.clientId);
+    if (!me) return;
+    if (playerInfo.name) me.name = playerInfo.name.trim();
+    if (playerInfo.tokenId) me.tokenId = playerInfo.tokenId;
+    if (playerInfo.metalId) me.metalId = playerInfo.metalId;
+    me.lastSeen = Date.now();
+    this.members = room.members;
+    this._writeRoom(room, this.roomCode);
+    if (this._onMembersChange) this._onMembersChange(this.members, room.settings);
+  }
+
+  broadcastMatchStart(initialState) {
+    if (!this.inRoom || !this.roomCode) return;
+    const room = this._readRoom(this.roomCode) || { code: this.roomCode, members: this.members };
+    room.started = true;
+    room.initialState = initialState;
+    this.started = true;
+    this._writeRoom(room, this.roomCode);
+  }
+
+  syncState(game) {
+    if (!this.inRoom || !this.roomCode || !game) return;
+    const payload = game.serializeState();
+    const env = {
+      sender: this.clientId,
+      updatedAt: Date.now(),
+      payload
+    };
+    this._lastSyncAt = env.updatedAt;
+    if (this._channel) {
+      this._channel.postMessage({ type: 'game_state', roomCode: this.roomCode, ...env });
+    }
+    try {
+      localStorage.setItem(`${this._storageKey(this.roomCode)}_state`, JSON.stringify(env));
+    } catch {
+      // ignore
+    }
+  }
+
+  leaveRoom() {
+    if (this.inRoom && this.roomCode) {
+      const room = this._readRoom(this.roomCode);
+      if (room && Array.isArray(room.members)) {
+        room.members = room.members.filter(m => m.clientId !== this.clientId);
+        if (room.members.length > 0) {
+          room.members[0].isHost = true;
+          this._writeRoom(room, this.roomCode);
+        } else {
+          try { localStorage.removeItem(this._storageKey(this.roomCode)); } catch {}
+        }
+      }
+    }
+    if (this._heartbeatTimer) {
+      clearInterval(this._heartbeatTimer);
+      this._heartbeatTimer = null;
+    }
+    if (this._channel) {
+      this._channel.close();
+      this._channel = null;
+    }
+    if (this._storageListener) {
+      window.removeEventListener('storage', this._storageListener);
+      this._storageListener = null;
+    }
+    this.inRoom = false;
+    this.started = false;
+    this.roomCode = null;
+    this.isHost = false;
+    this.members = [];
+  }
+}
+
+// ===== main.js =====
+// =========================================================
+// Точка входа (v1.5):
+// - 3D-сцена, подиум, выбор уровней ботов и онлайн-комнаты по коду / ссылке ?room=XXXX
+// =========================================================
+import * as THREE from 'three';
 
 const state = {
   inLobby: true,
-  mode: 'bots',         // 'bots' | 'online'
-  onlineAction: 'create', // 'create' | 'join'
+  mode: 'bots', // 'bots' | 'online'
   selectedToken: 'hat',
   selectedMetal: 'gold',
   selectedCity: 'moscow',
   selectedTime: 'day',
+  botLevel: 'normal',
   thumbs: {}
 };
 
@@ -6482,7 +6551,6 @@ const game     = new GameEngine({ sceneMgr, boardMgr, cityEnv, ui });
 const network  = new NetworkManager();
 game.setNetwork(network);
 
-// Начальная отрисовка доски в фоне лобби
 boardMgr.updateTexture(game.tiles, state.selectedCity);
 
 // 360°-подиум в лобби
@@ -6496,6 +6564,9 @@ const bindTokenGrid = () => {
     state.selectedToken = id;
     podium.setToken(state.selectedToken, state.selectedMetal);
     bindTokenGrid();
+    if (network.inRoom) {
+      network.updateMyProfile({ tokenId: state.selectedToken, metalId: state.selectedMetal });
+    }
   });
 };
 bindTokenGrid();
@@ -6508,6 +6579,9 @@ const bindMetals = () => {
     podium.setToken(state.selectedToken, state.selectedMetal);
     bindMetals();
     bindTokenGrid();
+    if (network.inRoom) {
+      network.updateMyProfile({ metalId: state.selectedMetal });
+    }
   });
 };
 bindMetals();
@@ -6528,7 +6602,6 @@ const selectTime = (timeId) => {
   ui.syncTimeButtons(timeId);
 };
 
-// Переключатели времени суток (лобби + HUD)
 document.querySelectorAll('[data-time]').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
@@ -6536,171 +6609,240 @@ document.querySelectorAll('[data-time]').forEach(btn => {
   });
 });
 
-// Элементы онлайн-режима
-const btnCreateTab = document.getElementById('online-action-create');
-const btnJoinTab   = document.getElementById('online-action-join');
-const btnConnect   = document.getElementById('online-connect-btn');
-const roomCodeInput = document.getElementById('room-code-input');
-const inviteBox    = document.getElementById('room-invite-box');
-const activeCodeEl = document.getElementById('room-active-code');
-const roomPlayersEl = document.getElementById('room-players-list');
-const copyInviteBtn = document.getElementById('copy-invite-btn');
-const startGameBtn  = document.getElementById('start-game-btn');
-
-function setOnlineSubmode(act) {
-  state.onlineAction = act;
-  btnCreateTab?.classList.toggle('active', act === 'create');
-  btnJoinTab?.classList.toggle('active', act === 'join');
-  if (btnConnect) btnConnect.textContent = act === 'create' ? 'Создать' : 'Войти';
-  if (roomCodeInput) {
-    roomCodeInput.placeholder = act === 'create'
-      ? 'Код (необязательно, сгенерируется сам)'
-      : 'Введите код комнаты (напр. K7M2P)';
-  }
-  if (state.mode === 'online') {
-    startGameBtn.textContent = act === 'create' ? 'Начать в комнате' : 'Войти в игру';
-  }
-}
-
-function renderRoomRoster(list) {
-  if (!inviteBox || !activeCodeEl || !roomPlayersEl) return;
-  if (!network.connected || !network.roomCode) {
-    inviteBox.classList.add('hidden');
-    return;
-  }
-  inviteBox.classList.remove('hidden');
-  activeCodeEl.textContent = network.roomCode;
-  roomPlayersEl.innerHTML = list.map((pl, i) => {
-    const colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ec4899'];
-    const col = colors[i % colors.length];
-    return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.08);"><span style="width:7px;height:7px;border-radius:50%;background:${col};"></span>${pl.name}${pl.isHost ? ' ★' : ''}</span>`;
-  }).join('');
-}
-
-btnCreateTab?.addEventListener('click', () => { sound.playClick(); setOnlineSubmode('create'); });
-btnJoinTab?.addEventListener('click', () => { sound.playClick(); setOnlineSubmode('join'); });
-
-btnConnect?.addEventListener('click', async () => {
-  sound.playClick();
-  const playerName = document.getElementById('player-name-input').value.trim() || 'Игрок';
-  const info = {
-    name: playerName,
-    tokenId: state.selectedToken,
-    metalId: state.selectedMetal,
-    thumb: state.thumbs[state.selectedToken] || ''
-  };
-  const callbacks = {
-    onPlayersChange: (list) => {
-      renderRoomRoster(list);
-      if (!state.inLobby && game.players.length !== list.length) {
-        ui.showToast(`Игроков в комнате: ${list.length}`);
-      }
-    },
-    onRemoteState: (remotePayload) => {
-      if (!state.inLobby) game.applyRemoteState(remotePayload);
-    }
-  };
-
-  const res = state.onlineAction === 'create'
-    ? await network.createRoom(roomCodeInput?.value || '', info, callbacks)
-    : await network.joinRoom(roomCodeInput?.value || '', info, callbacks);
-
-  if (!res.ok) {
-    ui.showToast(res.reason);
-    return;
-  }
-  if (roomCodeInput) roomCodeInput.value = res.code;
-  renderRoomRoster(network.playersInRoom);
-  ui.showToast(res.msg);
-});
-
-copyInviteBtn?.addEventListener('click', async () => {
-  if (!network.roomCode) return;
-  const link = network.buildInviteLink(network.roomCode);
-  try {
-    await navigator.clipboard.writeText(link);
-    ui.showToast('Ссылка приглашения скопирована!');
-  } catch {
-    ui.showToast(link);
-  }
-});
-
-// Настройки Firebase
-const fbUrlInput = document.getElementById('fb-db-url-input');
-const fbKeyInput = document.getElementById('fb-api-key-input');
-const onlineStatusEl = document.getElementById('online-status-text');
-
-function syncOnlineBadge() {
-  if (!onlineStatusEl) return;
-  if (network.hasValidFirebaseConfig()) {
-    onlineStatusEl.textContent = 'Firebase готов';
-    onlineStatusEl.style.color = '#4ade80';
-  } else {
-    onlineStatusEl.textContent = 'Режим вкладок';
-    onlineStatusEl.style.color = '#94a3b8';
-  }
-}
-
-if (network.config) {
-  if (fbUrlInput && network.config.databaseURL) fbUrlInput.value = network.config.databaseURL;
-  if (fbKeyInput && network.config.apiKey) fbKeyInput.value = network.config.apiKey;
-}
-syncOnlineBadge();
-
-document.getElementById('fb-save-cfg-btn')?.addEventListener('click', () => {
-  sound.playClick();
-  const databaseURL = (fbUrlInput?.value || '').trim();
-  const apiKey = (fbKeyInput?.value || '').trim();
-  if (!databaseURL) {
-    network.saveConfig(null);
-    syncOnlineBadge();
-    ui.showToast('Конфиг Firebase очищен');
-    return;
-  }
-  const cfg = { databaseURL, apiKey };
-  network.saveConfig(cfg);
-  syncOnlineBadge();
-  if (network.hasValidFirebaseConfig(cfg)) {
-    ui.showToast('Конфиг Firebase сохранён');
-  } else {
-    ui.showToast('Укажите URL базы Firebase (*.firebaseio.com)');
-  }
-});
-
-// Табы С ботами / Онлайн
-document.querySelectorAll('.tab-btn').forEach(btn => {
+// Выбор уровня сложности ботов
+document.querySelectorAll('[data-bot-level]').forEach(btn => {
   btn.addEventListener('click', () => {
     sound.playClick();
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.mode = btn.dataset.mode || 'bots';
-    const isBots = state.mode === 'bots';
-    document.getElementById('mode-bots-panel').classList.toggle('hidden', !isBots);
-    document.getElementById('mode-online-panel').classList.toggle('hidden', isBots);
-    startGameBtn.textContent = isBots
-      ? 'Начать игру'
-      : (state.onlineAction === 'create' ? 'Начать в комнате' : 'Войти в игру');
+    state.botLevel = btn.dataset.botLevel;
+    document.querySelectorAll('[data-bot-level]').forEach(b => {
+      b.classList.toggle('active', b.dataset.botLevel === state.botLevel);
+    });
   });
 });
 
-// Авто-переключение во вкладку «Онлайн», если открыта ссылка ?room=CODE
-try {
-  const params = new URLSearchParams(window.location.search);
-  const invitedRoom = network.normalizeCode(params.get('room') || '');
-  if (invitedRoom) {
-    document.querySelector('.tab-btn[data-mode="online"]')?.click();
-    setOnlineSubmode('join');
-    if (roomCodeInput) roomCodeInput.value = invitedRoom;
-  }
-} catch {
-  // ignore
+// Переключение табов С ботами / Онлайн
+const startBtn = document.getElementById('start-game-btn');
+function switchLobbyMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  const isBots = mode === 'bots';
+  document.getElementById('mode-bots-panel').classList.toggle('hidden', !isBots);
+  document.getElementById('mode-online-panel').classList.toggle('hidden', isBots);
+  syncStartButtonState();
 }
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sound.playClick();
+    switchLobbyMode(btn.dataset.mode || 'bots');
+  });
+});
 
 // Ползунок числа ботов
 const botRange = document.getElementById('bot-count-range');
 botRange.addEventListener('input', () => {
   document.getElementById('bot-count-val').textContent = botRange.value;
 });
+
+// Изменение имени игрока (сразу обновляется в комнате, если открыта)
+const nameInput = document.getElementById('player-name-input');
+nameInput.addEventListener('input', () => {
+  if (network.inRoom) {
+    network.updateMyProfile({ name: nameInput.value.trim() || 'Игрок' });
+  }
+});
+
+// ==================== ОНЛАЙН-КОМНАТЫ ПО КОДУ И ССЫЛКЕ ====================
+const onlineEntryView = document.getElementById('online-entry-view');
+const onlineRoomView  = document.getElementById('online-room-view');
+const onlineJoinForm  = document.getElementById('online-join-form');
+const roomCodeInput   = document.getElementById('room-code-input');
+const activeCodeBadge = document.getElementById('active-room-code');
+const membersListEl   = document.getElementById('room-members-list');
+const membersCountEl  = document.getElementById('room-members-count');
+
+function syncStartButtonState() {
+  if (state.mode === 'bots') {
+    startBtn.disabled = false;
+    startBtn.textContent = 'Начать игру';
+    return;
+  }
+  if (!network.inRoom) {
+    startBtn.disabled = true;
+    startBtn.textContent = 'Создайте или войдите в комнату';
+  } else if (network.isHost) {
+    startBtn.disabled = false;
+    startBtn.textContent = 'Запустить матч';
+  } else {
+    startBtn.disabled = true;
+    startBtn.textContent = 'Ожидание хоста…';
+  }
+}
+
+function renderRoomMembers(members) {
+  if (!membersListEl) return;
+  membersCountEl.textContent = String(members.length);
+  membersListEl.innerHTML = '';
+  members.forEach((m, idx) => {
+    const color = PLAYER_COLORS[idx % PLAYER_COLORS.length];
+    const tokenObj = TOKENS.find(t => t.id === m.tokenId);
+    const isMe = m.clientId === network.clientId;
+    const row = document.createElement('div');
+    row.className = 'room-member-row';
+    row.style.borderLeft = `4px solid ${color}`;
+    row.innerHTML = `
+      <span style="display:inline-flex;align-items:center;gap:6px;font-weight:700;">
+        <span class="trade-color-dot" style="background:${color}"></span>
+        <span>${m.name}${isMe ? ' (вы)' : ''}</span>
+      </span>
+      <span style="color:#94a3b8;font-size:11px;">${tokenObj ? tokenObj.name : ''} · ${m.isHost ? 'Хост' : 'Игрок'}</span>
+    `;
+    membersListEl.appendChild(row);
+  });
+  syncStartButtonState();
+}
+
+function showActiveRoomCard(code) {
+  onlineEntryView.classList.add('hidden');
+  onlineRoomView.classList.remove('hidden');
+  activeCodeBadge.textContent = code;
+  syncStartButtonState();
+}
+
+function showOnlineEntryCard() {
+  onlineRoomView.classList.add('hidden');
+  onlineEntryView.classList.remove('hidden');
+  syncStartButtonState();
+}
+
+const roomCallbacks = {
+  onMembersChange: (members, settings) => {
+    renderRoomMembers(members);
+    if (settings && settings.cityId && settings.cityId !== state.selectedCity) {
+      selectCity(settings.cityId);
+    }
+  },
+  onGameStart: (initialState) => {
+    if (!state.inLobby) return;
+    state.inLobby = false;
+    podium.setActive(false);
+    ui.showGame();
+    sceneMgr.resumeFollow();
+    game.applyRemoteState(initialState, state.thumbs);
+    ui.showToast(`Хост запустил игру в комнате ${network.roomCode}!`);
+  },
+  onRemoteState: (remotePayload) => {
+    if (!state.inLobby) {
+      game.applyRemoteState(remotePayload, state.thumbs);
+    }
+  }
+};
+
+document.getElementById('btn-create-room').addEventListener('click', () => {
+  sound.playClick();
+  const res = network.createRoom(
+    {
+      name: nameInput.value.trim() || 'Игрок 1',
+      tokenId: state.selectedToken,
+      metalId: state.selectedMetal
+    },
+    {
+      cityId: state.selectedCity,
+      startMoney: Number(document.getElementById('start-money-select').value),
+      goBonus: Number(document.getElementById('go-bonus-select').value)
+    },
+    roomCallbacks
+  );
+  if (res.ok) {
+    showActiveRoomCard(res.code);
+    ui.showToast(`Комната ${res.code} создана! Скопируйте код или ссылку для друзей.`);
+  }
+});
+
+document.getElementById('btn-show-join').addEventListener('click', () => {
+  sound.playClick();
+  onlineJoinForm.classList.toggle('hidden');
+  if (!onlineJoinForm.classList.contains('hidden')) {
+    roomCodeInput.focus();
+  }
+});
+
+function joinByCode(code) {
+  const res = network.joinRoom(
+    code,
+    {
+      name: nameInput.value.trim() || 'Игрок',
+      tokenId: state.selectedToken,
+      metalId: state.selectedMetal
+    },
+    roomCallbacks
+  );
+  if (!res.ok) {
+    ui.showToast(res.reason);
+    return;
+  }
+  if (res.tokenId && res.tokenId !== state.selectedToken) {
+    state.selectedToken = res.tokenId;
+    podium.setToken(state.selectedToken, state.selectedMetal);
+    bindTokenGrid();
+  }
+  showActiveRoomCard(res.code);
+  ui.showToast(`Вы вошли в комнату ${res.code}`);
+}
+
+document.getElementById('btn-join-room').addEventListener('click', () => {
+  sound.playClick();
+  joinByCode(roomCodeInput.value);
+});
+
+roomCodeInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    joinByCode(roomCodeInput.value);
+  }
+});
+
+async function copyTextSafe(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    ui.showToast(okMsg);
+  } catch {
+    ui.showToast(text);
+  }
+}
+
+document.getElementById('btn-copy-code').addEventListener('click', () => {
+  sound.playClick();
+  if (network.roomCode) copyTextSafe(network.roomCode, `Код ${network.roomCode} скопирован!`);
+});
+
+document.getElementById('btn-copy-link').addEventListener('click', () => {
+  sound.playClick();
+  if (network.roomCode) copyTextSafe(network.getInviteLink(), 'Ссылка-приглашение скопирована!');
+});
+
+document.getElementById('btn-leave-room').addEventListener('click', () => {
+  sound.playClick();
+  network.leaveRoom();
+  showOnlineEntryCard();
+  ui.showToast('Вы вышли из комнаты');
+});
+
+// Автоматическое открытие входа по пригласительной ссылке ?room=XXXX
+const urlParams = new URLSearchParams(window.location.search);
+const invitedRoom = urlParams.get('room');
+if (invitedRoom) {
+  switchLobbyMode('online');
+  onlineJoinForm.classList.remove('hidden');
+  roomCodeInput.value = invitedRoom.toUpperCase();
+  // Если имя по умолчанию — меняем на «Игрок 2», чтобы не дублировать хоста
+  if (nameInput.value === 'Игрок 1') {
+    nameInput.value = 'Игрок 2';
+  }
+  setTimeout(() => joinByCode(invitedRoom), 120);
+}
 
 // Загрузка пользовательской .glb фишки
 document.getElementById('custom-token-input').addEventListener('change', async (e) => {
@@ -6712,84 +6854,64 @@ document.getElementById('custom-token-input').addEventListener('change', async (
     podium.setToken(state.selectedToken, state.selectedMetal);
     bindTokenGrid();
     ui.showToast(`Загружена 3D-фишка: ${file.name}`);
-  } catch (err) {
+  } catch {
     ui.showToast('Не удалось прочитать .glb файл');
   }
 });
 
-// Старт игры (с ботами или в онлайн-комнате)
-startGameBtn.addEventListener('click', async () => {
+// Старт игры
+startBtn.addEventListener('click', () => {
+  if (state.mode === 'online' && (!network.inRoom || !network.isHost)) return;
   sound.playCash();
-  const playerName = document.getElementById('player-name-input').value.trim() || 'Игрок 1';
+
+  const playerName = nameInput.value.trim() || 'Игрок 1';
   const startMoney = Number(document.getElementById('start-money-select').value);
   const goBonus = Number(document.getElementById('go-bonus-select').value);
-  const botDifficulty = document.getElementById('bot-difficulty-select')?.value || 'normal';
 
-  if (state.mode === 'online') {
-    if (!network.connected || !network.roomCode) {
-      const info = {
-        name: playerName,
-        tokenId: state.selectedToken,
-        metalId: state.selectedMetal,
-        thumb: state.thumbs[state.selectedToken] || ''
-      };
-      const callbacks = {
-        onPlayersChange: (list) => renderRoomRoster(list),
-        onRemoteState: (remotePayload) => { if (!state.inLobby) game.applyRemoteState(remotePayload); }
-      };
-      const conn = state.onlineAction === 'create'
-        ? await network.createRoom(roomCodeInput?.value || '', info, callbacks)
-        : await network.joinRoom(roomCodeInput?.value || '', info, callbacks);
-      if (!conn.ok) {
-        ui.showToast(conn.reason);
-        return;
-      }
-      if (roomCodeInput) roomCodeInput.value = conn.code;
-      renderRoomRoster(network.playersInRoom);
-    }
-
-    state.inLobby = false;
-    podium.setActive(false);
-    ui.showGame();
-    sceneMgr.resumeFollow();
-    game.startOnlineMatch({
-      playerName,
-      tokenId: state.selectedToken,
-      metalId: state.selectedMetal,
-      cityId: state.selectedCity,
-      roomPlayers: network.playersInRoom,
-      startMoney,
-      goBonus,
-      thumbs: state.thumbs,
-      isHost: network.isHost
-    });
-    return;
-  }
-
-  network.disconnect();
-  renderRoomRoster([]);
   state.inLobby = false;
   podium.setActive(false);
   ui.showGame();
   sceneMgr.resumeFollow();
-  game.startNewMatch({
-    playerName,
-    tokenId: state.selectedToken,
-    metalId: state.selectedMetal,
-    cityId: state.selectedCity,
-    botCount: Number(botRange.value),
-    botDifficulty,
-    startMoney,
-    goBonus,
-    thumbs: state.thumbs
-  });
+
+  if (state.mode === 'online') {
+    const fillBots = document.getElementById('online-fill-bots')?.checked;
+    const botsNeeded = fillBots ? Math.max(0, 4 - network.members.length) : 0;
+    game.startNewMatch({
+      playerName,
+      tokenId: state.selectedToken,
+      metalId: state.selectedMetal,
+      cityId: state.selectedCity,
+      botCount: botsNeeded,
+      botLevel: state.botLevel,
+      startMoney,
+      goBonus,
+      thumbs: state.thumbs,
+      roomMembers: network.members
+    });
+    network.broadcastMatchStart(game.serializeState());
+  } else {
+    network.leaveRoom();
+    game.startNewMatch({
+      playerName,
+      tokenId: state.selectedToken,
+      metalId: state.selectedMetal,
+      cityId: state.selectedCity,
+      botCount: Number(botRange.value),
+      botLevel: state.botLevel,
+      startMoney,
+      goBonus,
+      thumbs: state.thumbs
+    });
+  }
 });
 
 // Выход в лобби
 document.getElementById('exit-lobby-btn').addEventListener('click', () => {
   sound.playClick();
-  network.disconnect();
-  renderRoomRoster([]);
+  if (network.inRoom) {
+    network.leaveRoom();
+    showOnlineEntryCard();
+  }
   state.inLobby = true;
   podium.setActive(true);
   ui.showLobby();
@@ -6869,11 +6991,17 @@ document.getElementById('tile-modal-close').addEventListener('click', () => {
 });
 
 // Кнопки нижнего дока + Пробел
-document.getElementById('btn-roll').addEventListener('click', () => game.rollTurn());
-document.getElementById('btn-buy').addEventListener('click', () => game.buyCurrentTile());
-document.getElementById('btn-end').addEventListener('click', () => game.endTurn());
+document.getElementById('btn-roll').addEventListener('click', () => {
+  if (game.isLocalTurn()) game.rollTurn();
+});
+document.getElementById('btn-buy').addEventListener('click', () => {
+  if (game.isLocalTurn()) game.buyCurrentTile();
+});
+document.getElementById('btn-end').addEventListener('click', () => {
+  if (game.isLocalTurn()) game.endTurn();
+});
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !state.inLobby && game.phase === 'idle' && !game.activePlayer?.isBot) {
+  if (e.code === 'Space' && !state.inLobby && game.phase === 'idle' && game.isLocalTurn()) {
     e.preventDefault();
     game.rollTurn();
   }
@@ -6916,6 +7044,6 @@ function animate(now) {
   sceneMgr.render();
 }
 requestAnimationFrame(animate);
-</script>
+  </script>
 </body>
 </html>
